@@ -74,7 +74,7 @@ def menu():
 @customer_bp.route("/shops")
 @student_required
 def shops():
-    return render_template("costumer/shops.html", shops=service.shop_cards())
+    return render_template("costumer/shops.html", shops=service.shop_cards(), best_sellers=service.top_best_sellers())
 
 
 @customer_bp.route("/customer-cart")
