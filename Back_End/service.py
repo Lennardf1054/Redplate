@@ -2,6 +2,7 @@ import math
 import re
 import sqlite3
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -146,10 +147,29 @@ def _get_shop(shop_id):
     return _shops.get(shop_id)
 
 
+def _shop_status(shop_id, now=None):
+    """Return customer-facing open/closed status based on saved shop hours."""
+    settings = db.get_shop_settings(shop_id)
+    if settings["pause_orders"]:
+        return {"status": "Paused", "status_message": "Temporarily not accepting orders", "accepting_orders": False}
+    now = now or datetime.now(ZoneInfo("Asia/Manila"))
+    day_settings = settings["schedule"].get(now.strftime("%A"), {})
+    if not day_settings.get("open"):
+        return {"status": "Closed", "status_message": "Closed today", "accepting_orders": False}
+    opening = day_settings.get("opening", "07:00")
+    closing = day_settings.get("closing", "16:00")
+    current_time = now.strftime("%H:%M")
+    if opening <= current_time < closing:
+        return {"status": "Open", "status_message": f"Open until {closing}", "accepting_orders": True}
+    if current_time < opening:
+        return {"status": "Closed", "status_message": f"Opens today at {opening}", "accepting_orders": False}
+    return {"status": "Closed", "status_message": "Closed for today", "accepting_orders": False}
+
+
 def get_shop(shop_id):
-    """The public details of one shop (never the password hash)."""
+    """Public shop details and computed status (never the password hash)."""
     shop = _get_shop(shop_id)
-    return {"id": shop["id"], "name": shop["name"]}
+    return {"id": shop["id"], "name": shop["name"], **_shop_status(shop_id)}
 
 
 def list_shops():
@@ -161,6 +181,7 @@ def shop_cards():
     """The shops for the student page, each with how many items can be ordered right now."""
     cards = list_shops()
     for card in cards:
+        card.update(_shop_status(card["id"]))
         card["item_count"] = sum(
             1 for _, item in _menu.items()
             if item["shop_id"] == card["id"] and item["is_available"] and item["stock"] > 0
@@ -477,6 +498,8 @@ def place_order(email, shop_id, table_no, urgent=False):
     """Turn this student's cart for this shop into an order. Returns the new order number."""
     global _next_order_no
     _get_shop(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
     table_no = _check_table_no(table_no)
     key = _cart_key(email, shop_id)
     if not _carts.contains(key) or _carts.get(key).is_empty():
