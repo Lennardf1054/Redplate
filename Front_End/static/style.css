@@ -421,3 +421,14 @@ body {
 .best-seller-count { font-weight:700; color:var(--primary-dark); }
 .best-sellers-empty { color:var(--muted); }
 @media(max-width:700px) { .best-sellers-grid { grid-template-columns:1fr; } }
+
+/* Customer Favorites feature */
+.favorite-form { margin:0; }
+.favorite-toggle { display:inline-flex; align-items:center; justify-content:center; width:auto; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--primary-dark); font-size:.84rem; font-weight:700; }
+.favorite-toggle:hover { background:#FFF1E8; }
+.favorite-toggle.is-favorite { border-color:#F2B7B7; background:#FFF0F0; color:#B42318; }
+.favorites-section { margin:24px 0; }
+.favorites-section h3 { margin-bottom:14px; }
+.favorite-card .btn { margin-top:4px; text-align:center; }
+.favorite-shop-name { color:var(--muted); font-size:.9rem; }
+.favorites-empty { color:var(--muted); padding:8px 0; }
