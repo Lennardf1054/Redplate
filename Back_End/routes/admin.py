@@ -4,7 +4,7 @@ import hmac
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 import config
-from Back_End import service
+from Back_End import database as db, service
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -178,6 +178,40 @@ def delete_shop(shop_id):
     except ValueError as error:
         flash(str(error))
     return redirect(url_for("admin.shops"))
+
+
+@admin_bp.route("/admin/store-settings", methods=["GET", "POST"])
+@shop_required
+def store_settings(shop_id):
+    weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    settings = db.get_shop_settings(shop_id)
+    if request.method == "POST":
+        schedule = {}
+        try:
+            for day in weekdays:
+                is_open = request.form.get(f"{day}_enabled") == "on"
+                opening = request.form.get(f"{day}_opening", "07:00")
+                closing = request.form.get(f"{day}_closing", "16:00")
+                if is_open and (not opening or not closing or opening >= closing):
+                    raise ValueError(f"Please choose valid opening and closing times for {day}.")
+                schedule[day] = {"open": is_open, "opening": opening, "closing": closing}
+            pause_orders = request.form.get("pause_orders") == "on"
+            prep_minutes = int(request.form.get("prep_minutes", "15"))
+            if prep_minutes not in (5, 10, 15, 20, 25, 30, 45, 60):
+                raise ValueError("Choose a valid preparation time.")
+            pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
+            db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
+            flash("Store settings saved.")
+            return redirect(url_for("admin.store_settings"))
+        except (ValueError, TypeError) as error:
+            flash(str(error))
+            settings = {
+                "schedule": schedule if "schedule" in locals() else settings["schedule"],
+                "pause_orders": pause_orders if "pause_orders" in locals() else settings["pause_orders"],
+                "prep_minutes": prep_minutes if "prep_minutes" in locals() else settings["prep_minutes"],
+                "pickup_instructions": pickup_instructions if "pickup_instructions" in locals() else settings["pickup_instructions"],
+            }
+    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays)
 
 
 @admin_bp.route("/admin/dashboard")
