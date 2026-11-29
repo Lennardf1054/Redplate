@@ -617,6 +617,8 @@ def order_again(email, order_no):
     order = _find_record(order_no)
     if order.get("customer_email") != email:
         raise ValueError("That order does not belong to you")
+    if order["status"] != "Completed":
+        raise ValueError("Only completed orders can be added again")
     shop_id = order["shop_id"]
     if not _shops.contains(shop_id):
         raise ValueError("The shop from this order no longer exists")
