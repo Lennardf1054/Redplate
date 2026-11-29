@@ -77,6 +77,17 @@ def staff_shops():
     return render_template("admin/staff_shops.html", shops=service.list_shops())
 
 
+@admin_bp.route("/admin/staff/return")
+def staff_return_from_shop():
+    # Leave the shop dashboard while retaining the Staff Admin login.
+    was_staff_admin = bool(session.get("staff_admin"))
+    session.pop("shop_id", None)
+    session.pop("shop_name", None)
+    if was_staff_admin:
+        return redirect(url_for("admin.staff_shops"))
+    return redirect(url_for("admin.staff_login"))
+
+
 @admin_bp.route("/admin/staff/logout")
 def staff_logout():
     session.clear()
@@ -105,7 +116,10 @@ def shop_login(shop_id):
     if request.method == "POST":
         password = request.form.get("password", "")
         if service.check_shop_login(shop_id, password):
+            was_staff_admin = bool(session.get("staff_admin"))
             session.clear()
+            if was_staff_admin:
+                session["staff_admin"] = True
             session["shop_id"] = shop_id
             session["shop_name"] = shop["name"]
             return redirect(url_for("admin.dashboard"))
