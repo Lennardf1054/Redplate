@@ -209,6 +209,31 @@ def purchase_history():
     return render_template("costumer/purchase_history.html", orders=completed_orders)
 
 
+@customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
+@student_required
+def order_again(order_no):
+    order = _my_order(order_no)
+    if order is None:
+        return "Order not found", 404
+    if order["status"] != "Completed":
+        flash("Only completed orders can be added again.")
+        return redirect(url_for("customer.purchase_history"))
+    try:
+        result = service.order_again(_email(), order_no)
+        if result["added"]:
+            summary = ", ".join(f'{line["quantity"]}x {line["name"]}' for line in result["added"])
+            flash(f'Added to your cart at {result["shop_name"]}: {summary}.')
+        else:
+            flash(f'Nothing was added from {result["shop_name"]}.')
+        for note in result["skipped"]:
+            flash(note)
+        for note in result["price_changes"]:
+            flash(note)
+    except ValueError as error:
+        flash(str(error))
+    return redirect(url_for("customer.purchase_history"))
+
+
 @customer_bp.route("/payment-details")
 @student_required
 def payment_details():
