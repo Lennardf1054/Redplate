@@ -74,7 +74,8 @@ def menu():
 @customer_bp.route("/shops")
 @student_required
 def shops():
-    return render_template("costumer/shops.html", shops=service.shop_cards(), best_sellers=service.top_best_sellers())
+    favorites = service.customer_favorites(_email())
+    return render_template("costumer/shops.html", shops=service.shop_cards(), best_sellers=service.top_best_sellers(), favorite_shop_ids=[shop["id"] for shop in favorites["shops"]])
 
 
 @customer_bp.route("/customer-cart")
@@ -94,8 +95,9 @@ def shop(shop_id):
     if sort_by not in ("name", "price"):
         sort_by = "name"
     items = service.get_menu(shop_id, search=q, sort_by=sort_by)
+    favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
-                           my_orders=service.my_orders(_email(), limit=8))
+                           my_orders=service.my_orders(_email(), limit=8), favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
@@ -145,6 +147,48 @@ def checkout(shop_id):
     except ValueError as error:
         flash(str(error))
     return _after_cart_change(shop)
+
+
+
+@customer_bp.route("/favorites")
+@student_required
+def favorites():
+    saved = service.customer_favorites(_email())
+    return render_template("costumer/favorites.html", favorites=saved)
+
+
+@customer_bp.route("/favorite/shop/<int:shop_id>/<action>", methods=["POST"])
+@student_required
+def favorite_shop(shop_id, action):
+    if action not in ("add", "remove"):
+        return "Invalid action", 400
+    try:
+        if action == "add":
+            service.add_customer_favorite(_email(), "shop", shop_id)
+            flash("Shop added to favorites!")
+        else:
+            service.remove_customer_favorite(_email(), "shop", shop_id)
+            flash("Shop removed from favorites.")
+    except ValueError as error:
+        flash(str(error))
+    return redirect("/favorites" if request.form.get("return_to") == "favorites" else url_for("customer.shops"))
+
+
+@customer_bp.route("/favorite/item/<int:item_id>/<action>", methods=["POST"])
+@student_required
+def favorite_item(item_id, action):
+    if action not in ("add", "remove"):
+        return "Invalid action", 400
+    try:
+        if action == "add":
+            service.add_customer_favorite(_email(), "item", item_id)
+            flash("Food added to favorites!")
+        else:
+            service.remove_customer_favorite(_email(), "item", item_id)
+            flash("Food removed from favorites.")
+    except ValueError as error:
+        flash(str(error))
+    return redirect("/favorites" if request.form.get("return_to") == "favorites" else request.referrer or url_for("customer.shops"))
 
 
 @customer_bp.route("/my-orders")
