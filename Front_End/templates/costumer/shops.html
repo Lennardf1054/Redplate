@@ -1,52 +1,84 @@
 {% extends "base.html" %}
-{% block title %}Shops - QuickServe{% endblock %}
+{% block title %}Shops - Redplate{% endblock %}
 {% block nav %}
   {% include "costumer/_nav.html" %}
 {% endblock %}
 {% block content %}
-  <section class="best-sellers-section">
-    <h2>Top 3 Best Sellers</h2>
-    <p class="best-sellers-subtitle">Most ordered food items from completed orders across the canteen.</p>
-    {% if best_sellers %}
-      <div class="best-sellers-grid">
-        {% for item in best_sellers %}
-          <a class="best-seller-card" href="/shop/{{ item.shop_id }}?q={{ item.name|urlencode }}#menu">
-            <span class="best-seller-rank">#{{ loop.index }}</span>
-            <strong>{{ item.name }}</strong>
-            <span>{{ item.shop_name }}</span>
-            <span class="best-seller-count">{{ item.quantity_sold }} sold</span>
-          </a>
-        {% endfor %}
+  <div class="shops-page">
+    <section class="shops-hero">
+      <div class="shops-hero-copy">
+        <span class="shops-eyebrow">CAMPUS FOOD, MADE EASY</span>
+        <h1>Good food.<br><span>Good day.</span></h1>
+        <p>Find your favorite campus spots, browse their menus, and order at your own pace.</p>
+        <a href="#shop-directory" class="shops-hero-cta">Explore shops <span aria-hidden="true">↓</span></a>
       </div>
-    {% else %}
-      <p class="best-sellers-empty">Best sellers will appear once completed orders have been recorded.</p>
-    {% endif %}
-  </section>
-  <h2>Choose a shop</h2>
-  {% if shops %}
-    <div class="menu-grid">
-      {% for shop in shops %}
-        <div class="menu-item">
-          <strong>{{ shop.name }}</strong>
-          <span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span>
-          {% if shop.id in favorite_shop_ids %}
-            <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
-              <input type="hidden" name="return_to" value="shops">
-              <button type="submit" class="favorite-toggle is-favorite">♥ Saved</button>
-            </form>
-          {% else %}
-            <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
-              <input type="hidden" name="return_to" value="shops">
-              <button type="submit" class="favorite-toggle">♡ Favorite shop</button>
-            </form>
-          {% endif %}
-          <span>{{ shop.status_message }}</span>
-          <span>{{ shop.item_count }} item{{ "" if shop.item_count == 1 else "s" }} available</span>
-          <a href="/shop/{{ shop.id }}" class="btn">See menu</a>
+      <div class="shops-hero-art" aria-hidden="true">
+        <div class="shops-hero-orbit shops-orbit-one"></div>
+        <div class="shops-hero-orbit shops-orbit-two"></div>
+        <div class="shops-hero-food">🍔</div>
+        <span class="shops-floating-food shops-food-one">🍟</span>
+        <span class="shops-floating-food shops-food-two">🥤</span>
+        <span class="shops-floating-food shops-food-three">🍕</span>
+      </div>
+    </section>
+
+    <section class="best-sellers-section shops-best-sellers">
+      <div class="shops-section-heading">
+        <div><span class="shops-eyebrow">STUDENT FAVORITES</span><h2>Trending right now</h2></div>
+        <p>Popular picks from completed orders</p>
+      </div>
+      {% if best_sellers %}
+        <div class="best-sellers-grid">
+          {% for item in best_sellers %}
+            <a class="best-seller-card" href="/shop/{{ item.shop_id }}?q={{ item.name|urlencode }}#menu">
+              <span class="best-seller-rank">#{{ loop.index }} TOP PICK</span>
+              <strong>{{ item.name }}</strong>
+              <span class="shops-trend-shop">From {{ item.shop_name }}</span>
+              <span class="best-seller-count">{{ item.quantity_sold }} sold <span aria-hidden="true">↗</span></span>
+            </a>
+          {% endfor %}
         </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p>No shops are available yet.</p>
-  {% endif %}
+      {% else %}
+        <p class="best-sellers-empty">Popular items will show up here as orders are completed.</p>
+      {% endif %}
+    </section>
+
+    <section class="shops-directory" id="shop-directory">
+      <div class="shops-section-heading">
+        <div><span class="shops-eyebrow">YOUR FOOD STOPS</span><h2>Explore the shops</h2></div>
+        <p>Choose a shop and see what's on the menu.</p>
+      </div>
+      {% if shops %}
+        <div class="shops-directory-grid">
+          {% for shop in shops %}
+            <article class="shops-directory-card">
+              <div class="shops-card-topline">
+                <div class="shops-card-icon" aria-hidden="true">🍽️</div>
+                <span class="shops-status {{ 'shops-status-open' if shop.status == 'Open' else 'shops-status-closed' }}"><span class="shops-status-dot"></span>{{ shop.status }}</span>
+              </div>
+              <h3>{{ shop.name }}</h3>
+              <p class="shops-card-description">{{ shop.status_message }}</p>
+              <div class="shops-card-meta"><span>▦</span> {{ shop.item_count }} item{{ "" if shop.item_count == 1 else "s" }} available</div>
+              <div class="shops-card-actions">
+                <a href="/shop/{{ shop.id }}" class="shops-menu-link">View menu <span aria-hidden="true">→</span></a>
+                {% if shop.id in favorite_shop_ids %}
+                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
+                    <input type="hidden" name="return_to" value="shops">
+                    <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ shop.name }} from favorites">♥</button>
+                  </form>
+                {% else %}
+                  <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
+                    <input type="hidden" name="return_to" value="shops">
+                    <button type="submit" class="favorite-toggle shops-favorite-button" aria-label="Add {{ shop.name }} to favorites">♡</button>
+                  </form>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="shops-empty-state"><span>🏪</span><h3>No shops just yet</h3><p>Check back later to see campus food options.</p></div>
+      {% endif %}
+    </section>
+  </div>
 {% endblock %}
