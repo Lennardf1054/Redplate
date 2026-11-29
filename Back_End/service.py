@@ -611,6 +611,46 @@ def dashboard(shop_id):
 
 
 
+# ---------- CUSTOMER FAVORITES ----------
+
+def add_customer_favorite(email, favorite_type, target_id):
+    """Save one shop or food favorite for a customer."""
+    if favorite_type == "shop":
+        _get_shop(target_id)
+    elif favorite_type == "item":
+        if not _menu.contains(target_id):
+            raise ValueError("That food item no longer exists")
+    else:
+        raise ValueError("Unknown favorite type")
+    db.add_favorite(email, favorite_type, target_id)
+
+
+def remove_customer_favorite(email, favorite_type, target_id):
+    db.remove_favorite(email, favorite_type, target_id)
+
+
+def customer_favorites(email):
+    """Return the customer's saved shops and menu items, omitting deleted records."""
+    saved = db.load_favorites(email)
+    shops, foods = [], []
+    for record in saved:
+        target_id = record["target_id"]
+        if record["favorite_type"] == "shop" and _shops.contains(target_id):
+            shop = _shops.get(target_id)
+            shops.append({"id": target_id, "name": shop["name"], **_shop_status(target_id)})
+        elif record["favorite_type"] == "item" and _menu.contains(target_id):
+            item = _menu.get(target_id)
+            shop_id = item["shop_id"]
+            if _shops.contains(shop_id):
+                shop = _shops.get(shop_id)
+                foods.append({"id": target_id, "name": item["name"], "category": item["category"],
+                             "price": item["price"], "stock": item["stock"],
+                             "is_available": bool(item["is_available"]), "shop_id": shop_id,
+                             "shop_name": shop["name"], "shop_accepting_orders": _shop_status(shop_id)["accepting_orders"]})
+    shops.sort(key=lambda entry: entry["name"].lower())
+    foods.sort(key=lambda entry: (entry["name"].lower(), entry["shop_name"].lower()))
+    return {"shops": shops, "foods": foods}
+
 def top_best_sellers(limit=3):
     """Rank menu items by quantity sold in completed orders across all shops."""
     totals = {}
