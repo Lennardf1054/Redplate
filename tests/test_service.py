@@ -122,6 +122,12 @@ def test_service():
         expect_error(ValueError, service.update_status, A, 99, "Preparing")
         service.update_status(A, 1, "Ready")
         service.update_status(A, 1, "Completed")
+        # A completed order must stay in history but never become next to serve again.
+        next_after_completed, active_after_completed = service.dashboard(A)
+        assert next_after_completed["order_no"] == 3
+        assert service.find_order(1)["status"] == "Completed"
+        assert 1 not in [o["order_no"] for o in active_after_completed]
+        assert service.find_shop_order(A, 1)["status"] == "Completed"
         assert service.find_order(99) is None
 
         # sales report: one shop at a time
