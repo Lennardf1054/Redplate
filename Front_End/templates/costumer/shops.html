@@ -4,9 +4,27 @@
   {% include "costumer/_nav.html" %}
 {% endblock %}
 {% block content %}
+  <section class="best-sellers-section">
+    <h2>Top 3 Best Sellers</h2>
+    <p class="best-sellers-subtitle">Most ordered food items from completed orders across the canteen.</p>
+    {% if best_sellers %}
+      <div class="best-sellers-grid">
+        {% for item in best_sellers %}
+          <a class="best-seller-card" href="/shop/{{ item.shop_id }}?q={{ item.name|urlencode }}#menu">
+            <span class="best-seller-rank">#{{ loop.index }}</span>
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.shop_name }}</span>
+            <span class="best-seller-count">{{ item.quantity_sold }} sold</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="best-sellers-empty">Best sellers will appear once completed orders have been recorded.</p>
+    {% endif %}
+  </section>
   <h2>Choose a shop</h2>
   {% if shops %}
-    <div class="menu-grid">
+    <div class="menu-grid" id="menu">
       {% for shop in shops %}
         <div class="menu-item">
           <strong>{{ shop.name }}</strong>
