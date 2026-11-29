@@ -9,7 +9,7 @@
     {% for group in cart_groups %}
       <section class="global-cart-shop card">
         <h4>{{ group.shop.name }}</h4>
-        {% for item in group.items %}
+        {% for item in group["items"] %}
           <div class="cart-line global-cart-line">
             <div class="global-cart-item">
               <strong>{{ item.name }}</strong>
