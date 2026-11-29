@@ -1,4 +1,5 @@
 import sqlite3
+import json
 from contextlib import closing
 from datetime import datetime
 
@@ -71,6 +72,13 @@ def create_tables():
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
                     price REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS shop_settings (
+                    shop_id INTEGER PRIMARY KEY,
+                    schedule_json TEXT NOT NULL,
+                    pause_orders INTEGER NOT NULL DEFAULT 0,
+                    prep_minutes INTEGER NOT NULL DEFAULT 15,
+                    pickup_instructions TEXT NOT NULL DEFAULT ''
+                );
                 CREATE TABLE IF NOT EXISTS admins (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     username TEXT NOT NULL UNIQUE,
@@ -119,6 +127,7 @@ def delete_shop(shop_id):
                          "(SELECT id FROM orders WHERE shop_id=?)", (shop_id,))
             conn.execute("DELETE FROM orders WHERE shop_id=?", (shop_id,))
             conn.execute("DELETE FROM menu_items WHERE shop_id=?", (shop_id,))
+            conn.execute("DELETE FROM shop_settings WHERE shop_id=?", (shop_id,))
             cur = conn.execute("DELETE FROM shops WHERE id=?", (shop_id,))
             if cur.rowcount == 0:
                 raise KeyError(shop_id)           # undoes the deletes above
@@ -127,6 +136,51 @@ def rename_shop(shop_id, name):
     cur = _execute("UPDATE shops SET name=? WHERE id=?", (name, shop_id))
     if cur.rowcount == 0:
         raise KeyError(shop_id)
+
+# ---------- SHOP SETTINGS ----------
+
+_DEFAULT_SHOP_SCHEDULE = {
+    day: {"open": False, "opening": "07:00", "closing": "16:00"}
+    for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+}
+for _weekday in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"):
+    _DEFAULT_SHOP_SCHEDULE[_weekday]["open"] = True
+
+
+def get_shop_settings(shop_id):
+    rows = _query(
+        "SELECT schedule_json, pause_orders, prep_minutes, pickup_instructions "
+        "FROM shop_settings WHERE shop_id=?", (shop_id,)
+    )
+    if not rows:
+        return {
+            "schedule": {day: dict(value) for day, value in _DEFAULT_SHOP_SCHEDULE.items()},
+            "pause_orders": False,
+            "prep_minutes": 15,
+            "pickup_instructions": "",
+        }
+    row = rows[0]
+    try:
+        schedule = json.loads(row["schedule_json"])
+    except (TypeError, ValueError):
+        schedule = {day: dict(value) for day, value in _DEFAULT_SHOP_SCHEDULE.items()}
+    return {
+        "schedule": schedule,
+        "pause_orders": bool(row["pause_orders"]),
+        "prep_minutes": row["prep_minutes"],
+        "pickup_instructions": row["pickup_instructions"],
+    }
+
+
+def save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions):
+    _execute(
+        "INSERT INTO shop_settings (shop_id, schedule_json, pause_orders, prep_minutes, pickup_instructions) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT(shop_id) DO UPDATE SET "
+        "schedule_json=excluded.schedule_json, pause_orders=excluded.pause_orders, "
+        "prep_minutes=excluded.prep_minutes, pickup_instructions=excluded.pickup_instructions",
+        (shop_id, json.dumps(schedule), int(bool(pause_orders)), prep_minutes, pickup_instructions),
+    )
+
 
 def has_unassigned_rows():
     """True if there are menu items or orders from the old one-shop version."""
