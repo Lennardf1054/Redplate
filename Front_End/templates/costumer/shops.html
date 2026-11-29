@@ -29,6 +29,17 @@
         <div class="menu-item">
           <strong>{{ shop.name }}</strong>
           <span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span>
+          {% if shop.id in favorite_shop_ids %}
+            <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
+              <input type="hidden" name="return_to" value="shops">
+              <button type="submit" class="favorite-toggle is-favorite">♥ Saved</button>
+            </form>
+          {% else %}
+            <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
+              <input type="hidden" name="return_to" value="shops">
+              <button type="submit" class="favorite-toggle">♡ Favorite shop</button>
+            </form>
+          {% endif %}
           <span>{{ shop.status_message }}</span>
           <span>{{ shop.item_count }} item{{ "" if shop.item_count == 1 else "s" }} available</span>
           <a href="/shop/{{ shop.id }}" class="btn">See menu</a>
