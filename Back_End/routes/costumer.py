@@ -188,7 +188,12 @@ def favorite_item(item_id, action):
             flash("Food removed from favorites.")
     except ValueError as error:
         flash(str(error))
-    return redirect("/favorites" if request.form.get("return_to") == "favorites" else request.referrer or url_for("customer.shops"))
+    if request.form.get("return_to") == "favorites":
+        return redirect(url_for("customer.favorites"))
+    referrer = request.referrer
+    if referrer and referrer.startswith(request.host_url):
+        return redirect(referrer)
+    return redirect(url_for("customer.shops"))
 
 
 @customer_bp.route("/my-orders")
