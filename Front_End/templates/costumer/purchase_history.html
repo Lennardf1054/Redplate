@@ -8,7 +8,7 @@
   <p class="page-intro">Your completed orders from all shops.</p>
   {% if orders %}
     <table>
-      <thead><tr><th>Order #</th><th>Shop</th><th>Items</th><th>Total</th></tr></thead>
+      <thead><tr><th>Order #</th><th>Shop</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
       <tbody>
         {% for order in orders %}
           <tr>
@@ -16,6 +16,7 @@
             <td>{{ order.shop_name }}</td>
             <td>{{ order.items_text }}</td>
             <td>₱{{ order.total }}</td>
+            <td><form method="post" action="/orders/{{ order.order_no }}/again" class="order-again-form"><button type="submit" class="order-again-button">↻ Order Again</button></form></td>
           </tr>
         {% endfor %}
       </tbody>
