@@ -374,3 +374,20 @@ td input, td select { min-width: 80px; }
 .staff-sidebar .inline-nav { display:flex; flex-direction:column; gap:5px; margin-bottom:0; }
 .staff-sidebar .inline-nav a { display:flex; padding:12px 13px; border-radius:10px; border:0; background:transparent; font-weight:600; text-decoration:none; color:var(--text); }
 .staff-sidebar .inline-nav a:hover { background:#FCE7DA; color:var(--primary-dark); }
+
+/* Visual design adapted from front-end-test-branch: red palette and image background. */
+:root {
+  --primary: #E70D0D;
+  --primary-dark: #C30C0C;
+  --accent: #F5A623;
+}
+body {
+  color: var(--primary-dark);
+  background-color: #ffb9b8;
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/front-end-test-branch/Front_End/static/website_test_image.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-blend-mode: multiply;
+  background-attachment: fixed;
+}
