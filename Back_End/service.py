@@ -418,6 +418,8 @@ def _get_cart(email, shop_id):
 
 
 def cart_add(email, shop_id, item_id):
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
     item = _get_item(shop_id, item_id)
     cart = _get_cart(email, shop_id)
     new_qty = cart.qty(item_id) + 1
