@@ -630,7 +630,7 @@ def top_best_sellers(limit=3):
                                 "quantity_sold": 0}
             totals[key]["quantity_sold"] += line["quantity"]
     ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
-    return ranked[:max(0, int(limit))];
+    return ranked[:max(0, int(limit))]
 
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""
