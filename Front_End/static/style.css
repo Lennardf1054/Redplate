@@ -406,3 +406,6 @@ body {
 .store-settings-card select { display:block; }
 .store-settings-save { margin-top:8px; }
 @media (max-width:700px) { .store-day-row { grid-template-columns:1fr 1fr; } .store-day-name { grid-column:1/-1; } }
+
+/* Customer-facing shop status */
+.pill.available { background:#DDF5E3; color:#1B7A3E; }
