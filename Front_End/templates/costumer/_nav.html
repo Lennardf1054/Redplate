@@ -2,6 +2,9 @@
   <a href="/shops" class="{% if request.path.startswith('/shops') or request.path.startswith('/shop/') or request.path == '/menu' %}active{% endif %}">
     <span class="customer-nav-icon" aria-hidden="true">▦</span><span>Shops</span>
   </a>
+  <a href="/favorites" class="{% if request.path == '/favorites' %}active{% endif %}">
+    <span class="customer-nav-icon" aria-hidden="true">♥</span><span>Favorites</span>
+  </a>
   <a href="/my-orders" class="{% if request.path == '/my-orders' or request.path.startswith('/order/') %}active{% endif %}">
     <span class="customer-nav-icon" aria-hidden="true">≡</span><span>My Orders</span>
   </a>
