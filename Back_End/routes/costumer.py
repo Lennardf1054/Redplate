@@ -199,7 +199,8 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    return render_template("costumer/my_orders.html", orders=service.my_orders(_email()))
+    active_orders = [order for order in service.my_orders(_email()) if order["status"] != "Completed"]
+    return render_template("costumer/my_orders.html", orders=active_orders)
 
 
 @customer_bp.route("/purchase-history")
@@ -220,6 +221,8 @@ def cancel_order(order_no):
         flash(f"Order #{order_no} cancelled. Stock has been restored.")
     except ValueError as error:
         flash(str(error))
+    if request.form.get("return_to") == "my-orders":
+        return redirect(url_for("customer.my_orders"))
     return redirect(url_for("customer.order_status", order_no=order_no))
 
 
