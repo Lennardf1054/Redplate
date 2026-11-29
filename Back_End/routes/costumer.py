@@ -209,6 +209,20 @@ def purchase_history():
     return render_template("costumer/purchase_history.html", orders=completed_orders)
 
 
+@customer_bp.route("/order/<int:order_no>/cancel", methods=["POST"])
+@student_required
+def cancel_order(order_no):
+    order = _my_order(order_no)
+    if order is None:
+        return "Order not found", 404
+    try:
+        service.cancel_order(_email(), order_no)
+        flash(f"Order #{order_no} cancelled. Stock has been restored.")
+    except ValueError as error:
+        flash(str(error))
+    return redirect(url_for("customer.order_status", order_no=order_no))
+
+
 @customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
 @student_required
 def order_again(order_no):
