@@ -390,3 +390,19 @@ body {
   background-position: top center;
   background-attachment: fixed;
 }
+
+/* Store Settings page */
+.store-settings-wrap { max-width: 980px; }
+.store-settings-intro { color: var(--muted); margin: -8px 0 24px; }
+.store-settings-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; }
+.store-settings-card h3 { margin-top: 0; }
+.store-day-row { display:grid; grid-template-columns: minmax(130px,1fr) minmax(100px,130px) minmax(120px,160px) minmax(120px,160px); align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.store-day-row:last-child { border-bottom:0; }
+.store-day-name { font-weight:700; }
+.store-day-row input[type="time"] { width:100%; max-width:none; margin:0; }
+.store-day-row input[type="checkbox"] { width:auto; margin:0 8px 0 0; }
+.store-day-toggle { display:flex; align-items:center; gap:4px; }
+.store-settings-card textarea { display:block; width:100%; max-width:none; min-height:90px; padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--radius); font:inherit; resize:vertical; }
+.store-settings-card select { display:block; }
+.store-settings-save { margin-top:8px; }
+@media (max-width:700px) { .store-day-row { grid-template-columns:1fr 1fr; } .store-day-name { grid-column:1/-1; } }
