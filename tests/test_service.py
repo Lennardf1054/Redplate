@@ -147,6 +147,17 @@ def test_service():
         assert service.place_order(me, A, "1") == 5                # numbering continues
         assert service.find_order(5)["order_no"] == 5              # new order added to the list
 
+        # cancellation restores stock, preserves history, and checks ownership/status
+        stock_before_cancel = [m for m in service.get_menu(A, include_hidden=True) if m["id"] == adobo][0]["stock"]
+        expect_error(ValueError, service.cancel_order, ana, 5)      # wrong customer
+        assert service.cancel_order(me, 5)["status"] == "Cancelled"
+        assert service.find_order(5)["status"] == "Cancelled"
+        stock_after_cancel = [m for m in service.get_menu(A, include_hidden=True) if m["id"] == adobo][0]["stock"]
+        assert stock_after_cancel == stock_before_cancel + 1
+        expect_error(ValueError, service.cancel_order, me, 5)       # no second cancellation
+        expect_error(ValueError, service.cancel_order, me, 1)       # completed order
+        assert service.dashboard(A)[0]["order_no"] == 3             # cancelled leaves active queue
+
         # a deleted item must not break a cart that holds it
         temp_id = service.add_menu_item(A, "Temp Item", "Snacks", "10", "5")
         service.cart_add(ana, A, temp_id)
