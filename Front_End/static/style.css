@@ -369,3 +369,8 @@ td input, td select { min-width: 80px; }
  .shop-admin-footer { margin-top:10px; padding-top:0; border-top:0; }
  .shop-admin-main { padding:22px 16px; }
 }
+
+/* Canteen Manager toolbar uses the same left sidebar layout as Staff Admin. */
+.staff-sidebar .inline-nav { display:flex; flex-direction:column; gap:5px; margin-bottom:0; }
+.staff-sidebar .inline-nav a { display:flex; padding:12px 13px; border-radius:10px; border:0; background:transparent; font-weight:600; text-decoration:none; color:var(--text); }
+.staff-sidebar .inline-nav a:hover { background:#FCE7DA; color:var(--primary-dark); }
