@@ -8,10 +8,11 @@
   <p class="page-intro">Your completed orders from all shops.</p>
   {% if orders %}
     <table>
-      <thead><tr><th>Order #</th><th>Shop</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Queue #</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
       <tbody>
         {% for order in orders %}
           <tr>
+            <td>#{{ order.queue_no }}</td>
             <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
             <td>{{ order.shop_name }}</td>
             <td>{{ order.items_text }}</td>
