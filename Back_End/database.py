@@ -72,6 +72,12 @@ def create_tables():
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
                     price REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS favorites (
+                    customer_email TEXT NOT NULL,
+                    favorite_type TEXT NOT NULL CHECK (favorite_type IN ('shop', 'item')),
+                    target_id INTEGER NOT NULL,
+                    PRIMARY KEY (customer_email, favorite_type, target_id)
+                );
                 CREATE TABLE IF NOT EXISTS shop_settings (
                     shop_id INTEGER PRIMARY KEY,
                     schedule_json TEXT NOT NULL,
@@ -282,6 +288,23 @@ def load_orders():
             (order["id"],),
         )
     return orders
+
+
+# ---------- CUSTOMER FAVORITES ----------
+
+def load_favorites(customer_email):
+    return _query("SELECT favorite_type, target_id FROM favorites WHERE customer_email=?",
+                  (customer_email,))
+
+
+def add_favorite(customer_email, favorite_type, target_id):
+    _execute("INSERT OR IGNORE INTO favorites (customer_email, favorite_type, target_id) VALUES (?, ?, ?)",
+             (customer_email, favorite_type, target_id))
+
+
+def remove_favorite(customer_email, favorite_type, target_id):
+    _execute("DELETE FROM favorites WHERE customer_email=? AND favorite_type=? AND target_id=?",
+             (customer_email, favorite_type, target_id))
 
 
 # ---------- ADMINS (the canteen manager) ----------
