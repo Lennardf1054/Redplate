@@ -388,6 +388,5 @@ body {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: top center;
-  background-blend-mode: multiply;
   background-attachment: fixed;
 }
