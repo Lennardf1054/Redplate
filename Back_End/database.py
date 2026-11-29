@@ -108,6 +108,15 @@ def _add_missing_columns(conn):
         for name, definition in columns:
             if name not in existing:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+    # Assign legacy orders stable shop-local queue numbers in chronological order.
+    conn.execute("""
+        UPDATE orders AS current_order
+        SET queue_no = (
+            SELECT COUNT(*) FROM orders AS earlier
+            WHERE earlier.shop_id = current_order.shop_id
+              AND earlier.order_no <= current_order.order_no
+        )
+    """)
 
 
 # ---------- SHOPS (each shop is also a login account) ----------
