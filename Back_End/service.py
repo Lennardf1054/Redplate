@@ -611,6 +611,48 @@ def dashboard(shop_id):
 
 
 
+
+def order_again(email, order_no):
+    """Restore a completed order's lines to the student's existing cart, using current availability and prices."""
+    order = _find_record(order_no)
+    if order.get("customer_email") != email:
+        raise ValueError("That order does not belong to you")
+    shop_id = order["shop_id"]
+    if not _shops.contains(shop_id):
+        raise ValueError("The shop from this order no longer exists")
+    shop = _shops.get(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        return {"shop_name": shop["name"], "added": [], "skipped": [f"{shop['name']} is currently closed. Nothing was added."], "price_changes": []}
+
+    cart = _get_cart(email, shop_id)
+    added, skipped, price_changes = [], [], []
+    for old_line in order["items"]:
+        item_id = old_line["menu_item_id"]
+        old_qty = old_line["quantity"]
+        if not _menu.contains(item_id):
+            skipped.append(f"{old_line.get('name', 'An item')} is no longer available.")
+            continue
+        item = _menu.get(item_id)
+        if item["shop_id"] != shop_id or not item["is_available"] or item["stock"] <= 0:
+            skipped.append(f"{item['name']} is currently unavailable.")
+            continue
+        existing_qty = cart.qty(item_id)
+        max_allowed = min(item["stock"], MAX_QTY_PER_ITEM)
+        remaining = max(0, max_allowed - existing_qty)
+        qty_to_add = min(old_qty, remaining)
+        if qty_to_add <= 0:
+            skipped.append(f"{item['name']}: cannot add more (cart limit or stock reached).")
+            continue
+        cart.set_qty(item_id, existing_qty + qty_to_add)
+        added.append({"name": item["name"], "quantity": qty_to_add, "price": item["price"]})
+        if qty_to_add < old_qty:
+            skipped.append(f"{item['name']}: added {qty_to_add} of {old_qty} requested due to stock/cart limits.")
+        if float(old_line.get("price", 0)) != float(item["price"]):
+            price_changes.append(f"{item['name']}: old ₱{_tidy(old_line.get('price', 0))}, now ₱{_tidy(item['price'])}.")
+
+    return {"shop_name": shop["name"], "added": added, "skipped": skipped, "price_changes": price_changes}
+
+
 # ---------- CUSTOMER FAVORITES ----------
 
 def add_customer_favorite(email, favorite_type, target_id):
