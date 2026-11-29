@@ -30,6 +30,14 @@
         </div>
       </aside>
       <main class="shop-admin-main">
+  {% elif session.get("manager") %}
+    <div class="staff-layout">
+      <aside class="staff-sidebar">
+        <a href="/admin/shops" class="staff-brand">Redplate<span>.</span></a>
+        <p class="staff-nav-caption">CANTEEN MANAGER</p>
+        {{ self.nav() }}
+      </aside>
+      <main class="staff-main">
   {% elif session.get("staff_admin") %}
     <div class="staff-layout">
       <aside class="staff-sidebar">
@@ -58,6 +66,8 @@
       </aside>
     </div>
   {% elif session.get("shop_id") is not none and not session.get("manager") %}
+    </div>
+  {% elif session.get("manager") %}
     </div>
   {% elif session.get("staff_admin") %}
     </div>
