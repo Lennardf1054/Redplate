@@ -542,6 +542,21 @@ def place_order(email, shop_id, table_no, urgent=False):
     return order_no
 
 
+def cancel_order(email, order_no):
+    """Cancel a customer's Pending order and restore its stock."""
+    order = _find_record(order_no)
+    if order["customer_email"] != email:
+        raise ValueError("Order not found")
+    if order["status"] != "Pending":
+        raise ValueError("Only Pending orders can be cancelled")
+    restored_stock = db.cancel_pending_order(order["shop_id"], order_no)
+    for item_id, stock in restored_stock.items():
+        if _menu.contains(item_id):
+            _menu.get(item_id)["stock"] = stock
+    order["status"] = "Cancelled"
+    return _order_view(order)
+
+
 def update_status(shop_id, order_no, new_status):
     order = _find_record(order_no)
     if order["shop_id"] != shop_id:                    # same message: do not reveal other shops' orders
