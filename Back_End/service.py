@@ -610,6 +610,28 @@ def dashboard(shop_id):
     return next_view, active
 
 
+
+def top_best_sellers(limit=3):
+    """Rank menu items by quantity sold in completed orders across all shops."""
+    totals = {}
+    for order in _order_list:
+        if order["status"] != "Completed":
+            continue
+        for line in order["items"]:
+            item_id = line["menu_item_id"]
+            if not _menu.contains(item_id):
+                continue
+            item = _menu.get(item_id)
+            shop = _shops.get(item["shop_id"])
+            key = (item_id, item["shop_id"])
+            if key not in totals:
+                totals[key] = {"item_id": item_id, "name": item["name"],
+                                "shop_id": item["shop_id"], "shop_name": shop["name"],
+                                "quantity_sold": 0}
+            totals[key]["quantity_sold"] += line["quantity"]
+    ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
+    return ranked[:max(0, int(limit))]`;
+
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""
     if sort_by not in ("order_no", "total"):
