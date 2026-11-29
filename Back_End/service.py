@@ -73,6 +73,7 @@ def init():
     _carts = HashTable()
     for order in db.load_orders():                     # oldest first
         order["total"] = _tidy(order["total"])
+        order.setdefault("queue_no", order["order_no"])
         for line in order["items"]:
             line["price"] = _tidy(line["price"])
             line["name"] = _menu.get(line["menu_item_id"])["name"]
@@ -519,11 +520,12 @@ def place_order(email, shop_id, table_no, urgent=False):
         total += item["price"] * qty
 
     order_no = _next_order_no
+    queue_no = db.get_max_shop_queue_no(shop_id) + 1
     priority = 0 if urgent else 1
-    created_at = db.save_order(order_no, table_no, "Pending", priority, total, lines,
+    created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
-    order = {"order_no": order_no, "table_no": table_no, "status": "Pending",
+    order = {"order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
              "priority": priority, "total": total, "created_at": created_at,
              "items": lines, "customer_email": email, "shop_id": shop_id}
     _orders.insert(order_no, order)                    # BST: store the record
@@ -567,6 +569,7 @@ def _order_view(order):
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
     return {
         "order_no": order["order_no"],
+        "queue_no": order.get("queue_no", order["order_no"]),
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
