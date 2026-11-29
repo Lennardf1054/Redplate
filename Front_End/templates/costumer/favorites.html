@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Favorites - Redplate{% endblock %}
+{% block nav %}
+  {% include "costumer/_nav.html" %}
+{% endblock %}
+{% block content %}
+  <h2>My Favorites ♥</h2>
+  <p class="page-intro">Your saved food items and shops in one place.</p>
+
+  <section class="favorites-section">
+    <h3>Favorite Shops</h3>
+    {% if favorites.shops %}
+      <div class="menu-grid">
+        {% for shop in favorites.shops %}
+          <div class="menu-item favorite-card">
+            <strong>{{ shop.name }}</strong>
+            <span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span>
+            <span>{{ shop.status_message }}</span>
+            <a href="/shop/{{ shop.id }}" class="btn">View shop</a>
+            <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
+              <input type="hidden" name="return_to" value="favorites">
+              <button type="submit" class="favorite-toggle is-favorite">♥ Remove favorite</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="favorites-empty">You haven't saved any shops yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="favorites-section">
+    <h3>Favorite Food</h3>
+    {% if favorites.foods %}
+      <div class="menu-grid">
+        {% for item in favorites.foods %}
+          <div class="menu-item favorite-card">
+            <strong>{{ item.name }}</strong>
+            <span class="price">₱{{ item.price }}</span>
+            <span class="favorite-shop-name">{{ item.shop_name }}</span>
+            {% if not item.is_available %}
+              <span class="pill urgent">Unavailable</span>
+            {% elif item.stock <= 0 %}
+              <span class="pill urgent">Out of stock</span>
+            {% elif not item.shop_accepting_orders %}
+              <span class="pill urgent">Shop closed</span>
+            {% else %}
+              <span class="pill available">Available</span>
+            {% endif %}
+            <a href="/shop/{{ item.shop_id }}?q={{ item.name|urlencode }}#menu" class="btn">Find in shop</a>
+            <form action="/favorite/item/{{ item.id }}/remove" method="post" class="favorite-form">
+              <input type="hidden" name="return_to" value="favorites">
+              <button type="submit" class="favorite-toggle is-favorite">♥ Remove favorite</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="favorites-empty">You haven't saved any food items yet.</p>
+    {% endif %}
+  </section>
+  {% if not favorites.shops and not favorites.foods %}
+    <div class="card empty-state">
+      <h3>Your favorites are empty</h3>
+      <p>Save food or shops with the heart button while browsing.</p>
+      <a href="/shops" class="btn">Browse shops</a>
+    </div>
+  {% endif %}
+{% endblock %}

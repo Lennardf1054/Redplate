@@ -2,10 +2,12 @@
   {% if session.get("manager") %}
     <a href="/admin/shops">Shops</a>
   {% elif session.get("shop_id") is not none %}
+    {% if session.get("staff_admin") %}<a href="/admin/staff/return">← Back to Staff Admin</a>{% endif %}
     <a href="/admin/dashboard">Dashboard</a>
     <a href="/admin/orders">All Orders</a>
     <a href="/admin/menu">Menu</a>
     <a href="/admin/reports">Reports</a>
+    <a href="/admin/store-settings">Store Settings</a>
   {% endif %}
   <a href="/admin/logout">Logout</a>
 </div>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Store Settings - Redplate{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block content %}
+<div class="store-settings-wrap">
+  <h2>Store Settings</h2>
+  <p class="store-settings-intro">Set your weekly schedule and how customers should pick up orders.</p>
+  <form method="post">
+    <section class="store-settings-card">
+      <h3>Operating Hours</h3>
+      <p>Turn off a day if your store is closed. Opening and closing times are used for your regular schedule.</p>
+      {% for day in weekdays %}
+        {% set day_settings = settings.schedule.get(day, {}) %}
+        <div class="store-day-row">
+          <div class="store-day-name">{{ day }}</div>
+          <label class="store-day-toggle"><input type="checkbox" name="{{ day }}_enabled" {% if day_settings.get('open') %}checked{% endif %}> Open</label>
+          <div>
+            <label>Opening</label>
+            <input type="time" name="{{ day }}_opening" value="{{ day_settings.get('opening', '07:00') }}">
+          </div>
+          <div>
+            <label>Closing</label>
+            <input type="time" name="{{ day }}_closing" value="{{ day_settings.get('closing', '16:00') }}">
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+    <section class="store-settings-card">
+      <h3>Order Handling</h3>
+      <label class="store-day-toggle"><input type="checkbox" name="pause_orders" {% if settings.pause_orders %}checked{% endif %}> Temporarily pause new orders</label>
+      <p>Use this when the shop is busy or needs a short break. This does not change your regular schedule.</p>
+      <label for="prep_minutes">Typical preparation time</label>
+      <select id="prep_minutes" name="prep_minutes">
+        {% for minutes in [5,10,15,20,25,30,45,60] %}
+          <option value="{{ minutes }}" {% if settings.prep_minutes == minutes %}selected{% endif %}>{{ minutes }} minutes</option>
+        {% endfor %}
+      </select>
+      <label for="pickup_instructions">Pickup instructions for customers</label>
+      <textarea id="pickup_instructions" name="pickup_instructions" maxlength="300" placeholder="Example: Pick up at the left counter and show your order number.">{{ settings.pickup_instructions }}</textarea>
+    </section>
+    <button class="store-settings-save" type="submit">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

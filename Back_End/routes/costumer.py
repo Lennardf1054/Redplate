@@ -34,15 +34,15 @@ def _is_ajax():
     return request.headers.get("X-Requested-With") == "fetch"
 
 
-def _cart_box(shop, show_flashes):
-    lines, total = service.cart_view(_email(), shop["id"])
-    return render_template("costumer/_cart_box.html", shop=shop, cart_items=lines,
-                           cart_total=total, show_flashes=show_flashes)
+def _global_cart_box(show_flashes=False):
+    return render_template("costumer/_global_cart.html",
+                          cart_groups=service.customer_cart_view(_email()),
+                          show_flashes=show_flashes)
 
 
 def _after_cart_change(shop):
     if _is_ajax():
-        return _cart_box(shop, show_flashes=True)      # the messages travel inside the box
+        return _global_cart_box(show_flashes=True)
     return redirect(url_for("customer.shop", shop_id=shop["id"]))
 
 
@@ -74,7 +74,14 @@ def menu():
 @customer_bp.route("/shops")
 @student_required
 def shops():
-    return render_template("costumer/shops.html", shops=service.shop_cards())
+    favorites = service.customer_favorites(_email())
+    return render_template("costumer/shops.html", shops=service.shop_cards(), best_sellers=service.top_best_sellers(), favorite_shop_ids=[shop["id"] for shop in favorites["shops"]])
+
+
+@customer_bp.route("/customer-cart")
+@student_required
+def customer_cart():
+    return _global_cart_box()
 
 
 @customer_bp.route("/shop/<int:shop_id>")
@@ -88,10 +95,9 @@ def shop(shop_id):
     if sort_by not in ("name", "price"):
         sort_by = "name"
     items = service.get_menu(shop_id, search=q, sort_by=sort_by)
-    lines, total = service.cart_view(_email(), shop_id)
+    favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
-                           cart_items=lines, cart_total=total, show_flashes=False,
-                           my_orders=service.my_orders(_email(), limit=8))
+                           my_orders=service.my_orders(_email(), limit=8), favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
@@ -143,6 +149,53 @@ def checkout(shop_id):
     return _after_cart_change(shop)
 
 
+
+@customer_bp.route("/favorites")
+@student_required
+def favorites():
+    saved = service.customer_favorites(_email())
+    return render_template("costumer/favorites.html", favorites=saved)
+
+
+@customer_bp.route("/favorite/shop/<int:shop_id>/<action>", methods=["POST"])
+@student_required
+def favorite_shop(shop_id, action):
+    if action not in ("add", "remove"):
+        return "Invalid action", 400
+    try:
+        if action == "add":
+            service.add_customer_favorite(_email(), "shop", shop_id)
+            flash("Shop added to favorites!")
+        else:
+            service.remove_customer_favorite(_email(), "shop", shop_id)
+            flash("Shop removed from favorites.")
+    except ValueError as error:
+        flash(str(error))
+    return redirect("/favorites" if request.form.get("return_to") == "favorites" else url_for("customer.shops"))
+
+
+@customer_bp.route("/favorite/item/<int:item_id>/<action>", methods=["POST"])
+@student_required
+def favorite_item(item_id, action):
+    if action not in ("add", "remove"):
+        return "Invalid action", 400
+    try:
+        if action == "add":
+            service.add_customer_favorite(_email(), "item", item_id)
+            flash("Food added to favorites!")
+        else:
+            service.remove_customer_favorite(_email(), "item", item_id)
+            flash("Food removed from favorites.")
+    except ValueError as error:
+        flash(str(error))
+    if request.form.get("return_to") == "favorites":
+        return redirect(url_for("customer.favorites"))
+    referrer = request.referrer
+    if referrer and referrer.startswith(request.host_url):
+        return redirect(referrer)
+    return redirect(url_for("customer.shops"))
+
+
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
@@ -154,6 +207,31 @@ def my_orders():
 def purchase_history():
     completed_orders = [order for order in service.my_orders(_email()) if order["status"] == "Completed"]
     return render_template("costumer/purchase_history.html", orders=completed_orders)
+
+
+@customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
+@student_required
+def order_again(order_no):
+    order = _my_order(order_no)
+    if order is None:
+        return "Order not found", 404
+    if order["status"] != "Completed":
+        flash("Only completed orders can be added again.")
+        return redirect(url_for("customer.purchase_history"))
+    try:
+        result = service.order_again(_email(), order_no)
+        if result["added"]:
+            summary = ", ".join(f'{line["quantity"]}x {line["name"]}' for line in result["added"])
+            flash(f'Added to your cart at {result["shop_name"]}: {summary}.')
+        else:
+            flash(f'Nothing was added from {result["shop_name"]}.')
+        for note in result["skipped"]:
+            flash(note)
+        for note in result["price_changes"]:
+            flash(note)
+    except ValueError as error:
+        flash(str(error))
+    return redirect(url_for("customer.purchase_history"))
 
 
 @customer_bp.route("/payment-details")

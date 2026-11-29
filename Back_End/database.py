@@ -1,4 +1,5 @@
 import sqlite3
+import json
 from contextlib import closing
 from datetime import datetime
 
@@ -51,7 +52,8 @@ def create_tables():
                     price REAL NOT NULL CHECK (price > 0),
                     stock INTEGER NOT NULL CHECK (stock >= 0),
                     is_available INTEGER NOT NULL DEFAULT 1,
-                    shop_id INTEGER NOT NULL DEFAULT 0
+                    shop_id INTEGER NOT NULL DEFAULT 0,
+                    queue_no INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS orders (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -71,6 +73,19 @@ def create_tables():
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
                     price REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS favorites (
+                    customer_email TEXT NOT NULL,
+                    favorite_type TEXT NOT NULL CHECK (favorite_type IN ('shop', 'item')),
+                    target_id INTEGER NOT NULL,
+                    PRIMARY KEY (customer_email, favorite_type, target_id)
+                );
+                CREATE TABLE IF NOT EXISTS shop_settings (
+                    shop_id INTEGER PRIMARY KEY,
+                    schedule_json TEXT NOT NULL,
+                    pause_orders INTEGER NOT NULL DEFAULT 0,
+                    prep_minutes INTEGER NOT NULL DEFAULT 15,
+                    pickup_instructions TEXT NOT NULL DEFAULT ''
+                );
                 CREATE TABLE IF NOT EXISTS admins (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     username TEXT NOT NULL UNIQUE,
@@ -84,7 +99,8 @@ def _add_missing_columns(conn):
     """Upgrade a database made by an older version of the app."""
     wanted = {
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
-                   ("shop_id", "INTEGER NOT NULL DEFAULT 0")],
+                   ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
+                   ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0")],
     }
     for table, columns in wanted.items():
@@ -92,6 +108,15 @@ def _add_missing_columns(conn):
         for name, definition in columns:
             if name not in existing:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+    # Assign legacy orders stable shop-local queue numbers in chronological order.
+    conn.execute("""
+        UPDATE orders AS current_order
+        SET queue_no = (
+            SELECT COUNT(*) FROM orders AS earlier
+            WHERE earlier.shop_id = current_order.shop_id
+              AND earlier.order_no <= current_order.order_no
+        )
+    """)
 
 
 # ---------- SHOPS (each shop is also a login account) ----------
@@ -119,6 +144,7 @@ def delete_shop(shop_id):
                          "(SELECT id FROM orders WHERE shop_id=?)", (shop_id,))
             conn.execute("DELETE FROM orders WHERE shop_id=?", (shop_id,))
             conn.execute("DELETE FROM menu_items WHERE shop_id=?", (shop_id,))
+            conn.execute("DELETE FROM shop_settings WHERE shop_id=?", (shop_id,))
             cur = conn.execute("DELETE FROM shops WHERE id=?", (shop_id,))
             if cur.rowcount == 0:
                 raise KeyError(shop_id)           # undoes the deletes above
@@ -127,6 +153,51 @@ def rename_shop(shop_id, name):
     cur = _execute("UPDATE shops SET name=? WHERE id=?", (name, shop_id))
     if cur.rowcount == 0:
         raise KeyError(shop_id)
+
+# ---------- SHOP SETTINGS ----------
+
+_DEFAULT_SHOP_SCHEDULE = {
+    day: {"open": False, "opening": "07:00", "closing": "16:00"}
+    for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+}
+for _weekday in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"):
+    _DEFAULT_SHOP_SCHEDULE[_weekday]["open"] = True
+
+
+def get_shop_settings(shop_id):
+    rows = _query(
+        "SELECT schedule_json, pause_orders, prep_minutes, pickup_instructions "
+        "FROM shop_settings WHERE shop_id=?", (shop_id,)
+    )
+    if not rows:
+        return {
+            "schedule": {day: dict(value) for day, value in _DEFAULT_SHOP_SCHEDULE.items()},
+            "pause_orders": False,
+            "prep_minutes": 15,
+            "pickup_instructions": "",
+        }
+    row = rows[0]
+    try:
+        schedule = json.loads(row["schedule_json"])
+    except (TypeError, ValueError):
+        schedule = {day: dict(value) for day, value in _DEFAULT_SHOP_SCHEDULE.items()}
+    return {
+        "schedule": schedule,
+        "pause_orders": bool(row["pause_orders"]),
+        "prep_minutes": row["prep_minutes"],
+        "pickup_instructions": row["pickup_instructions"],
+    }
+
+
+def save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions):
+    _execute(
+        "INSERT INTO shop_settings (shop_id, schedule_json, pause_orders, prep_minutes, pickup_instructions) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT(shop_id) DO UPDATE SET "
+        "schedule_json=excluded.schedule_json, pause_orders=excluded.pause_orders, "
+        "prep_minutes=excluded.prep_minutes, pickup_instructions=excluded.pickup_instructions",
+        (shop_id, json.dumps(schedule), int(bool(pause_orders)), prep_minutes, pickup_instructions),
+    )
+
 
 def has_unassigned_rows():
     """True if there are menu items or orders from the old one-shop version."""
@@ -189,16 +260,21 @@ def get_max_order_no():
     return rows[0]["max_no"]
 
 
-def save_order(order_no, table_no, status, priority, total, items, customer_email="", shop_id=0):
+def get_max_shop_queue_no(shop_id):
+    rows = _query("SELECT COALESCE(MAX(queue_no), 0) AS max_no FROM orders WHERE shop_id=?", (shop_id,))
+    return rows[0]["max_no"]
+
+
+def save_order(order_no, queue_no, table_no, status, priority, total, items, customer_email="", shop_id=0):
     """items = list of {"menu_item_id", "quantity", "price"}. Returns created_at."""
     created_at = datetime.now().isoformat(timespec="seconds")
     with closing(get_connection()) as conn:
         with conn:                            # both inserts succeed or neither does
             cur = conn.execute(
                 "INSERT INTO orders (order_no, table_no, status, priority, total, created_at, "
-                "customer_email, shop_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "customer_email, shop_id, queue_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (order_no, str(table_no), status, priority, total, created_at,
-                 customer_email, shop_id),
+                 customer_email, shop_id, queue_no),
             )
             order_id = cur.lastrowid
             for item in items:
@@ -220,7 +296,7 @@ def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
     orders = _query(
         "SELECT id, order_no, table_no, status, priority, total, created_at, customer_email, "
-        "shop_id FROM orders"
+        "shop_id, queue_no FROM orders"
     )
     for order in orders:
         order["items"] = _query(
@@ -228,6 +304,23 @@ def load_orders():
             (order["id"],),
         )
     return orders
+
+
+# ---------- CUSTOMER FAVORITES ----------
+
+def load_favorites(customer_email):
+    return _query("SELECT favorite_type, target_id FROM favorites WHERE customer_email=?",
+                  (customer_email,))
+
+
+def add_favorite(customer_email, favorite_type, target_id):
+    _execute("INSERT OR IGNORE INTO favorites (customer_email, favorite_type, target_id) VALUES (?, ?, ?)",
+             (customer_email, favorite_type, target_id))
+
+
+def remove_favorite(customer_email, favorite_type, target_id):
+    _execute("DELETE FROM favorites WHERE customer_email=? AND favorite_type=? AND target_id=?",
+             (customer_email, favorite_type, target_id))
 
 
 # ---------- ADMINS (the canteen manager) ----------

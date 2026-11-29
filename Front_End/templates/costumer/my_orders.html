@@ -11,7 +11,8 @@
   {% if orders %}
     <table>
       <tr>
-        <th>Order #</th>
+        <th>Queue #</th>
+        <th>Order ID</th>
         <th>Shop</th>
         <th>Items</th>
         <th>Status</th>
@@ -19,6 +20,7 @@
       </tr>
       {% for order in orders %}
         <tr>
+          <td>#{{ order.queue_no }}</td>
           <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
           <td>{{ order.shop_name }}</td>
           <td>{{ order.items_text }}</td>

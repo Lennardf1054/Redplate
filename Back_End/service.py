@@ -2,6 +2,7 @@ import math
 import re
 import sqlite3
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -72,6 +73,7 @@ def init():
     _carts = HashTable()
     for order in db.load_orders():                     # oldest first
         order["total"] = _tidy(order["total"])
+        order.setdefault("queue_no", order["order_no"])
         for line in order["items"]:
             line["price"] = _tidy(line["price"])
             line["name"] = _menu.get(line["menu_item_id"])["name"]
@@ -146,10 +148,29 @@ def _get_shop(shop_id):
     return _shops.get(shop_id)
 
 
+def _shop_status(shop_id, now=None):
+    """Return customer-facing open/closed status based on saved shop hours."""
+    settings = db.get_shop_settings(shop_id)
+    if settings["pause_orders"]:
+        return {"status": "Paused", "status_message": "Temporarily not accepting orders", "accepting_orders": False}
+    now = now or datetime.now(ZoneInfo("Asia/Manila"))
+    day_settings = settings["schedule"].get(now.strftime("%A"), {})
+    if not day_settings.get("open"):
+        return {"status": "Closed", "status_message": "Closed today", "accepting_orders": False}
+    opening = day_settings.get("opening", "07:00")
+    closing = day_settings.get("closing", "16:00")
+    current_time = now.strftime("%H:%M")
+    if opening <= current_time < closing:
+        return {"status": "Open", "status_message": f"Open until {closing}", "accepting_orders": True}
+    if current_time < opening:
+        return {"status": "Closed", "status_message": f"Opens today at {opening}", "accepting_orders": False}
+    return {"status": "Closed", "status_message": "Closed for today", "accepting_orders": False}
+
+
 def get_shop(shop_id):
-    """The public details of one shop (never the password hash)."""
+    """Public shop details and computed status (never the password hash)."""
     shop = _get_shop(shop_id)
-    return {"id": shop["id"], "name": shop["name"]}
+    return {"id": shop["id"], "name": shop["name"], **_shop_status(shop_id)}
 
 
 def list_shops():
@@ -161,6 +182,7 @@ def shop_cards():
     """The shops for the student page, each with how many items can be ordered right now."""
     cards = list_shops()
     for card in cards:
+        card.update(_shop_status(card["id"]))
         card["item_count"] = sum(
             1 for _, item in _menu.items()
             if item["shop_id"] == card["id"] and item["is_available"] and item["stock"] > 0
@@ -397,6 +419,8 @@ def _get_cart(email, shop_id):
 
 
 def cart_add(email, shop_id, item_id):
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
     item = _get_item(shop_id, item_id)
     cart = _get_cart(email, shop_id)
     new_qty = cart.qty(item_id) + 1
@@ -431,6 +455,24 @@ def cart_undo(email, shop_id):
         raise ValueError("Nothing to undo")
 
 
+def customer_cart_view(email):
+    """Non-empty carts for one customer, grouped by shop for the persistent sidebar."""
+    prefix = f"{email}|"
+    groups = []
+    for key, cart in _carts.items():
+        if not key.startswith(prefix) or cart.is_empty():
+            continue
+        shop_id = int(key[len(prefix):])
+        if not _shops.contains(shop_id):
+            continue
+        lines, total = cart_view(email, shop_id)
+        if lines:
+            shop = _shops.get(shop_id)
+            groups.append({"shop": {"id": shop_id, "name": shop["name"]},
+                          "items": lines, "total": total})
+    return sorted(groups, key=lambda group: group["shop"]["name"].lower())
+
+
 def cart_view(email, shop_id):
     """Returns (lines, total). Each line: id, name, price, qty."""
     cart = _get_cart(email, shop_id)
@@ -459,6 +501,8 @@ def place_order(email, shop_id, table_no, urgent=False):
     """Turn this student's cart for this shop into an order. Returns the new order number."""
     global _next_order_no
     _get_shop(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
     table_no = _check_table_no(table_no)
     key = _cart_key(email, shop_id)
     if not _carts.contains(key) or _carts.get(key).is_empty():
@@ -476,11 +520,12 @@ def place_order(email, shop_id, table_no, urgent=False):
         total += item["price"] * qty
 
     order_no = _next_order_no
+    queue_no = db.get_max_shop_queue_no(shop_id) + 1
     priority = 0 if urgent else 1
-    created_at = db.save_order(order_no, table_no, "Pending", priority, total, lines,
+    created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
-    order = {"order_no": order_no, "table_no": table_no, "status": "Pending",
+    order = {"order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
              "priority": priority, "total": total, "created_at": created_at,
              "items": lines, "customer_email": email, "shop_id": shop_id}
     _orders.insert(order_no, order)                    # BST: store the record
@@ -524,6 +569,7 @@ def _order_view(order):
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
     return {
         "order_no": order["order_no"],
+        "queue_no": order.get("queue_no", order["order_no"]),
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
@@ -566,6 +612,112 @@ def dashboard(shop_id):
               if order["shop_id"] == shop_id and order["status"] in ("Pending", "Preparing", "Ready")]
     return next_view, active
 
+
+
+
+def order_again(email, order_no):
+    """Restore a completed order's lines to the student's existing cart, using current availability and prices."""
+    order = _find_record(order_no)
+    if order.get("customer_email") != email:
+        raise ValueError("That order does not belong to you")
+    if order["status"] != "Completed":
+        raise ValueError("Only completed orders can be added again")
+    shop_id = order["shop_id"]
+    if not _shops.contains(shop_id):
+        raise ValueError("The shop from this order no longer exists")
+    shop = _shops.get(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        return {"shop_name": shop["name"], "added": [], "skipped": [f"{shop['name']} is currently closed. Nothing was added."], "price_changes": []}
+
+    cart = _get_cart(email, shop_id)
+    added, skipped, price_changes = [], [], []
+    for old_line in order["items"]:
+        item_id = old_line["menu_item_id"]
+        old_qty = old_line["quantity"]
+        if not _menu.contains(item_id):
+            skipped.append(f"{old_line.get('name', 'An item')} is no longer available.")
+            continue
+        item = _menu.get(item_id)
+        if item["shop_id"] != shop_id or not item["is_available"] or item["stock"] <= 0:
+            skipped.append(f"{item['name']} is currently unavailable.")
+            continue
+        existing_qty = cart.qty(item_id)
+        max_allowed = min(item["stock"], MAX_QTY_PER_ITEM)
+        remaining = max(0, max_allowed - existing_qty)
+        qty_to_add = min(old_qty, remaining)
+        if qty_to_add <= 0:
+            skipped.append(f"{item['name']}: cannot add more (cart limit or stock reached).")
+            continue
+        cart.set_qty(item_id, existing_qty + qty_to_add)
+        added.append({"name": item["name"], "quantity": qty_to_add, "price": item["price"]})
+        if qty_to_add < old_qty:
+            skipped.append(f"{item['name']}: added {qty_to_add} of {old_qty} requested due to stock/cart limits.")
+        if float(old_line.get("price", 0)) != float(item["price"]):
+            price_changes.append(f"{item['name']}: old ₱{_tidy(old_line.get('price', 0))}, now ₱{_tidy(item['price'])}.")
+
+    return {"shop_name": shop["name"], "added": added, "skipped": skipped, "price_changes": price_changes}
+
+
+# ---------- CUSTOMER FAVORITES ----------
+
+def add_customer_favorite(email, favorite_type, target_id):
+    """Save one shop or food favorite for a customer."""
+    if favorite_type == "shop":
+        _get_shop(target_id)
+    elif favorite_type == "item":
+        if not _menu.contains(target_id):
+            raise ValueError("That food item no longer exists")
+    else:
+        raise ValueError("Unknown favorite type")
+    db.add_favorite(email, favorite_type, target_id)
+
+
+def remove_customer_favorite(email, favorite_type, target_id):
+    db.remove_favorite(email, favorite_type, target_id)
+
+
+def customer_favorites(email):
+    """Return the customer's saved shops and menu items, omitting deleted records."""
+    saved = db.load_favorites(email)
+    shops, foods = [], []
+    for record in saved:
+        target_id = record["target_id"]
+        if record["favorite_type"] == "shop" and _shops.contains(target_id):
+            shop = _shops.get(target_id)
+            shops.append({"id": target_id, "name": shop["name"], **_shop_status(target_id)})
+        elif record["favorite_type"] == "item" and _menu.contains(target_id):
+            item = _menu.get(target_id)
+            shop_id = item["shop_id"]
+            if _shops.contains(shop_id):
+                shop = _shops.get(shop_id)
+                foods.append({"id": target_id, "name": item["name"], "category": item["category"],
+                             "price": item["price"], "stock": item["stock"],
+                             "is_available": bool(item["is_available"]), "shop_id": shop_id,
+                             "shop_name": shop["name"], "shop_accepting_orders": _shop_status(shop_id)["accepting_orders"]})
+    shops.sort(key=lambda entry: entry["name"].lower())
+    foods.sort(key=lambda entry: (entry["name"].lower(), entry["shop_name"].lower()))
+    return {"shops": shops, "foods": foods}
+
+def top_best_sellers(limit=3):
+    """Rank menu items by quantity sold in completed orders across all shops."""
+    totals = {}
+    for order in _order_list:
+        if order["status"] != "Completed":
+            continue
+        for line in order["items"]:
+            item_id = line["menu_item_id"]
+            if not _menu.contains(item_id):
+                continue
+            item = _menu.get(item_id)
+            shop = _shops.get(item["shop_id"])
+            key = (item_id, item["shop_id"])
+            if key not in totals:
+                totals[key] = {"item_id": item_id, "name": item["name"],
+                                "shop_id": item["shop_id"], "shop_name": shop["name"],
+                                "quantity_sold": 0}
+            totals[key]["quantity_sold"] += line["quantity"]
+    ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
+    return ranked[:max(0, int(limit))]
 
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""

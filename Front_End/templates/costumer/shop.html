@@ -9,6 +9,7 @@
   <div class="shop-layout">
     <section>
       <h2>{{ shop.name }}</h2>
+      <p><span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span> {{ shop.status_message }}</p>
 
       <form action="/shop/{{ shop.id }}" method="get" style="margin-bottom: 20px;">
         <input type="search" name="q" placeholder="Search food..." value="{{ q }}">
@@ -23,12 +24,23 @@
         <p>No items found.</p>
       {% endif %}
 
-      <div class="menu-grid">
+      <div class="menu-grid" id="menu">
         {% for item in items %}
           <div class="menu-item">
             <strong>{{ item.name }}</strong>
             <span class="price">₱{{ item.price }}</span>
-            {% if item.stock > 0 %}
+            {% if item.id in favorite_item_ids %}
+              <form action="/favorite/item/{{ item.id }}/remove" method="post" class="favorite-form">
+                <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ item.name }} from favorites">♥ Saved</button>
+              </form>
+            {% else %}
+              <form action="/favorite/item/{{ item.id }}/add" method="post" class="favorite-form">
+                <button type="submit" class="favorite-toggle" aria-label="Add {{ item.name }} to favorites">♡ Favorite</button>
+              </form>
+            {% endif %}
+            {% if not shop.accepting_orders %}
+              <span class="pill urgent">Shop closed</span>
+            {% elif item.stock > 0 %}
               <form action="/shop/{{ shop.id }}/cart/add/{{ item.id }}" method="post" data-ajax>
                 <button type="submit">Add to Cart</button>
               </form>
@@ -40,10 +52,7 @@
       </div>
     </section>
 
-    <aside class="sidebar">
-      <div data-cart-box>
-        {% include "costumer/_cart_box.html" %}
-      </div>
+    <aside class="sidebar shop-orders-sidebar">
       <div data-refresh-url="/shop/{{ shop.id }}/orders-box">
         {% include "costumer/_orders_box.html" %}
       </div>
