@@ -29,6 +29,15 @@
           <div class="menu-item">
             <strong>{{ item.name }}</strong>
             <span class="price">₱{{ item.price }}</span>
+            {% if item.id in favorite_item_ids %}
+              <form action="/favorite/item/{{ item.id }}/remove" method="post" class="favorite-form">
+                <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ item.name }} from favorites">♥ Saved</button>
+              </form>
+            {% else %}
+              <form action="/favorite/item/{{ item.id }}/add" method="post" class="favorite-form">
+                <button type="submit" class="favorite-toggle" aria-label="Add {{ item.name }} to favorites">♡ Favorite</button>
+              </form>
+            {% endif %}
             {% if not shop.accepting_orders %}
               <span class="pill urgent">Shop closed</span>
             {% elif item.stock > 0 %}
