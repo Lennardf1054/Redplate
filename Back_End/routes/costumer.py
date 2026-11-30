@@ -1,6 +1,6 @@
 from functools import wraps
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 
 from Back_End import service
 
@@ -170,7 +170,13 @@ def favorite_shop(shop_id, action):
             service.remove_customer_favorite(_email(), "shop", shop_id)
             flash("Shop removed from favorites.")
     except ValueError as error:
+        if request.headers.get("X-Requested-With") == "fetch":
+            return jsonify(ok=False, message=str(error)), 400
         flash(str(error))
+    if request.headers.get("X-Requested-With") == "fetch":
+        favorites = service.customer_favorites(_email())
+        is_favorite = any(shop["id"] == shop_id for shop in favorites["shops"])
+        return jsonify(ok=True, favorite=is_favorite, message="Favorite updated")
     return redirect("/favorites" if request.form.get("return_to") == "favorites" else url_for("customer.shops"))
 
 
