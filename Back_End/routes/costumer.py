@@ -199,14 +199,14 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    active_orders = [order for order in service.my_orders(_email()) if order["status"] != "Completed"]
+    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
     return render_template("costumer/my_orders.html", orders=active_orders)
 
 
 @customer_bp.route("/purchase-history")
 @student_required
 def purchase_history():
-    completed_orders = [order for order in service.my_orders(_email()) if order["status"] == "Completed"]
+    completed_orders = [order for order in service.my_orders(_email()) if order["status"] in ("Completed", "Served")]
     return render_template("costumer/purchase_history.html", orders=completed_orders)
 
 
@@ -232,8 +232,8 @@ def order_again(order_no):
     order = _my_order(order_no)
     if order is None:
         return "Order not found", 404
-    if order["status"] != "Completed":
-        flash("Only completed orders can be added again.")
+    if order["status"] not in ("Completed", "Served"):
+        flash("Only served orders can be added again.")
         return redirect(url_for("customer.purchase_history"))
     try:
         result = service.order_again(_email(), order_no)
