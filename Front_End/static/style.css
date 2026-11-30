@@ -1436,3 +1436,27 @@ body:has(.auth-login-card) .topbar .inline-nav,
 body:has(.staff-login-card) .topbar .inline-nav {
   display: none !important;
 }
+
+
+/* One consistent glass style for every Redplate data table.
+   The class is applied directly in each table template to avoid selector ambiguity. */
+html body table.redplate-table,
+html body table.redplate-table thead,
+html body table.redplate-table tbody,
+html body table.redplate-table tfoot,
+html body table.redplate-table tr,
+html body table.redplate-table th,
+html body table.redplate-table td {
+  background: rgba(255, 255, 255, .84) !important;
+  background-color: rgba(255, 255, 255, .84) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table.redplate-table th {
+  background: rgba(255, 240, 235, .90) !important;
+  background-color: rgba(255, 240, 235, .90) !important;
+}
+html body table.redplate-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
