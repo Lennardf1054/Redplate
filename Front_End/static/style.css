@@ -384,7 +384,7 @@ td input, td select { min-width: 80px; }
 body {
   color: var(--primary-dark);
   background-color: #ffb9b8;
-  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/front-end-test-branch/Front_End/static/website_test_image.png");
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
   background-size: cover;
   background-repeat: no-repeat;
   background-position: top center;
