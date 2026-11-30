@@ -15,7 +15,7 @@ from Back_End.Structures.heap import MinHeap
 from Back_End.Structures.queue import Queue
 from Back_End.Structures.stack import Stack
 
-STATUSES = ["Pending", "Preparing", "Ready", "Completed"]
+STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_TABLE_NO = 50
 MAX_QTY_PER_ITEM = 10
 URGENT_MINUTES = 10
@@ -635,8 +635,8 @@ def order_again(email, order_no):
     order = _find_record(order_no)
     if order.get("customer_email") != email:
         raise ValueError("That order does not belong to you")
-    if order["status"] != "Completed":
-        raise ValueError("Only completed orders can be added again")
+    if order["status"] not in ("Completed", "Served"):
+        raise ValueError("Only served orders can be added again")
     shop_id = order["shop_id"]
     if not _shops.contains(shop_id):
         raise ValueError("The shop from this order no longer exists")
@@ -739,7 +739,7 @@ def sales_report(shop_id, sort_by="order_no"):
     if sort_by not in ("order_no", "total"):
         sort_by = "order_no"
     completed = [_order_view(order) for _, order in _orders.inorder()
-                 if order["shop_id"] == shop_id and order["status"] == "Completed"]
+                 if order["shop_id"] == shop_id and order["status"] in ("Completed", "Served")]
     completed = merge_sort(completed, sort_by)
     total_sales = sum(order["total"] for order in completed)
     return completed, total_sales, sort_by
