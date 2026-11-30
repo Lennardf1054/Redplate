@@ -29,9 +29,9 @@ def _save_uploaded_image(upload, folder):
     if len(data) > MAX_IMAGE_BYTES:
         raise ValueError("Images must be 5 MB or smaller.")
     signatures = {
-        "jpg": data.startswith(b"\\xff\\xd8\\xff"),
-        "jpeg": data.startswith(b"\\xff\\xd8\\xff"),
-        "png": data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"),
+        "jpg": data.startswith(b"\xff\xd8\xff"),
+        "jpeg": data.startswith(b"\xff\xd8\xff"),
+        "png": data.startswith(b"\x89PNG\r\n\x1a\n"),
         "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
     }
     if not signatures.get(extension, False):
