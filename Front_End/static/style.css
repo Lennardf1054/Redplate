@@ -1320,34 +1320,43 @@ html body table.redplate-table {
   border-spacing: 0 !important;
 }
 
-/* SINGLE SOURCE OF TRUTH: all Redplate HTML tables share the same glass surface.
-   Apply the translucent fill to cells because table backgrounds alone can show through. */
-html body table,
-html body table thead,
-html body table tbody,
-html body table tfoot,
-html body table tr,
-html body table th,
-html body table td {
-  background-color: rgba(255, 255, 255, .84) !important;
-  background-image: none !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-  opacity: 1 !important;
-}
-html body table th {
-  background-color: rgba(255, 240, 235, .90) !important;
-  color: #5f4b45 !important;
-}
+/* SINGLE SOURCE OF TRUTH: shared translucent glass styling for every HTML table.
+   Keep table sections transparent so the wallpaper can show through the cells. */
 html body table {
   width: 100%;
   border-collapse: separate !important;
   border-spacing: 0 !important;
-  border: 1px solid rgba(255, 255, 255, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .48) !important;
   border-radius: 5px !important;
   overflow: hidden;
+  background: rgba(255, 255, 255, .30) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table thead,
+html body table tbody,
+html body table tfoot,
+html body table tr {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html body table th {
+  background: rgba(255, 240, 235, .72) !important;
+  background-color: rgba(255, 240, 235, .72) !important;
+  color: #5f4b45 !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table td {
+  background: rgba(255, 255, 255, .56) !important;
+  background-color: rgba(255, 255, 255, .56) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
 }
 html body table th,
 html body table td {
+  background-image: none !important;
+  opacity: 1 !important;
   border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
 }
