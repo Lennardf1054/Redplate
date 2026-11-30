@@ -1360,3 +1360,64 @@ html body table td {
   opacity: 1 !important;
   border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
 }
+
+
+/* READABILITY PASS: keep decorative wallpaper, but give every working area
+   a calm, high-contrast surface so text never competes with the image. */
+.customer-main,
+.shop-admin-main,
+.staff-main {
+  color: #292323 !important;
+  background: rgba(255, 253, 251, .96) !important;
+  border: 1px solid rgba(255, 255, 255, .82) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 28px rgba(48, 20, 16, .12) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+  min-height: calc(100vh - 32px);
+  margin: 16px 12px !important;
+}
+.customer-main {
+  padding: 28px clamp(16px, 3vw, 36px) !important;
+}
+.shop-admin-main,
+.staff-main {
+  padding: 34px clamp(18px, 4vw, 52px) !important;
+}
+/* Keep navigation readable against the wallpaper too. */
+.customer-sidebar,
+.shop-admin-sidebar,
+.staff-sidebar {
+  background: rgba(255, 253, 251, .98) !important;
+  color: #292323 !important;
+  box-shadow: 4px 0 22px rgba(48, 20, 16, .08) !important;
+}
+.customer-cart-sidebar {
+  background: rgba(255, 253, 251, .98) !important;
+}
+/* The public directory gets a readable canvas; login screens retain their own design. */
+body:has(.shops-page) .container {
+  max-width: 1180px !important;
+  margin: 18px auto !important;
+  padding: 28px !important;
+  color: #292323 !important;
+  background: rgba(255, 253, 251, .96) !important;
+  border: 1px solid rgba(255, 255, 255, .82) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 28px rgba(48, 20, 16, .12) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+}
+@media (max-width: 800px) {
+  .customer-main,
+  .shop-admin-main,
+  .staff-main {
+    min-height: auto;
+    margin: 10px !important;
+    padding: 20px 16px !important;
+  }
+  body:has(.shops-page) .container {
+    margin: 10px !important;
+    padding: 18px !important;
+  }
+}
