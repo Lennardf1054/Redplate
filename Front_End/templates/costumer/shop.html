@@ -8,8 +8,10 @@
 {% block content %}
   <div class="shop-layout">
     <section>
-      <h2>{{ shop.name }}</h2>
-      {% if shop.image_path %}<img class="shop-cover-image" src="{{ url_for('static', filename=shop.image_path) }}" alt="{{ shop.name }} photo">{% endif %}
+      <header class="shop-profile-banner{% if not shop.banner_path %} shop-profile-banner-empty{% endif %}">
+        {% if shop.banner_path %}<img src="{{ url_for('static', filename=shop.banner_path) }}" alt="{{ shop.name }} cover banner">{% endif %}
+        <div class="shop-profile-banner-title"><h2>{{ shop.name }}</h2></div>
+      </header>
       <p><span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span> {{ shop.status_message }}</p>
 
       <form action="/shop/{{ shop.id }}" method="get" style="margin-bottom: 20px;">
