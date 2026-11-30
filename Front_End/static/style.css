@@ -568,3 +568,38 @@ body {
   .shops-hero-copy { max-width: 100%; }
   .shops-hero-art { width: 190px; height: 190px; right: -30px; opacity: .2; }
 }
+
+
+/* Cart sidebar: switch back to a clean white surface for readability */
+.customer-cart-sidebar {
+  background: #fff !important;
+  color: #2b2525 !important;
+  border-left: 1px solid #eadfd3;
+}
+.global-cart-inner > h3 { color: #C30C0C !important; }
+.global-cart-empty { color: #777 !important; }
+.global-cart-shop.card {
+  background: #fff8f4;
+  color: #2b2525;
+  border: 1px solid #eadfd3;
+}
+.global-cart-shop h4 { color: #C30C0C; }
+.global-cart-line,
+.global-cart-subtotal,
+.global-cart-total { color: #2b2525; }
+.global-cart-checkout { border-top-color: #eadfd3; }
+.global-cart-checkout label { color: #2b2525; }
+@media (max-width: 1150px) {
+  .customer-cart-sidebar {
+    background: #fff !important;
+    color: #2b2525 !important;
+    border-top: 1px solid #eadfd3;
+  }
+}
+@media (max-width: 800px) {
+  .customer-cart-sidebar {
+    background: #fff !important;
+    color: #2b2525 !important;
+    border-top: 1px solid #eadfd3;
+  }
+}
