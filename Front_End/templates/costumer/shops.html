@@ -63,14 +63,14 @@
               <div class="shops-card-actions">
                 <a href="/shop/{{ shop.id }}" class="shops-menu-link">View menu <span aria-hidden="true">→</span></a>
                 {% if shop.id in favorite_shop_ids %}
-                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" onclick="event.stopPropagation()">
+                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" onclick="event.stopPropagation()">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle is-favorite" onclick="event.stopPropagation()" aria-label="Remove {{ shop.name }} from favorites">♥</button>
+                    <button type="submit" class="favorite-toggle is-favorite" data-favorite="true" onclick="event.stopPropagation()" aria-label="Remove {{ shop.name }} from favorites">♥</button>
                   </form>
                 {% else %}
                   <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle shops-favorite-button" onclick="event.stopPropagation()" aria-label="Add {{ shop.name }} to favorites">♡</button>
+                    <button type="submit" class="favorite-toggle shops-favorite-button" data-favorite="false" onclick="event.stopPropagation()" aria-label="Add {{ shop.name }} to favorites">♡</button>
                   </form>
                 {% endif %}
               </div>
@@ -85,4 +85,37 @@
 
 
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.shops-directory-card .favorite-form').forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = form.querySelector('.favorite-toggle');
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      const wasFavorite = button.dataset.favorite === 'true';
+      const action = wasFavorite ? 'remove' : 'add';
+      const endpoint = '/favorite/shop/' + form.dataset.shopId + '/' + action;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: {'X-Requested-With': 'fetch'}
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || 'Could not update favorite.');
+        button.dataset.favorite = result.favorite ? 'true' : 'false';
+        button.textContent = result.favorite ? '♥' : '♡';
+        button.classList.toggle('is-favorite', result.favorite);
+        button.setAttribute('aria-label', (result.favorite ? 'Remove ' : 'Add ') + form.dataset.shopName + ' from favorites');
+        form.action = '/favorite/shop/' + form.dataset.shopId + '/' + (result.favorite ? 'remove' : 'add');
+      } catch (error) {
+        alert(error.message || 'Favorite update failed. Please try again.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+});
+</script>
 {% endblock %}
