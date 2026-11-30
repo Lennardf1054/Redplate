@@ -1145,3 +1145,43 @@ body:has(.customer-layout)::before {
 .customer-main {
   background: transparent !important;
 }
+
+
+/* Restore the decorative wallpaper on login pages without any blur. */
+body:has(.auth-login-card),
+body:has(.staff-login-card) {
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: top center !important;
+  background-attachment: fixed !important;
+  background-color: #ffb9b8 !important;
+}
+body:has(.auth-login-card)::before,
+body:has(.staff-login-card)::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Make the full cart panel and its item cards opaque for readability. */
+.customer-cart-sidebar {
+  background: rgba(255,255,255,.97) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.customer-cart-sidebar .global-cart-shop.card,
+.global-cart-shop.card {
+  background: rgba(255,255,255,.98) !important;
+  border: 1px solid #eadfd3 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Trending / best-seller cards use a solid surface rather than glass transparency. */
+.customer-main .shops-best-sellers .best-seller-card,
+.customer-main .best-seller-card {
+  background: rgba(255,255,255,.97) !important;
+  border-color: #eadfd3 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
