@@ -242,7 +242,7 @@ def delete_shop(shop_id):
     _get_shop(shop_id)
     if len(list_shops()) == 1:
         raise ValueError("You cannot delete the last shop")
-    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] != "Completed"]
+    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served")]
     if open_orders:
         raise ValueError(f"Finish or complete its {len(open_orders)} open order(s) first")
     db.delete_shop(shop_id)                            # save first, then clean up memory
@@ -717,7 +717,7 @@ def top_best_sellers(limit=3):
     """Rank menu items by quantity sold in completed orders across all shops."""
     totals = {}
     for order in _order_list:
-        if order["status"] != "Completed":
+        if order["status"] not in ("Completed", "Served"):
             continue
         for line in order["items"]:
             item_id = line["menu_item_id"]
