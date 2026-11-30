@@ -10,6 +10,7 @@
       <h3>Shop Display Photo</h3>
       <p>Upload a JPG, PNG, or WEBP image (5 MB maximum). Customers will see it on the shop card.</p>
       <input type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      {% if shop.image_path %}<p>Current photo:</p><img class="settings-shop-preview" src="{{ url_for('static', filename=shop.image_path) }}" alt="{{ shop.name }} photo">{% endif %}
     </section>
     <section class="store-settings-card">
       <h3>Operating Hours</h3>
