@@ -11,7 +11,7 @@
     <p>This order was cancelled. Stock was returned.</p>
   {% else %}
     <div class="steps">
-      {% for step in ["Pending", "Preparing", "Ready", "Completed"] %}
+      {% for step in ["Pending", "Preparing", "Ready", "Served"] %}
         <div class="step {% if step == order.status %}active{% endif %}">{{ step }}</div>
       {% endfor %}
     </div>
