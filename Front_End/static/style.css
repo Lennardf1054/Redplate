@@ -1378,3 +1378,21 @@ body .customer-main .best-sellers-grid .best-seller-card {
   -webkit-backdrop-filter: blur(12px) !important;
   backdrop-filter: blur(12px) !important;
 }
+
+
+/* Last cascade override for ALL order/data tables: translucent like .card.
+   Apply the alpha background to each painted layer (not just the table wrapper). */
+html body table,
+html body table thead,
+html body table tbody,
+html body table tfoot,
+html body table tr,
+html body table th,
+html body table td {
+  background-color: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table th {
+  background-color: rgba(255, 240, 235, .88) !important;
+}
