@@ -772,3 +772,57 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
   .customer-layout > .customer-sidebar { position: static !important; height: auto !important; min-height: auto !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
   .customer-layout > .customer-cart-sidebar { position: static !important; height: auto !important; min-height: 0 !important; max-height: none !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
 }
+
+
+/* Red theme for Staff Admin and Shop Admin/Canteen Manager toolbars */
+.staff-sidebar,
+.shop-admin-sidebar {
+  background: #E70D0D !important;
+  color: #fff !important;
+  border-right-color: rgba(255,255,255,.22) !important;
+}
+.staff-sidebar .staff-brand,
+.shop-admin-sidebar .shop-admin-brand,
+.staff-sidebar .staff-brand:visited,
+.shop-admin-sidebar .shop-admin-brand:visited {
+  color: #fff !important;
+}
+.staff-sidebar .staff-brand span,
+.shop-admin-sidebar .shop-admin-brand span {
+  color: #FFD36A !important;
+}
+.staff-sidebar .staff-nav-caption,
+.shop-admin-sidebar .shop-admin-caption {
+  color: rgba(255,255,255,.75) !important;
+}
+.staff-sidebar .staff-side-link,
+.staff-sidebar .staff-side-link:visited,
+.shop-admin-sidebar .inline-nav a,
+.shop-admin-sidebar .inline-nav a:visited {
+  color: #fff !important;
+}
+.staff-sidebar .staff-side-link:hover,
+.staff-sidebar .staff-side-link.active,
+.shop-admin-sidebar .inline-nav a:hover,
+.shop-admin-sidebar .inline-nav a.active {
+  background: rgba(255,255,255,.18) !important;
+  color: #fff !important;
+}
+.staff-sidebar .inline-nav a {
+  color: #fff !important;
+}
+.staff-sidebar .inline-nav a:hover {
+  background: rgba(255,255,255,.18) !important;
+  color: #fff !important;
+}
+.staff-sidebar .staff-side-footer,
+.shop-admin-sidebar .shop-admin-footer {
+  border-top-color: rgba(255,255,255,.24) !important;
+}
+.staff-sidebar .staff-side-footer a,
+.shop-admin-sidebar .shop-admin-footer a {
+  color: #fff !important;
+}
+.shop-admin-sidebar .shop-admin-name {
+  color: rgba(255,255,255,.85) !important;
+}
