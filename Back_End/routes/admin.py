@@ -176,7 +176,7 @@ def shops():
         try:
             image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
             service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
-            flash("Shop added. Its login account is ready.")
+            flash("Shop added. Its login account is ready.", "success")
         except ValueError as error:
             flash(str(error))
         return redirect(url_for("admin.shops"))
@@ -242,10 +242,10 @@ def store_settings(shop_id):
                 db.update_shop_image(shop_id, image_path)
                 service._get_shop(shop_id)["image_path"] = image_path
             db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
-            flash("Store settings saved.")
+            flash("Store settings saved. Your shop photo is uploaded.", "success")
             return redirect(url_for("admin.store_settings"))
         except (ValueError, TypeError) as error:
-            flash(str(error))
+            flash(str(error), "error")
             settings = {
                 "schedule": schedule if "schedule" in locals() else settings["schedule"],
                 "pause_orders": pause_orders if "pause_orders" in locals() else settings["pause_orders"],
@@ -306,9 +306,9 @@ def menu(shop_id):
             service.add_menu_item(shop_id, request.form.get("name", ""),
                 request.form.get("category", ""), request.form.get("price", ""),
                 request.form.get("stock", ""), image_path)
-            flash("Item added")
+            flash("Menu item added and photo uploaded successfully." if image_path else "Menu item added successfully.", "success")
         except ValueError as error:
-            flash(str(error))
+            flash(str(error), "error")
         return redirect(url_for("admin.menu"))
     items = service.get_menu(shop_id, include_hidden=True)
     return render_template("admin/menu_manage.html", items=items)
@@ -323,7 +323,7 @@ def update_item(shop_id, item_id):
             request.form.get("category", ""), request.form.get("price", ""),
             request.form.get("stock", ""), available="available" in request.form,
             image_path=image_path)
-        flash("Item updated")
+        flash("Menu item updated and photo uploaded successfully." if image_path else "Menu item updated successfully.", "success")
     except ValueError as error:
         flash(str(error))
     return redirect(url_for("admin.menu"))
