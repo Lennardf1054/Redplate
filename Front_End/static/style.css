@@ -1250,3 +1250,76 @@ body:has(.customer-layout) .shops-page {
 .customer-main table th {
   background-color: #fff0eb !important;
 }
+
+
+/* Global page wallpaper: visible behind every application layout.
+   Customer pages get a soft blur; login screens remain sharp. */
+body {
+  background: transparent !important;
+  isolation: auto !important;
+}
+body::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -8px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat !important;
+  filter: blur(2.5px) !important;
+  transform: scale(1.02) !important;
+}
+/* Keep all app layouts and their content above the wallpaper. */
+body > .customer-layout,
+body > .shop-admin-layout,
+body > .staff-layout,
+body > .topbar,
+body > .container {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+/* Login pages deliberately use the unblurred image. */
+body:has(.auth-login-card)::before,
+body:has(.staff-login-card)::before {
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.auth-login-card) > .topbar,
+body:has(.auth-login-card) > .container,
+body:has(.staff-login-card) > .topbar,
+body:has(.staff-login-card) > .container {
+  background: transparent !important;
+}
+
+/* Force every data table, including admin order tables, to an opaque surface. */
+table,
+table thead,
+table tbody,
+table tr,
+table th,
+table td {
+  background-color: #fff !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+table th {
+  background-color: #fff0eb !important;
+}
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+/* Trending food tiles should match the fully opaque white cards. */
+.best-seller-card,
+.shops-best-sellers .best-seller-card,
+.best-sellers-grid .best-seller-card {
+  background: #fff !important;
+  background-color: #fff !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid #eadfd3 !important;
+}
