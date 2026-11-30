@@ -51,7 +51,8 @@
       {% if shops %}
         <div class="shops-directory-grid">
           {% for shop in shops %}
-            <article class="shops-directory-card shops-card-clickable" role="link" tabindex="0" aria-label="Open {{ shop.name }} menu" data-shop-url="/shop/{{ shop.id }}">
+            <article class="shops-directory-card shops-card-clickable" data-shop-url="/shop/{{ shop.id }}">
+              <a class="shops-card-overlay" href="/shop/{{ shop.id }}" aria-label="Open {{ shop.name }} menu"></a>
               <div class="shops-card-topline">
                 <div class="shops-card-icon" aria-hidden="true">🍽️</div>
                 <span class="shops-status {{ 'shops-status-open' if shop.status == 'Open' else 'shops-status-closed' }}"><span class="shops-status-dot"></span>{{ shop.status }}</span>
@@ -82,30 +83,6 @@
     </section>
   </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const cards = document.querySelectorAll('.shops-directory-card[data-shop-url]');
-  cards.forEach(function (card) {
-    card.addEventListener('click', function (event) {
-      // Ignore clicks on interactive descendants; these have their own behavior.
-      if (event.target.closest('.favorite-form, .favorite-toggle, a, button, form, input, select, textarea, label')) return;
-      window.location.assign(card.dataset.shopUrl);
-    });
-    card.addEventListener('keydown', function (event) {
-      if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      window.location.assign(card.dataset.shopUrl);
-    });
-  });
-  // Stop favorite control events at capture phase so they never reach card navigation.
-  document.querySelectorAll('.favorite-form, .favorite-toggle').forEach(function (control) {
-    ['click', 'submit'].forEach(function (type) {
-      control.addEventListener(type, function (event) {
-        event.stopPropagation();
-      }, true);
-    });
-  });
-});
-</script>
+
 
 {% endblock %}
