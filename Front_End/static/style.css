@@ -858,3 +858,20 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
     transition: none !important;
   }
 }
+
+
+/* Shop cards: overlay link makes the card clickable; controls sit above it */
+.shops-directory-card { position: relative; }
+.shops-directory-card .shops-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  border-radius: inherit;
+}
+.shops-directory-card .shops-menu-link,
+.shops-directory-card .favorite-form,
+.shops-directory-card .favorite-toggle {
+  position: relative;
+  z-index: 2;
+}
