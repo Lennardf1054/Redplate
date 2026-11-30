@@ -138,7 +138,7 @@ def _tidy(number):
 
 def _register_shop(shop):
     _shops.put(shop["id"], {"id": shop["id"], "name": shop["name"],
-                            "password_hash": shop["password_hash"], "image_path": shop.get("image_path", "")})
+                            "password_hash": shop["password_hash"], "image_path": shop.get("image_path", ""),\n                            "banner_path": shop.get("banner_path", "")})
     _lanes.put(shop["id"], Lanes())
 
 
@@ -170,7 +170,7 @@ def _shop_status(shop_id, now=None):
 def get_shop(shop_id):
     """Public shop details and computed status (never the password hash)."""
     shop = _get_shop(shop_id)
-    return {"id": shop["id"], "name": shop["name"], "image_path": shop.get("image_path", ""), **_shop_status(shop_id)}
+    return {"id": shop["id"], "name": shop["name"], "image_path": shop.get("image_path", ""),\n            "banner_path": shop.get("banner_path", ""), **_shop_status(shop_id)}
 
 
 def list_shops():
