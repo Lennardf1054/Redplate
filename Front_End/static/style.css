@@ -1323,3 +1323,30 @@ table {
   backdrop-filter: none !important;
   border: 1px solid #eadfd3 !important;
 }
+
+
+/* Match table surfaces to the translucent card treatment (not solid white). */
+table,
+table thead,
+table tbody,
+table tr,
+table th,
+table td {
+  background-color: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+table th {
+  background-color: rgba(255, 240, 235, .88) !important;
+}
+
+/* Trending cards use the same glass-like opacity as the regular cards. */
+.best-seller-card,
+.shops-best-sellers .best-seller-card,
+.best-sellers-grid .best-seller-card {
+  background: rgba(255, 255, 255, .82) !important;
+  background-color: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .68) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
