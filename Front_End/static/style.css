@@ -1350,3 +1350,31 @@ table th {
   -webkit-backdrop-filter: blur(12px) !important;
   backdrop-filter: blur(12px) !important;
 }
+
+
+/* Highest-specificity finish: match the table and trending glass to regular .card panels.
+   These selectors intentionally override earlier solid-white rules above. */
+body .customer-main table,
+body .customer-main table thead,
+body .customer-main table tbody,
+body .customer-main table tr,
+body .customer-main table th,
+body .customer-main table td,
+body .customer-main .table,
+body .customer-main .table-wrapper {
+  background-color: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+body .customer-main table th {
+  background-color: rgba(255, 240, 235, .88) !important;
+}
+body .customer-main .best-seller-card,
+body .customer-main .shops-best-sellers .best-seller-card,
+body .customer-main .best-sellers-grid .best-seller-card {
+  background: rgba(255, 255, 255, .82) !important;
+  background-color: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .68) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
