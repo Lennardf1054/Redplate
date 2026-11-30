@@ -971,3 +971,24 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
   .shop-profile-banner-title { padding: 16px; }
   .settings-banner-preview { height: 140px; }
 }
+
+
+/* Shop page: full-width cover sits above both the menu and My Orders panel */
+.customer-main .shop-profile-banner-wide {
+  width: 100%;
+  min-height: clamp(260px, 28vw, 360px);
+  margin: 0 0 24px;
+  border-radius: 5px;
+}
+.customer-main .shop-profile-banner-wide.shop-profile-banner-empty {
+  min-height: clamp(220px, 24vw, 300px);
+}
+@media (max-width: 700px) {
+  .customer-main .shop-profile-banner-wide {
+    min-height: 210px;
+    margin-bottom: 18px;
+  }
+  .customer-main .shop-profile-banner-wide.shop-profile-banner-empty {
+    min-height: 170px;
+  }
+}
