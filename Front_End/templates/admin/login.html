@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Staff Login - QuickServe{% endblock %}
 
+{% block nav %}
+  <div class="inline-nav">
+    <a href="/login">← Customer Login</a>
+  </div>
+{% endblock %}
+
 {% block content %}
-  <div class="card" style="max-width: 400px; margin: 60px auto;">
+  <div class="card auth-login-card" style="max-width: 400px; margin: 60px auto;">
     <h2>Staff Login</h2>
     <form action="/admin/login" method="post">
       <label for="account">Sign in as</label>
