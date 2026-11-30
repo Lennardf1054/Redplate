@@ -5,7 +5,12 @@
 <div class="store-settings-wrap">
   <h2>Store Settings</h2>
   <p class="store-settings-intro">Set your weekly schedule and how customers should pick up orders.</p>
-  <form method="post">
+  <form method="post" enctype="multipart/form-data">
+    <section class="store-settings-card">
+      <h3>Shop Display Photo</h3>
+      <p>Upload a JPG, PNG, or WEBP image (5 MB maximum). Customers will see it on the shop card.</p>
+      <input type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+    </section>
     <section class="store-settings-card">
       <h3>Operating Hours</h3>
       <p>Turn off a day if your store is closed. Opening and closing times are used for your regular schedule.</p>
