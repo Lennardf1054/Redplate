@@ -875,3 +875,21 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
   position: relative;
   z-index: 2;
 }
+
+
+/* Subtle, sharper corners for content cards and panels */
+.card,
+.menu-item,
+.global-cart-shop.card,
+.staff-shop-card,
+.staff-login-card,
+.staff-empty,
+.store-settings-card,
+.best-seller-card,
+.shops-hero,
+.shops-best-sellers .best-seller-card,
+.shops-directory-card,
+.shops-empty-state,
+.favorite-card {
+  border-radius: 5px !important;
+}
