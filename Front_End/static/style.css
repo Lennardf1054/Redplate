@@ -1011,3 +1011,49 @@ body:has(.staff-login-card) .topbar {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
+
+/* Glass effect for cards and card-like panels throughout Redplate */
+.card,
+.menu-item,
+.staff-shop-card,
+.staff-login-card,
+.staff-empty,
+.store-settings-card,
+.best-seller-card,
+.shops-hero,
+.shops-directory-card,
+.shops-empty-state,
+.favorite-card,
+.step {
+  background-color: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .68);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Keep the customer/staff login switch visible on the login card itself */
+.auth-login-card,
+.staff-login-card { position: relative; padding-top: 52px; }
+.auth-switch-link {
+  display: inline-block;
+  color: var(--primary-dark);
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 7px 11px;
+  border: 1px solid rgba(195, 12, 12, .22);
+  border-radius: 5px;
+  background: rgba(255,255,255,.72);
+}
+.auth-switch-link:hover { background: rgba(255,255,255,.96); }
+.auth-login-card > .auth-switch-link {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.staff-login-card > .auth-switch-link-corner {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
