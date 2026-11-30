@@ -32,6 +32,7 @@
           {% for item in best_sellers %}
             <a class="best-seller-card" href="/shop/{{ item.shop_id }}?q={{ item.name|urlencode }}#menu">
               <span class="best-seller-rank">#{{ loop.index }} TOP PICK</span>
+              {% if item.image_path %}<img class="best-seller-photo" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }} photo">{% else %}<span class="best-seller-photo-placeholder" aria-hidden="true">🍽️</span>{% endif %}
               <strong>{{ item.name }}</strong>
               <span class="shops-trend-shop">From {{ item.shop_name }}</span>
               <span class="best-seller-count">{{ item.quantity_sold }} sold <span aria-hidden="true">↗</span></span>
