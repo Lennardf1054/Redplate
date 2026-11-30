@@ -9,9 +9,10 @@
   <h2>Shops</h2>
 
   <h3>Add a shop</h3>
-  <form action="/admin/shops" method="post">
+  <form action="/admin/shops" method="post" enctype="multipart/form-data">
     <input type="text" name="name" placeholder="Shop name" maxlength="40" required>
     <input type="password" name="password" placeholder="Shop password (6+ characters)" minlength="6" required>
+    <label>Shop photo <input type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
     <button type="submit">Add shop</button>
   </form>
   <p>Adding a shop also creates its login. Give the shop's staff the shop name and this password.</p>
