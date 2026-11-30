@@ -242,7 +242,7 @@ def store_settings(shop_id):
                 db.update_shop_image(shop_id, image_path)
                 service._get_shop(shop_id)["image_path"] = image_path
             db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
-            flash("Store settings saved. Your shop photo is uploaded.", "success")
+            flash("Store settings saved and shop photo uploaded." if image_path else "Store settings saved successfully.", "success")
             return redirect(url_for("admin.store_settings"))
         except (ValueError, TypeError) as error:
             flash(str(error), "error")
@@ -325,7 +325,7 @@ def update_item(shop_id, item_id):
             image_path=image_path)
         flash("Menu item updated and photo uploaded successfully." if image_path else "Menu item updated successfully.", "success")
     except ValueError as error:
-        flash(str(error))
+        flash(str(error), "error")
     return redirect(url_for("admin.menu"))
 
 
