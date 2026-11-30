@@ -1057,3 +1057,57 @@ body:has(.staff-login-card) .topbar {
   top: 12px;
   right: 14px;
 }
+
+
+/* Consistent login switch placement on both login cards */
+.auth-login-card,
+.staff-login-card {
+  position: relative !important;
+  padding-top: 58px !important;
+}
+.auth-login-card > .auth-switch-link,
+.staff-login-card > .auth-switch-link,
+.staff-login-card > .auth-switch-link-corner {
+  position: absolute !important;
+  top: 14px !important;
+  right: 16px !important;
+  left: auto !important;
+  margin: 0 !important;
+}
+
+/* Opaque, readable tables */
+table {
+  background: rgba(255,255,255,.97) !important;
+  border: 1px solid rgba(255,255,255,.9);
+}
+table th {
+  background: #fff0eb !important;
+}
+table td {
+  background: rgba(255,255,255,.97);
+}
+
+/* Softly defocus the decorative page background without blurring content.
+   This is applied globally, including customer pages and login screens. */
+html {
+  min-height: 100%;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  background-image: none !important;
+  background-color: #ffb9b8 !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -5px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: top center;
+  filter: blur(2.5px);
+  transform: scale(1.015);
+}
