@@ -3,3 +3,8 @@ quickserve.db
 venv/
 .env
 *.db
+# Uploaded images are stored locally and should not be committed.
+Front_End/static/uploads/shops/*
+!Front_End/static/uploads/shops/.gitkeep
+Front_End/static/uploads/menu/*
+!Front_End/static/uploads/menu/.gitkeep
