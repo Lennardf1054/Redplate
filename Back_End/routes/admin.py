@@ -28,6 +28,14 @@ def _save_uploaded_image(upload, folder):
         raise ValueError("The selected image is empty.")
     if len(data) > MAX_IMAGE_BYTES:
         raise ValueError("Images must be 5 MB or smaller.")
+    signatures = {
+        "jpg": data.startswith(b"\\xff\\xd8\\xff"),
+        "jpeg": data.startswith(b"\\xff\\xd8\\xff"),
+        "png": data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"),
+        "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
+    }
+    if not signatures.get(extension, False):
+        raise ValueError("The file content does not match its image extension.")
     filename = f"{uuid.uuid4().hex}.{extension}"
     upload_dir = os.path.join(config.BASE_DIR, "Front_End", "static", "uploads", folder)
     os.makedirs(upload_dir, exist_ok=True)
@@ -213,6 +221,7 @@ def delete_shop(shop_id):
 def store_settings(shop_id):
     weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     settings = db.get_shop_settings(shop_id)
+    shop = service.get_shop(shop_id)
     if request.method == "POST":
         schedule = {}
         try:
@@ -243,7 +252,7 @@ def store_settings(shop_id):
                 "prep_minutes": prep_minutes if "prep_minutes" in locals() else settings["prep_minutes"],
                 "pickup_instructions": pickup_instructions if "pickup_instructions" in locals() else settings["pickup_instructions"],
             }
-    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays)
+    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop)
 
 
 @admin_bp.route("/admin/dashboard")
