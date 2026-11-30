@@ -106,7 +106,7 @@ def orders_box(shop_id):
     if _shop_or_404(shop_id) is None:
         return "Shop not found", 404
     return render_template("costumer/_orders_box.html",
-                           my_orders=service.my_orders(_email(), limit=8))
+                           my_orders=[order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")][:8])
 
 
 @customer_bp.route("/shop/<int:shop_id>/cart/add/<int:item_id>", methods=["POST"])
