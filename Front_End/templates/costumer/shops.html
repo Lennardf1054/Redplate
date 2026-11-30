@@ -84,20 +84,25 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  document.addEventListener('click', function (event) {
-    const card = event.target.closest('.shops-directory-card[data-shop-url]');
-    if (!card) return;
-    if (event.target.closest('a, button, form, input, select, textarea, label, .favorite-form')) return;
-    window.location.href = card.dataset.shopUrl;
-  });
-  document.querySelectorAll('.shops-directory-card[data-shop-url]').forEach(function (card) {
-    card.style.cursor = 'pointer';
-    card.setAttribute('role', 'link');
-    card.setAttribute('tabindex', '0');
+  const cards = document.querySelectorAll('.shops-directory-card[data-shop-url]');
+  cards.forEach(function (card) {
+    card.addEventListener('click', function (event) {
+      // Ignore clicks on interactive descendants; these have their own behavior.
+      if (event.target.closest('.favorite-form, .favorite-toggle, a, button, form, input, select, textarea, label')) return;
+      window.location.assign(card.dataset.shopUrl);
+    });
     card.addEventListener('keydown', function (event) {
       if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
       event.preventDefault();
-      window.location.href = card.dataset.shopUrl;
+      window.location.assign(card.dataset.shopUrl);
+    });
+  });
+  // Stop favorite control events at capture phase so they never reach card navigation.
+  document.querySelectorAll('.favorite-form, .favorite-toggle').forEach(function (control) {
+    ['click', 'submit'].forEach(function (type) {
+      control.addEventListener(type, function (event) {
+        event.stopPropagation();
+      }, true);
     });
   });
 });
