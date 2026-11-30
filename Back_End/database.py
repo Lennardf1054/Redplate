@@ -44,7 +44,8 @@ def create_tables():
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
                     password_hash TEXT NOT NULL,
-                    image_path TEXT NOT NULL DEFAULT ''
+                    image_path TEXT NOT NULL DEFAULT '',
+                    banner_path TEXT NOT NULL DEFAULT ''
                 );
                 CREATE TABLE IF NOT EXISTS menu_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -131,11 +132,17 @@ def add_shop(name, password_hash, image_path=''):
 
 
 def load_shops():
-    return _query("SELECT id, name, password_hash, image_path FROM shops")
+    return _query("SELECT id, name, password_hash, image_path, banner_path FROM shops")
 
 
 def update_shop_image(shop_id, image_path):
     cur = _execute("UPDATE shops SET image_path=? WHERE id=?", (image_path, shop_id))
+    if cur.rowcount == 0:
+        raise KeyError(shop_id)
+
+
+def update_shop_banner(shop_id, banner_path):
+    cur = _execute("UPDATE shops SET banner_path=? WHERE id=?", (banner_path, shop_id))
     if cur.rowcount == 0:
         raise KeyError(shop_id)
 
