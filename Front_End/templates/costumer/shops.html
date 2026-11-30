@@ -62,14 +62,14 @@
               <div class="shops-card-actions">
                 <a href="/shop/{{ shop.id }}" class="shops-menu-link">View menu <span aria-hidden="true">→</span></a>
                 {% if shop.id in favorite_shop_ids %}
-                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
+                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" onclick="event.stopPropagation()">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ shop.name }} from favorites">♥</button>
+                    <button type="submit" class="favorite-toggle is-favorite" onclick="event.stopPropagation()" aria-label="Remove {{ shop.name }} from favorites">♥</button>
                   </form>
                 {% else %}
                   <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle shops-favorite-button" aria-label="Add {{ shop.name }} to favorites">♡</button>
+                    <button type="submit" class="favorite-toggle shops-favorite-button" onclick="event.stopPropagation()" aria-label="Add {{ shop.name }} to favorites">♡</button>
                   </form>
                 {% endif %}
               </div>
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (event) {
     const card = event.target.closest('.shops-directory-card[data-shop-url]');
     if (!card) return;
-    if (event.target.closest('a, button, form, input, select, textarea, label')) return;
+    if (event.target.closest('a, button, form, input, select, textarea, label, .favorite-form')) return;
     window.location.href = card.dataset.shopUrl;
   });
   document.querySelectorAll('.shops-directory-card[data-shop-url]').forEach(function (card) {
