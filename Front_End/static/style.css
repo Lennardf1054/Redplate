@@ -628,3 +628,71 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
   .shops-hero-copy { max-width:58%; }
   .shops-hero-art { width:38%; right:0; }
 }
+
+
+/* Definitive desktop customer grid: sidebars have fixed tracks, center can shrink */
+@media (min-width: 1101px) {
+  .customer-layout {
+    display: grid !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    grid-template-columns: 250px minmax(0, 1fr) 300px !important;
+    grid-template-areas: "left main cart" !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .customer-layout > .customer-sidebar {
+    grid-area: left !important;
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+  }
+  .customer-layout > .customer-main {
+    grid-area: main !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    padding: clamp(16px, 2vw, 32px) !important;
+  }
+  .customer-layout > .customer-cart-sidebar {
+    grid-area: cart !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    background: #fff !important;
+  }
+  .customer-main .shops-page,
+  .customer-main .shops-hero {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .customer-main .shops-hero {
+    overflow: hidden !important;
+    border-radius: 24px !important;
+  }
+}
+@media (max-width: 1100px) {
+  .customer-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+  .customer-layout > .customer-sidebar,
+  .customer-layout > .customer-main,
+  .customer-layout > .customer-cart-sidebar {
+    grid-column: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
