@@ -1125,9 +1125,10 @@ body:has(.auth-login-card) .topbar .inline-nav { display: none !important; }
 /* Blur the decorative wallpaper only behind signed-in customer pages.
    Login and staff/admin screens keep a sharp background. */
 body::before { content: none !important; }
-body:has(.customer-layout)::before {
+body:has(.customer-layout)::before,
+body:has(.shops-page)::before {
   content: "" !important;
-  display: block;
+  display: block !important;
   position: fixed;
   inset: -6px;
   z-index: -1;
@@ -1138,6 +1139,15 @@ body:has(.customer-layout)::before {
   background-position: top center;
   filter: blur(2.5px);
   transform: scale(1.015);
+}
+
+/* Public shop directory uses the same soft wallpaper as signed-in customer pages. */
+body:has(.shops-page) {
+  background-image: none !important;
+  background-color: #ffb9b8 !important;
+}
+body:has(.shops-page) .container {
+  background: transparent !important;
 }
 
 /* Keep the customer shopping canvas clear: no extra white wash over the wallpaper. */
