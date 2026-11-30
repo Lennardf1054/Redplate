@@ -836,3 +836,25 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
 @media (max-width:700px) {
   .customer-main .shops-hero { border-radius: 8px !important; }
 }
+
+
+/* Homepage cards: grow in place on hover instead of lifting */
+.customer-main .shops-best-sellers .best-seller-card,
+.customer-main .shops-directory-card {
+  transform: scale(1) !important;
+  transform-origin: center center;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+  position: relative;
+  z-index: 1;
+}
+.customer-main .shops-best-sellers .best-seller-card:hover,
+.customer-main .shops-directory-card:hover {
+  transform: scale(1.04) !important;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-main .shops-best-sellers .best-seller-card,
+  .customer-main .shops-directory-card {
+    transition: none !important;
+  }
+}
