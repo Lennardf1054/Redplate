@@ -732,6 +732,7 @@ def top_best_sellers(limit=3):
             if key not in totals:
                 totals[key] = {"item_id": item_id, "name": item["name"],
                                 "shop_id": item["shop_id"], "shop_name": shop["name"],
+                                "image_path": item.get("image_path", ""),
                                 "quantity_sold": 0}
             totals[key]["quantity_sold"] += line["quantity"]
     ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
