@@ -1111,3 +1111,37 @@ body::before {
   filter: blur(2.5px);
   transform: scale(1.015);
 }
+
+
+/* Login pages: keep the toolbar clean and the login cards crisp. */
+body:has(.auth-login-card) .topbar .inline-nav { display: none !important; }
+.auth-login-card,
+.staff-login-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(255,255,255,.96) !important;
+}
+
+/* Blur the decorative wallpaper only behind signed-in customer pages.
+   Login and staff/admin screens keep a sharp background. */
+body::before { content: none !important; }
+body:has(.customer-layout)::before {
+  content: "" !important;
+  display: block;
+  position: fixed;
+  inset: -6px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: top center;
+  filter: blur(2.5px);
+  transform: scale(1.015);
+}
+
+/* Keep the customer shopping canvas clear: no extra white wash over the wallpaper. */
+.customer-layout,
+.customer-main {
+  background: transparent !important;
+}
