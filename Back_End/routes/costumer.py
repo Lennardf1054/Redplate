@@ -97,7 +97,7 @@ def shop(shop_id):
     items = service.get_menu(shop_id, search=q, sort_by=sort_by)
     favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
-                           my_orders=service.my_orders(_email(), limit=8), favorite_item_ids=[item["id"] for item in favorites["foods"]])
+                           my_orders=[order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
