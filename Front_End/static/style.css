@@ -384,7 +384,7 @@ td input, td select { min-width: 80px; }
 body {
   color: var(--primary-dark);
   background-color: #ffb9b8;
-  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/front-end-test-branch/Front_End/static/website_test_image.png");
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
   background-size: cover;
   background-repeat: no-repeat;
   background-position: top center;
@@ -499,3 +499,397 @@ body {
 .customer-main { background:rgba(255,255,255,.40); }
 @media(max-width:1000px) { .shops-hero-art { right:-3%; opacity:.78; } .shops-hero-copy { max-width:60%; } }
 @media(max-width:700px) { .shops-hero { min-height:245px; padding:24px; border-radius:18px; } .shops-hero-art { width:190px; height:190px; right:-30px; opacity:.22; } .shops-orbit-one { width:160px; height:160px; } .shops-orbit-two { width:125px; height:125px; } .shops-hero-food { width:105px; height:105px; font-size:3.7rem; } .shops-floating-food { width:40px; height:40px; font-size:1.2rem; border-radius:12px; } .shops-food-one { top:10px; left:10px; } .shops-food-two { right:5px; top:35px; } .shops-food-three { left:5px; bottom:10px; } .shops-hero-copy { max-width:100%; } .shops-hero p { max-width:280px; font-size:.9rem; } .shops-section-heading { display:block; } .shops-section-heading p { margin-top:5px; } .shops-best-sellers .best-sellers-grid { grid-template-columns:1fr; } .shops-best-sellers .best-seller-card { min-height:125px; } .shops-directory-grid { grid-template-columns:1fr; } }
+
+
+/* Redplate customer layout polish: branded side toolbars + centered hero */
+.customer-layout {
+  grid-template-columns: 250px minmax(0, 1fr) 330px;
+}
+.customer-sidebar,
+.customer-cart-sidebar {
+  background: var(--primary);
+  color: #fff;
+  border-color: rgba(255,255,255,.18);
+}
+.customer-sidebar { border-right-color: rgba(255,255,255,.18); }
+.customer-brand,
+.customer-brand:visited { color: #fff; }
+.customer-brand span { color: #FFD36A; }
+.customer-nav-label,
+.customer-account-label { color: rgba(255,255,255,.72); }
+.customer-account-email { color: #fff; }
+.customer-nav a,
+.customer-nav a:visited { color: #fff; }
+.customer-nav a:hover,
+.customer-nav a.active {
+  background: rgba(255,255,255,.16);
+  color: #fff;
+}
+.customer-nav-logout { color: #fff; }
+.customer-sidebar-footer { border-top-color: rgba(255,255,255,.2); }
+.customer-cart-sidebar { border-left-color: rgba(255,255,255,.18); }
+.global-cart-inner > h3 { color: #fff; }
+.global-cart-empty { color: rgba(255,255,255,.75); }
+.global-cart-shop.card {
+  background: #fff7f4;
+  color: #312424;
+  border: 1px solid rgba(255,255,255,.5);
+}
+.global-cart-shop h4 { color: #C30C0C; }
+.global-cart-line,
+.global-cart-subtotal,
+.global-cart-total { color: #312424; }
+.global-cart-checkout { border-top-color: #eedbd4; }
+.global-cart-checkout label { color: #312424; }
+.customer-main { min-width: 0; padding: clamp(18px, 3vw, 36px); }
+.shops-page { width: 100%; max-width: none; margin: 0; }
+.shops-hero {
+  width: 100%;
+  min-height: clamp(320px, 40vh, 440px);
+  margin: 0 0 clamp(24px, 3vw, 36px);
+  padding: clamp(24px, 3.5vw, 42px);
+  border-radius: 22px;
+}
+.shops-hero-copy { max-width: min(54%, 540px); }
+.shops-hero-art { right: 1%; width: min(390px, 43%); }
+@media (max-width: 1150px) {
+  .customer-layout { grid-template-columns: 230px minmax(0,1fr); }
+  .customer-cart-sidebar { background: var(--primary); color: #fff; }
+}
+@media (max-width: 800px) {
+  .customer-sidebar,
+  .customer-cart-sidebar { background: var(--primary); color: #fff; }
+  .customer-nav a,
+  .customer-nav a:visited { color: #fff; }
+  .customer-nav a:hover,
+  .customer-nav a.active { background: rgba(255,255,255,.16); color: #fff; }
+  .customer-main { padding: 18px 14px; }
+  .shops-hero { min-height: 260px; padding: 24px; }
+  .shops-hero-copy { max-width: 100%; }
+  .shops-hero-art { width: 190px; height: 190px; right: -30px; opacity: .2; }
+}
+
+
+/* Cart sidebar: switch back to a clean white surface for readability */
+.customer-cart-sidebar {
+  background: #fff !important;
+  color: #2b2525 !important;
+  border-left: 1px solid #eadfd3;
+}
+.global-cart-inner > h3 { color: #C30C0C !important; }
+.global-cart-empty { color: #777 !important; }
+.global-cart-shop.card {
+  background: #fff8f4;
+  color: #2b2525;
+  border: 1px solid #eadfd3;
+}
+.global-cart-shop h4 { color: #C30C0C; }
+.global-cart-line,
+.global-cart-subtotal,
+.global-cart-total { color: #2b2525; }
+.global-cart-checkout { border-top-color: #eadfd3; }
+.global-cart-checkout label { color: #2b2525; }
+@media (max-width: 1150px) {
+  .customer-cart-sidebar {
+    background: #fff !important;
+    color: #2b2525 !important;
+    border-top: 1px solid #eadfd3;
+  }
+}
+@media (max-width: 800px) {
+  .customer-cart-sidebar {
+    background: #fff !important;
+    color: #2b2525 !important;
+    border-top: 1px solid #eadfd3;
+  }
+}
+
+
+/* Fix customer three-column layout overflow: keep the hero between both sidebars */
+html, body { width:100%; max-width:100%; overflow-x:clip; }
+.customer-layout {
+  width:100%;
+  max-width:100vw;
+  grid-template-columns:250px minmax(0,1fr) 300px;
+  overflow-x:clip;
+}
+.customer-sidebar, .customer-main, .customer-cart-sidebar {
+  min-width:0;
+  max-width:100%;
+}
+.customer-main { overflow-x:clip; }
+.shops-page, .shops-hero { width:100%; min-width:0; max-width:100%; }
+.shops-hero { border-radius:24px; }
+.shops-hero-copy { max-width:min(54%, 540px); }
+.shops-hero-art { width:min(360px, 42%); right:0; }
+@media (max-width:1350px) and (min-width:801px) {
+  .customer-layout { grid-template-columns:220px minmax(0,1fr) 270px; }
+  .customer-main { padding:24px; }
+  .shops-hero-copy { max-width:58%; }
+  .shops-hero-art { width:38%; right:0; }
+}
+
+
+/* Definitive desktop customer grid: sidebars have fixed tracks, center can shrink */
+@media (min-width: 1101px) {
+  .customer-layout {
+    display: grid !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    grid-template-columns: 250px minmax(0, 1fr) 300px !important;
+    grid-template-areas: "left main cart" !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .customer-layout > .customer-sidebar {
+    grid-area: left !important;
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+  }
+  .customer-layout > .customer-main {
+    grid-area: main !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    padding: clamp(16px, 2vw, 32px) !important;
+  }
+  .customer-layout > .customer-cart-sidebar {
+    grid-area: cart !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    background: #fff !important;
+  }
+  .customer-main .shops-page,
+  .customer-main .shops-hero {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .customer-main .shops-hero {
+    overflow: hidden !important;
+    border-radius: 24px !important;
+  }
+}
+@media (max-width: 1100px) {
+  .customer-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+  .customer-layout > .customer-sidebar,
+  .customer-layout > .customer-main,
+  .customer-layout > .customer-cart-sidebar {
+    grid-column: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+
+/* Sticky side panels restoration: keep both customer toolbars pinned while scrolling */
+@media (min-width: 1151px) {
+  .customer-layout {
+    display: grid !important;
+    grid-template-columns: 250px minmax(0, 1fr) 330px !important;
+    grid-template-areas: "left main cart" !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    gap: 0 !important;
+    overflow: visible !important;
+  }
+  .customer-layout > .customer-sidebar {
+    grid-area: left !important;
+    position: sticky !important;
+    top: 0 !important;
+    align-self: start !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+  }
+  .customer-layout > .customer-main {
+    grid-area: main !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+  .customer-layout > .customer-cart-sidebar {
+    grid-area: cart !important;
+    position: sticky !important;
+    top: 0 !important;
+    align-self: start !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    width: 330px !important;
+    min-width: 330px !important;
+    max-width: 330px !important;
+    overflow-y: auto !important;
+  }
+}
+@media (min-width: 801px) and (max-width: 1150px) {
+  .customer-layout {
+    grid-template-columns: 230px minmax(0, 1fr) !important;
+    overflow: visible !important;
+  }
+  .customer-layout > .customer-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    align-self: start !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    width: 230px !important;
+    min-width: 230px !important;
+    max-width: 230px !important;
+  }
+  .customer-layout > .customer-cart-sidebar {
+    grid-column: 2 !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+@media (max-width: 800px) {
+  .customer-layout { overflow: visible !important; }
+  .customer-layout > .customer-sidebar { position: static !important; height: auto !important; min-height: auto !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+  .customer-layout > .customer-cart-sidebar { position: static !important; height: auto !important; min-height: 0 !important; max-height: none !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+}
+
+
+/* Red theme for Staff Admin and Shop Admin/Canteen Manager toolbars */
+.staff-sidebar,
+.shop-admin-sidebar {
+  background: #E70D0D !important;
+  color: #fff !important;
+  border-right-color: rgba(255,255,255,.22) !important;
+}
+.staff-sidebar .staff-brand,
+.shop-admin-sidebar .shop-admin-brand,
+.staff-sidebar .staff-brand:visited,
+.shop-admin-sidebar .shop-admin-brand:visited {
+  color: #fff !important;
+}
+.staff-sidebar .staff-brand span,
+.shop-admin-sidebar .shop-admin-brand span {
+  color: #FFD36A !important;
+}
+.staff-sidebar .staff-nav-caption,
+.shop-admin-sidebar .shop-admin-caption {
+  color: rgba(255,255,255,.75) !important;
+}
+.staff-sidebar .staff-side-link,
+.staff-sidebar .staff-side-link:visited,
+.shop-admin-sidebar .inline-nav a,
+.shop-admin-sidebar .inline-nav a:visited {
+  color: #fff !important;
+}
+.staff-sidebar .staff-side-link:hover,
+.staff-sidebar .staff-side-link.active,
+.shop-admin-sidebar .inline-nav a:hover,
+.shop-admin-sidebar .inline-nav a.active {
+  background: rgba(255,255,255,.18) !important;
+  color: #fff !important;
+}
+.staff-sidebar .inline-nav a {
+  color: #fff !important;
+}
+.staff-sidebar .inline-nav a:hover {
+  background: rgba(255,255,255,.18) !important;
+  color: #fff !important;
+}
+.staff-sidebar .staff-side-footer,
+.shop-admin-sidebar .shop-admin-footer {
+  border-top-color: rgba(255,255,255,.24) !important;
+}
+.staff-sidebar .staff-side-footer a,
+.shop-admin-sidebar .shop-admin-footer a {
+  color: #fff !important;
+}
+.shop-admin-sidebar .shop-admin-name {
+  color: rgba(255,255,255,.85) !important;
+}
+
+
+/* Sharper, more box-like corners for customer homepage panels/cards */
+.customer-main .shops-hero { border-radius: 8px !important; }
+.customer-main .shops-best-sellers .best-seller-card { border-radius: 6px !important; }
+.customer-main .shops-directory-card { border-radius: 6px !important; }
+.customer-main .shops-empty-state { border-radius: 6px !important; }
+@media (max-width:700px) {
+  .customer-main .shops-hero { border-radius: 8px !important; }
+}
+
+
+/* Homepage cards: grow in place on hover instead of lifting */
+.customer-main .shops-best-sellers .best-seller-card,
+.customer-main .shops-directory-card {
+  transform: scale(1) !important;
+  transform-origin: center center;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+  position: relative;
+  z-index: 1;
+}
+.customer-main .shops-best-sellers .best-seller-card:hover,
+.customer-main .shops-directory-card:hover {
+  transform: scale(1.04) !important;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-main .shops-best-sellers .best-seller-card,
+  .customer-main .shops-directory-card {
+    transition: none !important;
+  }
+}
+
+
+/* Shop cards: overlay link makes the card clickable; controls sit above it */
+.shops-directory-card { position: relative; }
+.shops-directory-card .shops-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  border-radius: inherit;
+}
+.shops-directory-card .shops-menu-link,
+.shops-directory-card .favorite-form,
+.shops-directory-card .favorite-toggle {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* Subtle, sharper corners for content cards and panels */
+.card,
+.menu-item,
+.global-cart-shop.card,
+.staff-shop-card,
+.staff-login-card,
+.staff-empty,
+.store-settings-card,
+.best-seller-card,
+.shops-hero,
+.shops-best-sellers .best-seller-card,
+.shops-directory-card,
+.shops-empty-state,
+.favorite-card {
+  border-radius: 5px !important;
+}

@@ -292,6 +292,28 @@ def update_order_status(order_no, status):
         raise KeyError(order_no)
 
 
+def cancel_pending_order(shop_id, order_no):
+    """Atomically cancel a Pending order and restore stock."""
+    with closing(get_connection()) as conn:
+        with conn:
+            order = conn.execute("SELECT id, status FROM orders WHERE order_no=? AND shop_id=?", (order_no, shop_id)).fetchone()
+            if order is None:
+                raise ValueError("Order not found")
+            if order["status"] != "Pending":
+                raise ValueError("Only Pending orders can be cancelled")
+            cur = conn.execute("UPDATE orders SET status='Cancelled' WHERE order_no=? AND shop_id=? AND status='Pending'", (order_no, shop_id))
+            if cur.rowcount != 1:
+                raise ValueError("This order can no longer be cancelled")
+            lines = conn.execute("SELECT menu_item_id, quantity FROM order_items WHERE order_id=?", (order["id"],)).fetchall()
+            restored = {}
+            for line in lines:
+                item_id, quantity = line["menu_item_id"], line["quantity"]
+                conn.execute("UPDATE menu_items SET stock=stock+? WHERE id=?", (quantity, item_id))
+                row = conn.execute("SELECT stock FROM menu_items WHERE id=?", (item_id,)).fetchone()
+                if row is not None:
+                    restored[item_id] = row["stock"]
+            return restored
+
 def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
     orders = _query(

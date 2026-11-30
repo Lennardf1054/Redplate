@@ -51,7 +51,8 @@
       {% if shops %}
         <div class="shops-directory-grid">
           {% for shop in shops %}
-            <article class="shops-directory-card">
+            <article class="shops-directory-card shops-card-clickable" data-shop-url="/shop/{{ shop.id }}">
+              <a class="shops-card-overlay" href="/shop/{{ shop.id }}" aria-label="Open {{ shop.name }} menu"></a>
               <div class="shops-card-topline">
                 <div class="shops-card-icon" aria-hidden="true">🍽️</div>
                 <span class="shops-status {{ 'shops-status-open' if shop.status == 'Open' else 'shops-status-closed' }}"><span class="shops-status-dot"></span>{{ shop.status }}</span>
@@ -62,14 +63,14 @@
               <div class="shops-card-actions">
                 <a href="/shop/{{ shop.id }}" class="shops-menu-link">View menu <span aria-hidden="true">→</span></a>
                 {% if shop.id in favorite_shop_ids %}
-                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form">
+                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" onclick="event.stopPropagation()">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ shop.name }} from favorites">♥</button>
+                    <button type="submit" class="favorite-toggle is-favorite" data-favorite="true" onclick="event.stopPropagation()" aria-label="Remove {{ shop.name }} from favorites">♥</button>
                   </form>
                 {% else %}
-                  <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
+                  <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}">
                     <input type="hidden" name="return_to" value="shops">
-                    <button type="submit" class="favorite-toggle shops-favorite-button" aria-label="Add {{ shop.name }} to favorites">♡</button>
+                    <button type="submit" class="favorite-toggle shops-favorite-button" data-favorite="false" onclick="event.stopPropagation()" aria-label="Add {{ shop.name }} to favorites">♡</button>
                   </form>
                 {% endif %}
               </div>
@@ -81,4 +82,41 @@
       {% endif %}
     </section>
   </div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.shops-directory-card .favorite-form').forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = form.querySelector('.favorite-toggle');
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      const wasFavorite = button.dataset.favorite === 'true';
+      const action = wasFavorite ? 'remove' : 'add';
+      const endpoint = '/favorite/shop/' + form.dataset.shopId + '/' + action;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: {'X-Requested-With': 'fetch'}
+        });
+        const result = await response.json().catch(function () { return null; });
+        if (!result) throw new Error("Server returned an unexpected response. Please refresh and try again.");
+        if (!response.ok || !result.ok) throw new Error(result.message || 'Could not update favorite.');
+        button.dataset.favorite = result.favorite ? 'true' : 'false';
+        button.textContent = result.favorite ? '♥' : '♡';
+        button.classList.toggle('is-favorite', result.favorite);
+        button.setAttribute('aria-label', (result.favorite ? 'Remove ' : 'Add ') + form.dataset.shopName + ' from favorites');
+        form.action = '/favorite/shop/' + form.dataset.shopId + '/' + (result.favorite ? 'remove' : 'add');
+      } catch (error) {
+        alert(error.message || 'Favorite update failed. Please try again.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+});
+</script>
 {% endblock %}

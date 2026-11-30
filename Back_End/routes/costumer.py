@@ -1,6 +1,6 @@
 from functools import wraps
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 
 from Back_End import service
 
@@ -97,7 +97,7 @@ def shop(shop_id):
     items = service.get_menu(shop_id, search=q, sort_by=sort_by)
     favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
-                           my_orders=service.my_orders(_email(), limit=8), favorite_item_ids=[item["id"] for item in favorites["foods"]])
+                           my_orders=[order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
@@ -106,7 +106,7 @@ def orders_box(shop_id):
     if _shop_or_404(shop_id) is None:
         return "Shop not found", 404
     return render_template("costumer/_orders_box.html",
-                           my_orders=service.my_orders(_email(), limit=8))
+                           my_orders=[order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")][:8])
 
 
 @customer_bp.route("/shop/<int:shop_id>/cart/add/<int:item_id>", methods=["POST"])
@@ -170,7 +170,13 @@ def favorite_shop(shop_id, action):
             service.remove_customer_favorite(_email(), "shop", shop_id)
             flash("Shop removed from favorites.")
     except ValueError as error:
+        if request.headers.get("X-Requested-With") == "fetch":
+            return jsonify(ok=False, message=str(error)), 400
         flash(str(error))
+    if request.headers.get("X-Requested-With") == "fetch":
+        favorites = service.customer_favorites(_email())
+        is_favorite = any(shop["id"] == shop_id for shop in favorites["shops"])
+        return jsonify(ok=True, favorite=is_favorite, message="Favorite updated")
     return redirect("/favorites" if request.form.get("return_to") == "favorites" else url_for("customer.shops"))
 
 
@@ -199,14 +205,31 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    return render_template("costumer/my_orders.html", orders=service.my_orders(_email()))
+    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
+    return render_template("costumer/my_orders.html", orders=active_orders)
 
 
 @customer_bp.route("/purchase-history")
 @student_required
 def purchase_history():
-    completed_orders = [order for order in service.my_orders(_email()) if order["status"] == "Completed"]
+    completed_orders = [order for order in service.my_orders(_email()) if order["status"] in ("Completed", "Served")]
     return render_template("costumer/purchase_history.html", orders=completed_orders)
+
+
+@customer_bp.route("/order/<int:order_no>/cancel", methods=["POST"])
+@student_required
+def cancel_order(order_no):
+    order = _my_order(order_no)
+    if order is None:
+        return "Order not found", 404
+    try:
+        service.cancel_order(_email(), order_no)
+        flash(f"Order #{order_no} cancelled. Stock has been restored.")
+    except ValueError as error:
+        flash(str(error))
+    if request.form.get("return_to") == "my-orders":
+        return redirect(url_for("customer.my_orders"))
+    return redirect(url_for("customer.order_status", order_no=order_no))
 
 
 @customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
@@ -215,8 +238,8 @@ def order_again(order_no):
     order = _my_order(order_no)
     if order is None:
         return "Order not found", 404
-    if order["status"] != "Completed":
-        flash("Only completed orders can be added again.")
+    if order["status"] not in ("Completed", "Served"):
+        flash("Only served orders can be added again.")
         return redirect(url_for("customer.purchase_history"))
     try:
         result = service.order_again(_email(), order_no)

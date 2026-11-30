@@ -6,9 +6,19 @@
   <p>Table: <strong>{{ order.table_no }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
-  <div class="steps">
-    {% for step in ["Pending", "Preparing", "Ready", "Completed"] %}
-      <div class="step {% if step == order.status %}active{% endif %}">{{ step }}</div>
-    {% endfor %}
-  </div>
+  {% if order.status == "Cancelled" %}
+    <p class="pill urgent">Cancelled</p>
+    <p>This order was cancelled. Stock was returned.</p>
+  {% else %}
+    <div class="steps">
+      {% for step in ["Pending", "Preparing", "Ready", "Served"] %}
+        <div class="step {% if step == order.status %}active{% endif %}">{{ step }}</div>
+      {% endfor %}
+    </div>
+    {% if order.status == "Pending" %}
+      <form method="post" action="/order/{{ order.order_no }}/cancel">
+        <button type="submit" class="btn" style="background:#a33; margin-top:12px;" onclick="return confirm(&quot;Cancel this order?&quot;);">Cancel Order</button>
+      </form>
+    {% endif %}
+  {% endif %}
 </div>

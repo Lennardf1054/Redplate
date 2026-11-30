@@ -15,7 +15,7 @@ from Back_End.Structures.heap import MinHeap
 from Back_End.Structures.queue import Queue
 from Back_End.Structures.stack import Stack
 
-STATUSES = ["Pending", "Preparing", "Ready", "Completed"]
+STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_TABLE_NO = 50
 MAX_QTY_PER_ITEM = 10
 URGENT_MINUTES = 10
@@ -242,7 +242,7 @@ def delete_shop(shop_id):
     _get_shop(shop_id)
     if len(list_shops()) == 1:
         raise ValueError("You cannot delete the last shop")
-    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] != "Completed"]
+    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served")]
     if open_orders:
         raise ValueError(f"Finish or complete its {len(open_orders)} open order(s) first")
     db.delete_shop(shop_id)                            # save first, then clean up memory
@@ -542,6 +542,21 @@ def place_order(email, shop_id, table_no, urgent=False):
     return order_no
 
 
+def cancel_order(email, order_no):
+    """Cancel a customer's Pending order and restore its stock."""
+    order = _find_record(order_no)
+    if order["customer_email"] != email:
+        raise ValueError("Order not found")
+    if order["status"] != "Pending":
+        raise ValueError("Only Pending orders can be cancelled")
+    restored_stock = db.cancel_pending_order(order["shop_id"], order_no)
+    for item_id, stock in restored_stock.items():
+        if _menu.contains(item_id):
+            _menu.get(item_id)["stock"] = stock
+    order["status"] = "Cancelled"
+    return _order_view(order)
+
+
 def update_status(shop_id, order_no, new_status):
     order = _find_record(order_no)
     if order["shop_id"] != shop_id:                    # same message: do not reveal other shops' orders
@@ -620,8 +635,8 @@ def order_again(email, order_no):
     order = _find_record(order_no)
     if order.get("customer_email") != email:
         raise ValueError("That order does not belong to you")
-    if order["status"] != "Completed":
-        raise ValueError("Only completed orders can be added again")
+    if order["status"] not in ("Completed", "Served"):
+        raise ValueError("Only served orders can be added again")
     shop_id = order["shop_id"]
     if not _shops.contains(shop_id):
         raise ValueError("The shop from this order no longer exists")
@@ -702,7 +717,7 @@ def top_best_sellers(limit=3):
     """Rank menu items by quantity sold in completed orders across all shops."""
     totals = {}
     for order in _order_list:
-        if order["status"] != "Completed":
+        if order["status"] not in ("Completed", "Served"):
             continue
         for line in order["items"]:
             item_id = line["menu_item_id"]
@@ -724,7 +739,7 @@ def sales_report(shop_id, sort_by="order_no"):
     if sort_by not in ("order_no", "total"):
         sort_by = "order_no"
     completed = [_order_view(order) for _, order in _orders.inorder()
-                 if order["shop_id"] == shop_id and order["status"] == "Completed"]
+                 if order["shop_id"] == shop_id and order["status"] in ("Completed", "Served")]
     completed = merge_sort(completed, sort_by)
     total_sales = sum(order["total"] for order in completed)
     return completed, total_sales, sort_by

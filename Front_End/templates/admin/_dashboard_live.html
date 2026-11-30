@@ -34,11 +34,11 @@
         {% elif order.status == "Preparing" %}
           {% set next_status = "Ready" %}
         {% else %}
-          {% set next_status = "Completed" %}
+          {% set next_status = "Served" %}
         {% endif %}
         <form action="/admin/orders/{{ order.order_no }}/status" method="post">
           <input type="hidden" name="status" value="{{ next_status }}">
-          <button type="submit">Mark {{ next_status }}</button>
+          <button type="submit">{% if next_status == "Served" %}Mark Served{% else %}Mark {{ next_status }}{% endif %}</button>
         </form>
       </td>
     </tr>
