@@ -238,11 +238,20 @@ def store_settings(shop_id):
                 raise ValueError("Choose a valid preparation time.")
             pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
             image_path = _save_uploaded_image(request.files.get("shop_image"), "shops")
+            banner_path = _save_uploaded_image(request.files.get("shop_banner"), "shops")
             if image_path is not None:
                 db.update_shop_image(shop_id, image_path)
                 service._get_shop(shop_id)["image_path"] = image_path
+            if banner_path is not None:
+                db.update_shop_banner(shop_id, banner_path)
+                service._get_shop(shop_id)["banner_path"] = banner_path
             db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
-            flash("Store settings saved and shop photo uploaded." if image_path else "Store settings saved successfully.", "success")
+            if banner_path:
+                flash("Store settings saved and your shop banner was uploaded.", "success")
+            elif image_path:
+                flash("Store settings saved and your shop photo was uploaded.", "success")
+            else:
+                flash("Store settings saved successfully.", "success")
             return redirect(url_for("admin.store_settings"))
         except (ValueError, TypeError) as error:
             flash(str(error), "error")
