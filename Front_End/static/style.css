@@ -826,3 +826,13 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
 .shop-admin-sidebar .shop-admin-name {
   color: rgba(255,255,255,.85) !important;
 }
+
+
+/* Sharper, more box-like corners for customer homepage panels/cards */
+.customer-main .shops-hero { border-radius: 8px !important; }
+.customer-main .shops-best-sellers .best-seller-card { border-radius: 6px !important; }
+.customer-main .shops-directory-card { border-radius: 6px !important; }
+.customer-main .shops-empty-state { border-radius: 6px !important; }
+@media (max-width:700px) {
+  .customer-main .shops-hero { border-radius: 8px !important; }
+}
