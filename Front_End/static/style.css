@@ -499,3 +499,72 @@ body {
 .customer-main { background:rgba(255,255,255,.40); }
 @media(max-width:1000px) { .shops-hero-art { right:-3%; opacity:.78; } .shops-hero-copy { max-width:60%; } }
 @media(max-width:700px) { .shops-hero { min-height:245px; padding:24px; border-radius:18px; } .shops-hero-art { width:190px; height:190px; right:-30px; opacity:.22; } .shops-orbit-one { width:160px; height:160px; } .shops-orbit-two { width:125px; height:125px; } .shops-hero-food { width:105px; height:105px; font-size:3.7rem; } .shops-floating-food { width:40px; height:40px; font-size:1.2rem; border-radius:12px; } .shops-food-one { top:10px; left:10px; } .shops-food-two { right:5px; top:35px; } .shops-food-three { left:5px; bottom:10px; } .shops-hero-copy { max-width:100%; } .shops-hero p { max-width:280px; font-size:.9rem; } .shops-section-heading { display:block; } .shops-section-heading p { margin-top:5px; } .shops-best-sellers .best-sellers-grid { grid-template-columns:1fr; } .shops-best-sellers .best-seller-card { min-height:125px; } .shops-directory-grid { grid-template-columns:1fr; } }
+
+
+/* Redplate customer layout polish: branded side toolbars + centered hero */
+.customer-layout {
+  grid-template-columns: 250px minmax(0, 1fr) 330px;
+}
+.customer-sidebar,
+.customer-cart-sidebar {
+  background: var(--primary);
+  color: #fff;
+  border-color: rgba(255,255,255,.18);
+}
+.customer-sidebar { border-right-color: rgba(255,255,255,.18); }
+.customer-brand,
+.customer-brand:visited { color: #fff; }
+.customer-brand span { color: #FFD36A; }
+.customer-nav-label,
+.customer-account-label { color: rgba(255,255,255,.72); }
+.customer-account-email { color: #fff; }
+.customer-nav a,
+.customer-nav a:visited { color: #fff; }
+.customer-nav a:hover,
+.customer-nav a.active {
+  background: rgba(255,255,255,.16);
+  color: #fff;
+}
+.customer-nav-logout { color: #fff; }
+.customer-sidebar-footer { border-top-color: rgba(255,255,255,.2); }
+.customer-cart-sidebar { border-left-color: rgba(255,255,255,.18); }
+.global-cart-inner > h3 { color: #fff; }
+.global-cart-empty { color: rgba(255,255,255,.75); }
+.global-cart-shop.card {
+  background: #fff7f4;
+  color: #312424;
+  border: 1px solid rgba(255,255,255,.5);
+}
+.global-cart-shop h4 { color: #C30C0C; }
+.global-cart-line,
+.global-cart-subtotal,
+.global-cart-total { color: #312424; }
+.global-cart-checkout { border-top-color: #eedbd4; }
+.global-cart-checkout label { color: #312424; }
+.customer-main { min-width: 0; padding: clamp(18px, 3vw, 36px); }
+.shops-page { width: 100%; max-width: none; margin: 0; }
+.shops-hero {
+  width: 100%;
+  min-height: clamp(320px, 40vh, 440px);
+  margin: 0 0 clamp(24px, 3vw, 36px);
+  padding: clamp(24px, 3.5vw, 42px);
+  border-radius: 22px;
+}
+.shops-hero-copy { max-width: min(54%, 540px); }
+.shops-hero-art { right: 1%; width: min(390px, 43%); }
+@media (max-width: 1150px) {
+  .customer-layout { grid-template-columns: 230px minmax(0,1fr); }
+  .customer-cart-sidebar { background: var(--primary); color: #fff; }
+}
+@media (max-width: 800px) {
+  .customer-sidebar,
+  .customer-cart-sidebar { background: var(--primary); color: #fff; }
+  .customer-nav a,
+  .customer-nav a:visited { color: #fff; }
+  .customer-nav a:hover,
+  .customer-nav a.active { background: rgba(255,255,255,.16); color: #fff; }
+  .customer-main { padding: 18px 14px; }
+  .shops-hero { min-height: 260px; padding: 24px; }
+  .shops-hero-copy { max-width: 100%; }
+  .shops-hero-art { width: 190px; height: 190px; right: -30px; opacity: .2; }
+}
