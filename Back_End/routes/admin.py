@@ -1,5 +1,9 @@
 from functools import wraps
 import hmac
+import os
+import uuid
+
+from werkzeug.utils import secure_filename
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
@@ -7,6 +11,29 @@ import config
 from Back_End import database as db, service
 
 admin_bp = Blueprint("admin", __name__)
+
+ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _save_uploaded_image(upload, folder):
+    if not upload or not upload.filename:
+        return None
+    safe_name = secure_filename(upload.filename)
+    extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
+    if extension not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValueError("Please upload a JPG, PNG, or WEBP image.")
+    data = upload.read(MAX_IMAGE_BYTES + 1)
+    if not data:
+        raise ValueError("The selected image is empty.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError("Images must be 5 MB or smaller.")
+    filename = f"{uuid.uuid4().hex}.{extension}"
+    upload_dir = os.path.join(config.BASE_DIR, "Front_End", "static", "uploads", folder)
+    os.makedirs(upload_dir, exist_ok=True)
+    with open(os.path.join(upload_dir, filename), "wb") as image_file:
+        image_file.write(data)
+    return f"uploads/{folder}/{filename}"
 
 
 def staff_admin_required(view):
@@ -139,7 +166,8 @@ def logout():
 def shops():
     if request.method == "POST":
         try:
-            service.add_shop(request.form.get("name", ""), request.form.get("password", ""))
+            image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
+            service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
             flash("Shop added. Its login account is ready.")
         except ValueError as error:
             flash(str(error))
@@ -200,6 +228,10 @@ def store_settings(shop_id):
             if prep_minutes not in (5, 10, 15, 20, 25, 30, 45, 60):
                 raise ValueError("Choose a valid preparation time.")
             pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
+            image_path = _save_uploaded_image(request.files.get("shop_image"), "shops")
+            if image_path is not None:
+                db.update_shop_image(shop_id, image_path)
+                service._get_shop(shop_id)["image_path"] = image_path
             db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
             flash("Store settings saved.")
             return redirect(url_for("admin.store_settings"))
@@ -261,9 +293,10 @@ def orders(shop_id):
 def menu(shop_id):
     if request.method == "POST":
         try:
+            image_path = _save_uploaded_image(request.files.get("item_image"), "menu") or ""
             service.add_menu_item(shop_id, request.form.get("name", ""),
                 request.form.get("category", ""), request.form.get("price", ""),
-                request.form.get("stock", ""))
+                request.form.get("stock", ""), image_path)
             flash("Item added")
         except ValueError as error:
             flash(str(error))
@@ -276,9 +309,11 @@ def menu(shop_id):
 @shop_required
 def update_item(shop_id, item_id):
     try:
+        image_path = _save_uploaded_image(request.files.get("item_image"), "menu")
         service.update_menu_item(shop_id, item_id, request.form.get("name", ""),
             request.form.get("category", ""), request.form.get("price", ""),
-            request.form.get("stock", ""), available="available" in request.form)
+            request.form.get("stock", ""), available="available" in request.form,
+            image_path=image_path)
         flash("Item updated")
     except ValueError as error:
         flash(str(error))
