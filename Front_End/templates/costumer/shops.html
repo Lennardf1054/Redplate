@@ -63,12 +63,12 @@
               <div class="shops-card-actions">
                 <a href="/shop/{{ shop.id }}" class="shops-menu-link">View menu <span aria-hidden="true">→</span></a>
                 {% if shop.id in favorite_shop_ids %}
-                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" onclick="event.stopPropagation()">
+                  <form action="/favorite/shop/{{ shop.id }}/remove" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}" onclick="event.stopPropagation()">
                     <input type="hidden" name="return_to" value="shops">
                     <button type="submit" class="favorite-toggle is-favorite" data-favorite="true" onclick="event.stopPropagation()" aria-label="Remove {{ shop.name }} from favorites">♥</button>
                   </form>
                 {% else %}
-                  <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form">
+                  <form action="/favorite/shop/{{ shop.id }}/add" method="post" class="favorite-form" data-shop-id="{{ shop.id }}" data-shop-name="{{ shop.name|e }}">
                     <input type="hidden" name="return_to" value="shops">
                     <button type="submit" class="favorite-toggle shops-favorite-button" data-favorite="false" onclick="event.stopPropagation()" aria-label="Add {{ shop.name }} to favorites">♡</button>
                   </form>
@@ -102,7 +102,8 @@ document.addEventListener('DOMContentLoaded', function () {
           body: new FormData(form),
           headers: {'X-Requested-With': 'fetch'}
         });
-        const result = await response.json();
+        const result = await response.json().catch(function () { return null; });
+        if (!result) throw new Error("Server returned an unexpected response. Please refresh and try again.");
         if (!response.ok || !result.ok) throw new Error(result.message || 'Could not update favorite.');
         button.dataset.favorite = result.favorite ? 'true' : 'false';
         button.textContent = result.favorite ? '♥' : '♡';
