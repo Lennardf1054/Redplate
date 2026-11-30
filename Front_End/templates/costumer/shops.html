@@ -54,7 +54,7 @@
             <article class="shops-directory-card shops-card-clickable" data-shop-url="/shop/{{ shop.id }}">
               <a class="shops-card-overlay" href="/shop/{{ shop.id }}" aria-label="Open {{ shop.name }} menu"></a>
               <div class="shops-card-topline">
-                <div class="shops-card-icon" aria-hidden="true">🍽️</div>
+                {% if shop.image_path %}<img class="shops-card-icon shops-card-photo" src="{{ url_for('static', filename=shop.image_path) }}" alt="{{ shop.name }} photo">{% else %}<div class="shops-card-icon" aria-hidden="true">🍽️</div>{% endif %}
                 <span class="shops-status {{ 'shops-status-open' if shop.status == 'Open' else 'shops-status-closed' }}"><span class="shops-status-dot"></span>{{ shop.status }}</span>
               </div>
               <h3>{{ shop.name }}</h3>
