@@ -121,7 +121,7 @@ def test_service():
         expect_error(ValueError, service.update_status, A, 3, "Nope")
         expect_error(ValueError, service.update_status, A, 99, "Preparing")
         service.update_status(A, 1, "Ready")
-        service.update_status(A, 1, "Completed")
+        service.update_status(A, 1, "Served")
         assert service.find_order(99) is None
 
         # sales report: one shop at a time
