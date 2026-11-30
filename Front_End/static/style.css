@@ -1075,18 +1075,6 @@ body:has(.staff-login-card) .topbar {
   margin: 0 !important;
 }
 
-/* Opaque, readable tables */
-table {
-  background: rgba(255,255,255,.97) !important;
-  border: 1px solid rgba(255,255,255,.9);
-}
-table th {
-  background: #fff0eb !important;
-}
-table td {
-  background: rgba(255,255,255,.97);
-}
-
 /* Softly defocus the decorative page background without blurring content.
    This is applied globally, including customer pages and login screens. */
 html {
@@ -1223,35 +1211,6 @@ body:has(.customer-layout) .shops-page {
   background: transparent !important;
 }
 
-/* Solid white surfaces for trending cards and every table cell. */
-.customer-main .best-seller-card,
-.customer-main .shops-best-sellers .best-seller-card,
-.best-sellers-grid .best-seller-card {
-  background: #fff !important;
-  background-color: #fff !important;
-  opacity: 1 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border-color: #eadfd3 !important;
-}
-.customer-main table,
-.customer-main table thead,
-.customer-main table tbody,
-.customer-main table tr,
-.customer-main table th,
-.customer-main table td,
-.customer-main .table,
-.customer-main .table-wrapper {
-  background-color: #fff !important;
-  opacity: 1 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-.customer-main table th {
-  background-color: #fff0eb !important;
-}
-
-
 /* Global page wallpaper: visible behind every application layout.
    Customer pages get a soft blur; login screens remain sharp. */
 body {
@@ -1292,26 +1251,6 @@ body:has(.staff-login-card) > .container {
   background: transparent !important;
 }
 
-/* Force every data table, including admin order tables, to an opaque surface. */
-table,
-table thead,
-table tbody,
-table tr,
-table th,
-table td {
-  background-color: #fff !important;
-  opacity: 1 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-table th {
-  background-color: #fff0eb !important;
-}
-table {
-  border-collapse: separate !important;
-  border-spacing: 0 !important;
-}
-
 /* Trending food tiles should match the fully opaque white cards. */
 .best-seller-card,
 .shops-best-sellers .best-seller-card,
@@ -1325,21 +1264,6 @@ table {
 }
 
 
-/* Match table surfaces to the translucent card treatment (not solid white). */
-table,
-table thead,
-table tbody,
-table tr,
-table th,
-table td {
-  background-color: rgba(255, 255, 255, .82) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-}
-table th {
-  background-color: rgba(255, 240, 235, .88) !important;
-}
-
 /* Trending cards use the same glass-like opacity as the regular cards. */
 .best-seller-card,
 .shops-best-sellers .best-seller-card,
@@ -1351,71 +1275,6 @@ table th {
   backdrop-filter: blur(12px) !important;
 }
 
-
-/* Highest-specificity finish: match the table and trending glass to regular .card panels.
-   These selectors intentionally override earlier solid-white rules above. */
-body .customer-main table,
-body .customer-main table thead,
-body .customer-main table tbody,
-body .customer-main table tr,
-body .customer-main table th,
-body .customer-main table td,
-body .customer-main .table,
-body .customer-main .table-wrapper {
-  background-color: rgba(255, 255, 255, .82) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-}
-body .customer-main table th {
-  background-color: rgba(255, 240, 235, .88) !important;
-}
-body .customer-main .best-seller-card,
-body .customer-main .shops-best-sellers .best-seller-card,
-body .customer-main .best-sellers-grid .best-seller-card {
-  background: rgba(255, 255, 255, .82) !important;
-  background-color: rgba(255, 255, 255, .82) !important;
-  border-color: rgba(255, 255, 255, .68) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-}
-
-
-/* Last cascade override for ALL order/data tables: translucent like .card.
-   Apply the alpha background to each painted layer (not just the table wrapper). */
-html body table,
-html body table thead,
-html body table tbody,
-html body table tfoot,
-html body table tr,
-html body table th,
-html body table td {
-  background-color: rgba(255, 255, 255, .82) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-}
-html body table th {
-  background-color: rgba(255, 240, 235, .88) !important;
-}
-
-
-/* Dedicated customer order table skin. The explicit class avoids collisions
-   with generic table and admin-dashboard rules elsewhere in this stylesheet. */
-.customer-main table.customer-orders-table,
-.customer-main table.customer-orders-table thead,
-.customer-main table.customer-orders-table tbody,
-.customer-main table.customer-orders-table tr,
-.customer-main table.customer-orders-table th,
-.customer-main table.customer-orders-table td,
-.customer-main table.customer-orders-table tr > th,
-.customer-main table.customer-orders-table tr > td {
-  background-color: rgba(255, 255, 255, .82) !important;
-  background-image: none !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-}
-.customer-main table.customer-orders-table th {
-  background-color: rgba(255, 240, 235, .88) !important;
-}
 
 /* Keep login toolbar/header intact while leaving its toolbar navigation empty.
    The Customer/Staff switch links remain inside the login cards. */
@@ -1459,4 +1318,36 @@ html body table.redplate-table th {
 html body table.redplate-table {
   border-collapse: separate !important;
   border-spacing: 0 !important;
+}
+
+/* SINGLE SOURCE OF TRUTH: all Redplate HTML tables share the same glass surface.
+   Apply the translucent fill to cells because table backgrounds alone can show through. */
+html body table,
+html body table thead,
+html body table tbody,
+html body table tfoot,
+html body table tr,
+html body table th,
+html body table td {
+  background-color: rgba(255, 255, 255, .84) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  opacity: 1 !important;
+}
+html body table th {
+  background-color: rgba(255, 240, 235, .90) !important;
+  color: #5f4b45 !important;
+}
+html body table {
+  width: 100%;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid rgba(255, 255, 255, .72) !important;
+  border-radius: 5px !important;
+  overflow: hidden;
+}
+html body table th,
+html body table td {
+  border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
 }
