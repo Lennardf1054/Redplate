@@ -143,8 +143,9 @@ def reset_student_password(email, password):
 
 
 def reset_staff_password(staff_id, password):
+    password_hash = _check_new_password(password)
     try:
-        db.set_staff_password(int(staff_id), _check_new_password(password))
+        db.set_staff_password(int(staff_id), password_hash)
     except (KeyError, ValueError, TypeError):
         raise ValueError("Staff account not found.")
 
