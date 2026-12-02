@@ -1412,3 +1412,11 @@ html body table td {
   .shops-hero h1 { font-size: clamp(2rem, 10vw, 2.8rem) !important; }
   .customer-main { padding: 12px !important; }
 }
+
+
+/* Keep logout actions anchored at the bottom of each staff/shop sidebar. */
+.staff-sidebar, .shop-admin-sidebar { display:flex; flex-direction:column; min-height:100vh; }
+.staff-sidebar .inline-nav, .shop-admin-sidebar .inline-nav { display:flex; flex-direction:column; flex:1 1 auto; }
+.staff-sidebar .sidebar-logout, .shop-admin-sidebar .sidebar-logout,
+.staff-sidebar .staff-side-footer, .shop-admin-sidebar .shop-admin-footer { margin-top:auto; padding-top:20px; }
+.sidebar-logout a { display:flex; align-items:center; gap:8px; text-decoration:none; }
