@@ -4,6 +4,7 @@
     <a href="/admin/shops">Shops</a>
     <a href="/admin/accounts/staff/create">Create Staff Account</a>
     <a href="/admin/accounts">Account Directory</a>
+    <a href="/admin/special-accounts">Admit Special Accounts</a>
   {% elif session.get("shop_id") is not none %}
     {% if session.get("staff_admin") %}<a href="/admin/staff/return"><span class="staff-nav-icon" aria-hidden="true">‹</span><span>Back to Staff Admin</span></a>{% endif %}
     <a href="/admin/dashboard">Dashboard</a>
