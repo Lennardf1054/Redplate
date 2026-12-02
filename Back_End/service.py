@@ -698,6 +698,8 @@ def place_walk_in_order(shop_id, customer_name, contact_number, quantities):
     """Create a staff-entered walk-in order using the same stock and queue pipeline."""
     global _next_order_no
     _get_shop(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
     customer_name = str(customer_name or "").strip()
     contact_number = str(contact_number or "").strip()
     if not customer_name or len(customer_name) > 100:
