@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Staff Accounts - Redplate{% endblock %}
 {% block content %}
-<div class="staff-dashboard-header"><p class="staff-eyebrow">STAFF ADMIN</p><h1>Staff accounts</h1><p class="staff-subtitle">Create individual logins and assign each staff member to one shop.</p></div>
+<div class="staff-dashboard-header"><p class="staff-eyebrow">STAFF ADMIN</p><h1>Staff accounts</h1><p class="staff-subtitle">Create individual logins, assign each staff member to a shop, and reset passwords when needed.</p></div>
 <div class="card" style="max-width:620px;padding:24px;margin-bottom:28px;">
 <h2 style="margin-top:0;">Create staff account</h2>
 <form method="post" action="{{ url_for('admin.staff_accounts') }}">
 <label for="username">Staff username</label><input id="username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="off" placeholder="e.g. juan.santos" required>
-<label for="password">Temporary password</label><input id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
+<label for="password">Password</label><input id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
 <label for="shop_id">Assign to shop</label><select id="shop_id" name="shop_id" required><option value="">Choose a shop</option>{% for shop in shops %}<option value="{{ shop.id }}">{{ shop.name }}</option>{% endfor %}</select>
 <button type="submit" style="margin-top:12px;">Create account</button></form></div>
 <div class="card" style="padding:24px;"><h2 style="margin-top:0;">Existing staff</h2>
-{% if accounts %}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:12px;">Username</th><th style="text-align:left;padding:12px;">Assigned shop</th><th style="text-align:left;padding:12px;">Status</th><th style="text-align:left;padding:12px;">Action</th></tr></thead><tbody>
-{% for account in accounts %}<tr><td style="padding:12px;">{{ account.username }}</td><td style="padding:12px;">{{ account.shop_name }}</td><td style="padding:12px;">{{ "Active" if account.is_active else "Inactive" }}</td><td style="padding:12px;"><form method="post" action="{{ url_for('admin.toggle_staff_account', staff_id=account.id) }}"><input type="hidden" name="active" value="{{ 0 if account.is_active else 1 }}"><button type="submit" class="btn">{{ "Deactivate" if account.is_active else "Activate" }}</button></form></td></tr>{% endfor %}
+{% if accounts %}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:12px;">Username</th><th style="text-align:left;padding:12px;">Assigned shop</th><th style="text-align:left;padding:12px;">Status</th><th style="text-align:left;padding:12px;">Reset password</th><th style="text-align:left;padding:12px;">Access</th></tr></thead><tbody>
+{% for account in accounts %}<tr><td style="padding:12px;">{{ account.username }}</td><td style="padding:12px;">{{ account.shop_name }}</td><td style="padding:12px;">{{ "Active" if account.is_active else "Inactive" }}</td><td style="padding:12px;"><form method="post" action="{{ url_for('admin.reset_staff_account_password', staff_id=account.id) }}"><input type="password" name="password" minlength="6" maxlength="100" placeholder="New password" required style="max-width:150px;"><button type="submit" class="btn">Reset</button></form></td><td style="padding:12px;"><form method="post" action="{{ url_for('admin.toggle_staff_account', staff_id=account.id) }}"><input type="hidden" name="active" value="{{ 0 if account.is_active else 1 }}"><button type="submit" class="btn">{{ "Deactivate" if account.is_active else "Activate" }}</button></form></td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p>No individual staff accounts yet.</p>{% endif %}</div>
 {% endblock %}
