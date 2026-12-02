@@ -768,19 +768,47 @@ def find_shop_order(shop_id, order_no):
     return order if order and order["shop_id"] == shop_id else None
 
 
+def _sync_orders_from_database():
+    """Merge orders created or updated by other app workers into this worker's memory."""
+    global _next_order_no
+    for order in db.load_orders():
+        if not _shops.contains(order["shop_id"]):
+            continue
+        order["total"] = _tidy(order["total"])
+        order.setdefault("queue_no", order["order_no"])
+        for line in order["items"]:
+            line["price"] = _tidy(line["price"])
+            if _menu.contains(line["menu_item_id"]):
+                line["name"] = _menu.get(line["menu_item_id"])["name"]
+            else:
+                line["name"] = "Unavailable item"
+        if _orders.contains(order["order_no"]):
+            current = _orders.get(order["order_no"])
+            current["status"] = order["status"]
+            continue
+        _orders.insert(order["order_no"], order)
+        _order_list.append(order)
+        if order["status"] == "Pending":
+            _enqueue_pending(order)
+    _next_order_no = max(_next_order_no, db.get_max_order_no() + 1)
+
+
 def my_orders(email, limit=None):
     """One student's orders from every shop, newest first."""
+    _sync_orders_from_database()
     mine = [order for order in _order_list if order["customer_email"] == email]
     views = [_order_view(order) for order in reversed(mine)]
     return views if limit is None else views[:limit]
 
 
 def all_orders(shop_id):
+    _sync_orders_from_database()
     return [_order_view(order) for _, order in _orders.inorder() if order["shop_id"] == shop_id]
 
 
 def dashboard(shop_id):
     """Returns (next order to serve or None, list of active orders) for one shop."""
+    _sync_orders_from_database()
     next_no = _next_to_serve(shop_id)
     next_view = find_order(next_no) if next_no is not None else None
     shop_orders = [_order_view(order) for _, order in _orders.inorder()
