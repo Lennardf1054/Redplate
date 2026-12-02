@@ -135,24 +135,24 @@ def student_profile(email):
     if account is None:
         raise ValueError("Student account not found.")
     return {"email": account["email"], "full_name": account.get("full_name", ""),
-            "contact_info": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
+            "contact_number": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
 
 
-def update_student_profile(email, full_name, contact_info, current_password="", new_password=""):
+def update_student_profile(email, full_name, contact_number, current_password="", new_password=""):
     account = db.get_student_account(email)
     if account is None:
         raise ValueError("Student account not found.")
     full_name = str(full_name).strip()
-    contact_info = str(contact_info).strip()
+    contact_number = str(contact_number).strip()
     if len(full_name) > 100:
         raise ValueError("Name must be 100 characters or fewer.")
-    if len(contact_info) > 250:
-        raise ValueError("Additional information must be 250 characters or fewer.")
+    if contact_number and not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
+        raise ValueError("Enter a valid contact number using 7 to 15 digits, optionally starting with +.")
     if new_password:
         if account["password_hash"] and not check_password_hash(account["password_hash"], current_password):
             raise ValueError("Your current password is incorrect.")
         db.set_student_password(email, _check_new_password(new_password))
-    db.update_student_profile(email, full_name, contact_info)
+    db.update_student_profile(email, full_name, contact_number)
 
 
 def student_accounts():
@@ -759,6 +759,7 @@ def _order_view(order):
                    "rating": db.get_order_item_rating(order["id"], line["menu_item_id"], order.get("customer_email", ""))}
                   for line in order["items"]],
         "customer_name": customer_name,
+        "contact_number": customer.get("contact_info", ""),
         "created_at": order["created_at"],
         "subtotal": _tidy(subtotal),
         "tax": 0,
