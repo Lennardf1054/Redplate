@@ -244,15 +244,17 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
-    return render_template("costumer/my_orders.html", orders=active_orders)
+    orders = service.my_orders(_email())
+    return render_template("costumer/my_orders.html", orders=orders,
+                           cart_groups=service.customer_cart_view(_email()))
 
 
 @customer_bp.route("/my-orders/live")
 @student_required
 def my_orders_live():
-    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
-    return render_template("costumer/_my_orders_table.html", orders=active_orders)
+    orders = service.my_orders(_email())
+    return render_template("costumer/_my_orders_table.html", orders=orders,
+                           cart_groups=service.customer_cart_view(_email()))
 
 
 @customer_bp.route("/purchase-history")
