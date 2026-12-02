@@ -211,6 +211,16 @@ def reset_student_account_password(email):
         flash(str(error), "error")
     return redirect(url_for("admin.account_directory"))
 
+@admin_bp.route("/admin/accounts/staff/<int:staff_id>/password", methods=["POST"])
+@manager_required
+def manager_reset_staff_account_password(staff_id):
+    try:
+        service.reset_staff_password(staff_id, request.form.get("password", ""))
+        flash("Staff password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.account_directory"))
+
 
 @admin_bp.route("/admin/shop/<int:shop_id>/login", methods=["GET", "POST"])
 def shop_login(shop_id):
