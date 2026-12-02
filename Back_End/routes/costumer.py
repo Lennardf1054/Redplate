@@ -302,15 +302,19 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
-    return render_template("costumer/my_orders.html", orders=orders)
+    email = _email()
+    orders = [order for order in service.my_orders(email) if order["status"] != "Cancelled"]
+    special_request = service.student_profile(email).get("special_request")
+    return render_template("costumer/my_orders.html", orders=orders, special_request=special_request)
 
 
 @customer_bp.route("/my-orders/live")
 @student_required
 def my_orders_live():
-    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
-    return render_template("costumer/_my_orders_table.html", orders=orders)
+    email = _email()
+    orders = [order for order in service.my_orders(email) if order["status"] != "Cancelled"]
+    special_request = service.student_profile(email).get("special_request")
+    return render_template("costumer/_my_orders_table.html", orders=orders, special_request=special_request)
 
 
 @customer_bp.route("/purchase-history")
