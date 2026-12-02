@@ -11,10 +11,11 @@
   {% elif order.status == "Ready" %}
     <h1 style="font-size: 2rem; margin: 10px 0;">Your order is ready for pickup!</h1>
   {% endif %}
-  <p>Order ID: {{ order.display_order_id }}</p>
+  <h3 class="customer-queue-number">Queue Number: #{{ order.queue_no }}</h3>
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
+  <a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
   {% if order.status == "Cancelled" %}
     <p class="pill urgent">Cancelled</p>
     <p>This order was cancelled. Stock was returned.</p>
