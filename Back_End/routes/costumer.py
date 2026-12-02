@@ -79,7 +79,7 @@ def account_settings():
             service.update_student_profile(
                 _email(),
                 request.form.get("full_name", ""),
-                request.form.get("contact_info", ""),
+                request.form.get("contact_number", ""),
                 request.form.get("current_password", ""),
                 request.form.get("new_password", ""),
             )
