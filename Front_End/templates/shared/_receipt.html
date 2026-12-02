@@ -1,0 +1,41 @@
+<article class="redplate-receipt">
+  <header class="receipt-header">
+    <div class="receipt-brand">REDPLATE<span>.</span></div>
+    <p class="receipt-kicker">E-RECEIPT</p>
+    <h1>{{ order.shop_name }}</h1>
+    <p class="receipt-ticket">QUEUE NUMBER <strong>#{{ order.queue_no }}</strong></p>
+  </header>
+
+  <div class="receipt-meta">
+    <div><span>NAME</span><strong>{{ order.customer_name }}</strong></div>
+    <div><span>DATE</span><strong>{{ order.created_at|replace("T", " ") }}</strong></div>
+    <div><span>STATUS</span><strong>{{ order.status }}</strong></div>
+  </div>
+
+  <div class="receipt-table-wrap">
+    <table class="receipt-table">
+      <thead><tr><th>DESCRIPTION</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead>
+      <tbody>
+        {% for item in order.items %}
+          <tr><td>{{ item.name }}</td><td>{{ item.quantity }}</td><td>₱{{ item.price }}</td><td>₱{{ item.line_total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="receipt-totals">
+    <div><span>SUBTOTAL</span><strong>₱{{ order.subtotal }}</strong></div>
+    <div><span>TAX</span><strong>₱{{ order.tax }}</strong></div>
+    <div class="receipt-grand-total"><span>TOTAL</span><strong>₱{{ order.total }}</strong></div>
+  </div>
+
+  <footer class="receipt-footer">THANK YOU FOR ORDERING WITH REDPLATE!</footer>
+</article>
+<div class="receipt-actions">
+  <button type="button" class="btn" onclick="window.print()">Print Receipt</button>
+  {% if session.get("shop_id") is not none %}
+    <a class="btn" href="/admin/orders">Back to All Orders</a>
+  {% else %}
+    <a class="btn" href="/my-orders">Back to My Orders</a>
+  {% endif %}
+</div>
