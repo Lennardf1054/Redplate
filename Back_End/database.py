@@ -94,6 +94,18 @@ def create_tables():
                     username TEXT NOT NULL UNIQUE,
                     password_hash TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS student_accounts (
+                    email TEXT PRIMARY KEY COLLATE NOCASE,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS staff_accounts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    password_hash TEXT NOT NULL,
+                    shop_id INTEGER NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+                    is_active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL
+                );
             """)
             _add_missing_columns(conn)
 
@@ -375,3 +387,33 @@ def get_admin(username):
         "SELECT id, username, password_hash FROM admins WHERE username=?", (username,)
     )
     return rows[0] if rows else None
+
+
+# ---------- STUDENT AND INDIVIDUAL STAFF ACCOUNTS ----------
+
+def register_student(email):
+    _execute("INSERT OR IGNORE INTO student_accounts (email, created_at) VALUES (?, ?)",
+             (email, datetime.now().isoformat(timespec="seconds")))
+
+
+def add_staff_account(username, password_hash, shop_id):
+    cur = _execute("INSERT INTO staff_accounts (username, password_hash, shop_id, created_at) VALUES (?, ?, ?, ?)",
+                   (username, password_hash, shop_id, datetime.now().isoformat(timespec="seconds")))
+    return cur.lastrowid
+
+
+def get_staff_account(username):
+    rows = _query("SELECT id, username, password_hash, shop_id, is_active FROM staff_accounts WHERE username=? COLLATE NOCASE",
+                  (username,))
+    return rows[0] if rows else None
+
+
+def load_staff_accounts():
+    return _query("SELECT a.id, a.username, a.shop_id, a.is_active, s.name AS shop_name "
+                  "FROM staff_accounts a JOIN shops s ON s.id=a.shop_id ORDER BY a.username COLLATE NOCASE")
+
+
+def set_staff_active(staff_id, is_active):
+    cur = _execute("UPDATE staff_accounts SET is_active=? WHERE id=?", (int(bool(is_active)), staff_id))
+    if cur.rowcount == 0:
+        raise KeyError(staff_id)
