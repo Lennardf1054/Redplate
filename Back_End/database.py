@@ -120,7 +120,7 @@ def _add_missing_columns(conn):
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
         "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
-    wanted["student_accounts"] = [("password_hash", "TEXT")]
+    wanted["student_accounts"] = [("password_hash", "TEXT"), ("full_name", "TEXT NOT NULL DEFAULT ''"), ("contact_info", "TEXT NOT NULL DEFAULT ''")]
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
         for name, definition in columns:
@@ -400,8 +400,15 @@ def register_student(email, password_hash=None):
 
 
 def get_student_account(email):
-    rows = _query("SELECT email, password_hash FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
+    rows = _query("SELECT email, password_hash, full_name, contact_info FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
     return rows[0] if rows else None
+
+
+def update_student_profile(email, full_name, contact_info):
+    cur = _execute("UPDATE student_accounts SET full_name=?, contact_info=? WHERE email=? COLLATE NOCASE",
+                   (full_name, contact_info, email))
+    if cur.rowcount == 0:
+        raise KeyError(email)
 
 
 def load_student_accounts():
