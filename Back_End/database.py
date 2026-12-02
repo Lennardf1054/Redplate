@@ -327,7 +327,7 @@ def get_max_shop_queue_no(shop_id):
     """
     rows = _query(
         "SELECT COALESCE(MAX(queue_no), 0) AS max_no FROM orders "
-        "WHERE shop_id=? AND status IN ('Pending', 'Preparing', 'Ready')",
+        "WHERE shop_id=? AND priority != 2 AND status IN ('Pending', 'Preparing', 'Ready')",
         (shop_id,),
     )
     return rows[0]["max_no"]
