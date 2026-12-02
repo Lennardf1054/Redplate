@@ -23,13 +23,36 @@
         <p>{{ description }}</p>
       </div>
       <table class="redplate-table">
-          <thead><tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Status</th><th>Total</th></tr></thead>
+          <thead><tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
           <tbody>
             {% for order in status_orders %}
-              <tr><td>{{ order.queue_no }}</td><td>{{ order.display_order_id }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td></tr>
+              <tr>
+                <td>{{ order.queue_no }}</td>
+                <td>{{ order.display_order_id }}</td>
+                <td>{{ order.items_text }}</td>
+                <td>{{ order.status }}</td>
+                <td>₱{{ order.total }}</td>
+                <td>
+                  {% if status == "Pending" %}
+                    {% set next_status = "Preparing" %}
+                  {% elif status == "Preparing" %}
+                    {% set next_status = "Ready" %}
+                  {% elif status == "Ready" %}
+                    {% set next_status = "Served" %}
+                  {% endif %}
+                  {% if status != "Served" %}
+                    <form action="/admin/orders/{{ order.order_no }}/status" method="post">
+                      <input type="hidden" name="status" value="{{ next_status }}">
+                      <button type="submit">Mark {{ next_status }}</button>
+                    </form>
+                  {% else %}
+                    <span>Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
             {% endfor %}
             {% if not status_orders %}
-              <tr><td colspan="5" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
+              <tr><td colspan="6" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
             {% endif %}
           </tbody>
         </table>
