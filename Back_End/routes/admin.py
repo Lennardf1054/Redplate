@@ -112,6 +112,31 @@ def staff_shops():
     return render_template("admin/staff_shops.html", shops=service.list_shops())
 
 
+@admin_bp.route("/admin/staff/accounts", methods=["GET", "POST"])
+@staff_admin_required
+def staff_accounts():
+    if request.method == "POST":
+        try:
+            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
+                                         request.form.get("shop_id", ""))
+            flash("Staff account created successfully.", "success")
+        except (ValueError, TypeError) as error:
+            flash(str(error), "error")
+        return redirect(url_for("admin.staff_accounts"))
+    return render_template("admin/staff_accounts.html", shops=service.list_shops(), accounts=service.staff_accounts())
+
+
+@admin_bp.route("/admin/staff/accounts/<int:staff_id>/toggle", methods=["POST"])
+@staff_admin_required
+def toggle_staff_account(staff_id):
+    try:
+        service.set_staff_account_active(staff_id, request.form.get("active") == "1")
+        flash("Staff account status updated.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.staff_accounts"))
+
+
 @admin_bp.route("/admin/staff/return")
 def staff_return_from_shop():
     # Leave the shop dashboard while retaining the Staff Admin login.
@@ -127,6 +152,21 @@ def staff_return_from_shop():
 def staff_logout():
     session.clear()
     return redirect(url_for("admin.staff_login"))
+
+
+@admin_bp.route("/admin/staff/member/login", methods=["GET", "POST"])
+def staff_member_login():
+    if request.method == "POST":
+        account = service.authenticate_staff(request.form.get("username", ""), request.form.get("password", ""))
+        if account:
+            session.clear()
+            session["staff_account_id"] = account["id"]
+            session["staff_username"] = account["username"]
+            session["shop_id"] = account["shop_id"]
+            session["shop_name"] = service.get_shop(account["shop_id"])["name"]
+            return redirect(url_for("admin.dashboard"))
+        flash("Incorrect username or password, or this account is inactive.")
+    return render_template("admin/staff_member_login.html")
 
 
 @admin_bp.route("/admin/manager/login", methods=["GET", "POST"])
