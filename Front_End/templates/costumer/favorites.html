@@ -35,6 +35,9 @@
       <div class="menu-grid">
         {% for item in favorites.foods %}
           <div class="menu-item favorite-card">
+            {% if item.image_path %}
+              <img class="menu-item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}">
+            {% endif %}
             <strong>{{ item.name }}</strong>
             <span class="price">₱{{ item.price }}</span>
             <span class="favorite-shop-name">{{ item.shop_name }}</span>
