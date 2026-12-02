@@ -8,12 +8,21 @@
     <h2>Account Settings</h2>
     <p>Update your profile information and password.</p>
     <form method="post" action="{{ url_for('customer.account_settings') }}">
-      <label for="account-email">School email</label>
-      <input id="account-email" type="email" value="{{ profile.email }}" disabled>
-      <label for="full-name">Name</label>
-      <input id="full-name" name="full_name" type="text" maxlength="100" value="{{ profile.full_name }}" placeholder="Enter your name">
-      <label for="contact-info">Contact information</label>
-      <textarea id="contact-info" name="contact_info" maxlength="250" rows="3" placeholder="Optional contact details or other information">{{ profile.contact_info }}</textarea>
+      <div class="account-profile-row">
+        <div class="account-profile-field">
+          <label for="account-email">School email</label>
+          <input id="account-email" type="email" value="{{ profile.email }}" disabled>
+        </div>
+        <div class="account-profile-field">
+          <label for="full-name">Name</label>
+          <input id="full-name" name="full_name" type="text" maxlength="100" value="{{ profile.full_name }}" placeholder="Enter your name">
+        </div>
+        <div class="account-profile-field">
+          <label for="contact-number">Contact number</label>
+          <input id="contact-number" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" pattern="\+?[0-9]{7,15}" value="{{ profile.contact_number }}" placeholder="e.g. 09XXXXXXXXX">
+          <small>Use 7–15 digits, optionally starting with +.</small>
+        </div>
+      </div>
       <hr>
       <button type="button" id="toggle-password-fields" class="secondary" aria-expanded="false" aria-controls="password-fields">Change password</button>
       <fieldset id="password-fields" hidden style="border:0;padding:12px 0 0;margin:0;">
