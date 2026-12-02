@@ -280,6 +280,17 @@ def cancel_order(order_no):
     return redirect(url_for("customer.order_status", order_no=order_no))
 
 
+@customer_bp.route("/order/<int:order_no>/rate/<int:item_id>", methods=["POST"])
+@student_required
+def rate_order_item(order_no, item_id):
+    try:
+        service.rate_order_item(_email(), order_no, item_id, request.form.get("rating", ""))
+        flash("Thank you for rating this food!", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("customer.my_orders"))
+
+
 @customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
 @student_required
 def order_again(order_no):
