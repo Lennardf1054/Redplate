@@ -463,10 +463,13 @@ def get_admin(username):
 
 # ---------- STUDENT AND INDIVIDUAL STAFF ACCOUNTS ----------
 
-def register_student(email, password_hash=None):
-    _execute("INSERT INTO student_accounts (email, password_hash, created_at) VALUES (?, ?, ?) "
-             "ON CONFLICT(email) DO UPDATE SET password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash)",
-             (email, password_hash, datetime.now().isoformat(timespec="seconds")))
+def register_student(email, password_hash=None, full_name="", contact_info=""):
+    _execute("INSERT INTO student_accounts (email, password_hash, created_at, full_name, contact_info) "
+             "VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET "
+             "password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash), "
+             "full_name=CASE WHEN excluded.full_name!='' THEN excluded.full_name ELSE student_accounts.full_name END, "
+             "contact_info=CASE WHEN excluded.contact_info!='' THEN excluded.contact_info ELSE student_accounts.contact_info END",
+             (email, password_hash, datetime.now().isoformat(timespec="seconds"), full_name, contact_info))
 
 
 def get_student_account(email):
