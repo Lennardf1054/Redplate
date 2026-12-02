@@ -454,6 +454,15 @@ def orders(shop_id):
     return render_template("admin/orders.html", orders=orders_to_show, message=message)
 
 
+@admin_bp.route("/admin/orders/<int:order_no>/receipt")
+@shop_required
+def shop_order_receipt(shop_id, order_no):
+    order = service.find_shop_order(shop_id, order_no)
+    if order is None:
+        return "Order not found", 404
+    return render_template("admin/receipt.html", order=order)
+
+
 @admin_bp.route("/admin/menu", methods=["GET", "POST"])
 @shop_required
 def menu(shop_id):
