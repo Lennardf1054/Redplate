@@ -1360,3 +1360,15 @@ html body table td {
   opacity: 1 !important;
   border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
 }
+
+
+/* Customer login: use black typography while keeping the red action button. */
+.auth-login-card,
+.auth-login-card h1,
+.auth-login-card h2,
+.auth-login-card h3,
+.auth-login-card p,
+.auth-login-card label,
+.auth-login-card .auth-switch-link {
+  color: #000 !important;
+}
