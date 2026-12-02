@@ -1,3 +1,7 @@
+<style>
+  .shop-order-card.shop-priority-order{border:2px solid #d4a017;background:linear-gradient(135deg,#fff8dc 0%,#fffdf5 100%);box-shadow:0 4px 14px rgba(180,135,20,.14)}
+  .shop-priority-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#f2cf65;color:#654600;font-size:.72rem;font-weight:800;letter-spacing:.02em}
+</style>
 <section class="shop-live-overview">
   {% if next_order %}
     <div class="shop-next-order">
@@ -14,14 +18,14 @@
       ("Ready", "Orders ready for customer pickup", "✓", "stage-ready", "Mark served")
     ] %}
     {% for status, description, symbol, stage_class, action_label in status_groups %}
-      {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
+      {% set status_orders = orders|selectattr("status", "equalto", status)|sort(attribute="urgent", reverse=true)|list %}
       <section class="shop-stage-card {{ stage_class }}">
         <header class="shop-stage-heading"><div class="shop-stage-symbol">{{ symbol }}</div><div><h3>{{ status }}</h3><p>{{ description }}</p></div><span class="shop-stage-count">{{ status_orders|length }}</span></header>
         {% if status_orders %}
           <div class="shop-order-card-list">
           {% for order in status_orders %}
-            <article class="shop-order-card">
-              <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.order_source == "Walk-in" %}<span class="shop-urgent-tag">Walk-in</span>{% endif %}{% if order.urgent %}<span class="shop-urgent-tag">Priority</span>{% endif %}</div>
+            <article class="shop-order-card{% if order.urgent %} shop-priority-order{% endif %}">
+              <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.order_source == "Walk-in" %}<span class="shop-urgent-tag">Walk-in</span>{% endif %}{% if order.urgent %}<span class="shop-priority-tag">★ Priority</span>{% endif %}</div>
               <h4>{{ order.customer_name or "Customer" }}</h4>
               <p class="shop-order-items">{{ order.items_text }}</p>
               <div class="shop-order-meta"><span>◷ {{ order.minutes_waiting }} min waiting</span><span>{{ order.contact_number or "No contact" }}</span></div>
