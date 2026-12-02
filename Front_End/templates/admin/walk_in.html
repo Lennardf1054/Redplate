@@ -1,40 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Walk-in Ordering - RedPlate    <style>
-      .walk-in-search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
-      .walk-in-search label{font-weight:700}
-      .walk-in-search input{flex:1;min-width:220px;max-width:460px;padding:11px 14px;border:1px solid var(--border-color,#ddd);border-radius:10px}
-      .walk-in-search span{font-size:.9rem;opacity:.75}
-      .walk-in-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-      .walk-in-menu-card{padding:12px!important;gap:10px!important;min-width:0}
-      .walk-in-menu-image{width:100%;height:115px;object-fit:cover;border-radius:9px}
-      .walk-in-menu-card h4{margin:4px 0;font-size:1rem}
-      .walk-in-menu-card p{margin:3px 0;font-size:.88rem}
-      .walk-in-menu-card label{font-size:.9rem}
-      .walk-in-menu-card input[type=number]{max-width:100%;padding:8px}
-      @media(max-width:520px){.walk-in-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.walk-in-menu-card{padding:9px!important}.walk-in-menu-image{height:90px}}
-    </style>
-    <script>
-      (() => {
-        const search = document.getElementById("walk-in-item-search");
-        const grid = document.getElementById("walk-in-menu-grid");
-        if (!search || !grid) return;
-        const cards = Array.from(grid.querySelectorAll(".walk-in-menu-card"));
-        const count = document.getElementById("walk-in-search-count");
-        const empty = document.getElementById("walk-in-no-results");
-        search.addEventListener("input", () => {
-          const term = search.value.trim().toLocaleLowerCase();
-          let visible = 0;
-          cards.forEach(card => {
-            const match = (card.dataset.search || card.textContent).includes(term);
-            card.hidden = !match;
-            if (match) visible++;
-          });
-          count.textContent = visible + (visible === 1 ? " item" : " items");
-          empty.hidden = visible !== 0;
-        });
-      })();
-    </script>
-{% endblock %}
+{% block title %}Walk-in Ordering - RedPlate{% endblock %}
 {% block nav %}{% include "admin/_nav.html" %}{% endblock %}
 {% block content %}
   <div class="shop-page-heading">
@@ -42,38 +7,89 @@
       <p>Create an order for a customer at {{ shop.name }}. It will join this shop's regular queue.</p></div>
     <div class="shop-heading-mark">＋</div>
   </div>
-  <form method="post" action="{{ url_for('admin.walk_in') }}" class="shop-report-panel">
-    <div class="shop-panel-heading"><div><span class="shop-eyebrow">CUSTOMER DETAILS</span><h3>Who is ordering?</h3></div></div>
-    <div class="walk-in-customer-fields">
-      <label>Customer name<input type="text" name="customer_name" maxlength="100" placeholder="Enter customer's name" required></label>
-      <label>Contact number<input type="tel" name="contact_number" inputmode="tel" pattern="\+?[0-9]{7,15}" placeholder="e.g. 09171234567" required></label>
-    </div>
-    <div class="shop-panel-heading shop-menu-list-heading"><div><span class="shop-eyebrow">{{ shop.name|upper }} MENU</span><h3>Select items</h3></div></div>
+
+  <form method="post" action="{{ url_for('admin.walk_in') }}" class="walk-in-form">
+    <section class="shop-report-panel walk-in-section">
+      <div class="shop-panel-heading"><div><span class="shop-eyebrow">CUSTOMER DETAILS</span><h3>Who is ordering?</h3></div></div>
+      <div class="walk-in-customer-fields">
+        <label>Customer name<input type="text" name="customer_name" maxlength="100" placeholder="Enter customer's name" required></label>
+        <label>Contact number<input type="tel" name="contact_number" inputmode="tel" pattern="\\+?[0-9]{7,15}" placeholder="e.g. 09171234567" required></label>
+      </div>
+    </section>
+
+    <section class="shop-report-panel walk-in-section">
+      <div class="shop-panel-heading shop-menu-list-heading">
+        <div><span class="shop-eyebrow">{{ shop.name|upper }} MENU</span><h3>Select items</h3></div>
+      </div>
+      {% if items %}
+        <div class="walk-in-search">
+          <input id="walk-in-item-search" type="search" placeholder="Search menu items..." aria-label="Search menu items" autocomplete="off">
+          <span id="walk-in-search-count" aria-live="polite">{{ items|length }} items</span>
+        </div>
+        <div class="walk-in-menu-grid" id="walk-in-menu-grid">
+          {% for item in items %}
+            <article class="walk-in-menu-card" data-search="{{ (item.name ~ ' ' ~ item.category)|lower }}">
+              {% if item.image_path %}<img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="walk-in-menu-image">{% endif %}
+              <div class="walk-in-menu-info"><h4>{{ item.name }}</h4><p>{{ item.category }}</p><strong>₱{{ item.price }}</strong><p class="walk-in-stock">{{ item.stock }} in stock</p></div>
+              <label class="walk-in-quantity">Qty
+                <input type="number" name="quantity[{{ item.id }}]" value="0" min="0" max="{{ [item.stock, 10]|min }}" {% if not item.is_available or item.stock < 1 %}disabled{% endif %}>
+              </label>
+            </article>
+          {% endfor %}
+        </div>
+        <p id="walk-in-no-results" class="shop-stage-empty" hidden>No menu items match your search.</p>
+      {% else %}
+        <div class="shop-stage-empty"><strong>No available menu items</strong><p>Add available items to your menu before creating a walk-in order.</p></div>
+      {% endif %}
+    </section>
+
     {% if items %}
-      <div class="walk-in-search">
-        <label for="walk-in-item-search">Find a menu item</label>
-        <input id="walk-in-item-search" type="search" placeholder="Search by item name or category..." autocomplete="off">
-        <span id="walk-in-search-count" aria-live="polite">{{ items|length }} items</span>
-      </div>
-      <div class="walk-in-menu-grid" id="walk-in-menu-grid">
-        {% for item in items %}
-          <article class="shop-order-card walk-in-menu-card" data-search="{{ (item.name ~ ' ' ~ item.category)|lower }}">
-            {% if item.image_path %}<img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="walk-in-menu-image">{% endif %}
-            <div><h4>{{ item.name }}</h4><p>{{ item.category }}</p><strong>₱{{ item.price }}</strong>
-              <p class="shop-order-items">{{ item.stock }} in stock</p></div>
-            <label>Quantity
-              <input type="number" name="quantity[{{ item.id }}]" value="0" min="0" max="{{ [item.stock, 10]|min }}" {% if not item.is_available or item.stock < 1 %}disabled{% endif %}>
-            </label>
-          </article>
-        {% endfor %}
-      </div>
-      <p id="walk-in-no-results" class="shop-stage-empty" hidden>No menu items match your search.</p>
-      <div class="shop-report-panel walk-in-submit-panel">
+      <section class="shop-report-panel walk-in-submit-panel">
         <p>Check the customer's details and selected quantities before submitting.</p>
         <button type="submit">Add walk-in order to queue →</button>
-      </div>
-    {% else %}
-      <div class="shop-stage-empty"><strong>No available menu items</strong><p>Add available items to your menu before creating a walk-in order.</p></div>
+      </section>
     {% endif %}
   </form>
+
+  <style>
+    .walk-in-form{display:grid;gap:18px}
+    .walk-in-section{min-width:0}
+    .walk-in-customer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .walk-in-search{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
+    .walk-in-search input{width:min(100%,380px);padding:10px 13px;border:1px solid #e8dada;border-radius:10px}
+    .walk-in-search span{font-size:.85rem;color:#927c7e}
+    .walk-in-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+    .walk-in-menu-card{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0;padding:10px;border:1px solid #f0e5e3;border-radius:13px;background:#fff;box-shadow:0 3px 12px #7d343408}
+    .walk-in-menu-image{width:100%;height:105px;object-fit:cover;border-radius:8px}
+    .walk-in-menu-info h4{margin:2px 0 3px;font-size:.94rem;color:#48383a}
+    .walk-in-menu-info p{margin:2px 0;font-size:.78rem;color:#816e70}
+    .walk-in-menu-info strong{font-size:.9rem}
+    .walk-in-menu-info .walk-in-stock{margin-top:4px}
+    .walk-in-quantity{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.83rem;font-weight:700}
+    .walk-in-quantity input{width:76px;min-width:0;margin:0;padding:7px;border:1px solid #eadede;border-radius:8px}
+    .walk-in-submit-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .walk-in-submit-panel p{margin:0}
+    @media(max-width:600px){.walk-in-customer-fields{grid-template-columns:1fr}.walk-in-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.walk-in-menu-card{padding:8px}.walk-in-menu-image{height:85px}}
+  </style>
+  <script>
+    (() => {
+      const search = document.getElementById("walk-in-item-search");
+      const grid = document.getElementById("walk-in-menu-grid");
+      if (!search || !grid) return;
+      const cards = Array.from(grid.querySelectorAll(".walk-in-menu-card"));
+      const count = document.getElementById("walk-in-search-count");
+      const empty = document.getElementById("walk-in-no-results");
+      search.addEventListener("input", () => {
+        const term = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const match = (card.dataset.search || "").includes(term);
+          card.hidden = !match;
+          if (match) visible++;
+        });
+        count.textContent = visible + (visible === 1 ? " item" : " items");
+        empty.hidden = visible !== 0;
+      });
+    })();
+  </script>
 {% endblock %}
