@@ -705,9 +705,11 @@ def _order_view(order):
     waiting = int((datetime.now() - created).total_seconds() // 60)
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
+    # Queue positions represent only orders already accepted and being prepared.
+    # Pending orders are not in the active preparation line yet.
     active = [candidate for candidate in _order_list
               if candidate["shop_id"] == order["shop_id"]
-              and candidate["status"] in ("Pending", "Preparing", "Ready")]
+              and candidate["status"] == "Preparing"]
     active.sort(key=lambda candidate: (candidate["priority"], candidate.get("queue_no", candidate["order_no"])))
     queue_position = None
     if order["status"] == "Preparing":
