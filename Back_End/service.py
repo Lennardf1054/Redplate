@@ -889,6 +889,7 @@ def _sync_orders_from_database():
             current["status"] = order["status"]
             if current.get("priority", 1) != order.get("priority", 1):
                 current["priority"] = order.get("priority", 1)
+                current["queue_no"] = order.get("queue_no", current.get("queue_no", 0))
                 if current["status"] == "Pending" and int(current["priority"] or 1) == 2:
                     _lanes.get(current["shop_id"]).priority.enqueue(current["order_no"])
             continue
