@@ -722,6 +722,8 @@ def _order_view(order):
     """The simple dict the HTML templates use, including a live shop-local queue position."""
     created = datetime.fromisoformat(order["created_at"])
     waiting = int((datetime.now() - created).total_seconds() // 60)
+    weekday_letter = "MTWRFSU"[created.weekday()]
+    display_order_id = weekday_letter + str(db.get_daily_order_sequence(order["order_no"]))
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
     # Queue positions represent only orders already accepted and being prepared.
@@ -736,6 +738,7 @@ def _order_view(order):
                                if candidate["order_no"] == order["order_no"]), None)
     return {
         "order_no": order["order_no"],
+        "display_order_id": display_order_id,
         "queue_no": order.get("queue_no", order["order_no"]),
         "queue_position": queue_position,
         "table_no": order["table_no"],
