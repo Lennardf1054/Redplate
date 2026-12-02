@@ -655,10 +655,9 @@ def place_order(email, shop_id, table_no=None, urgent=False):
     _order_list.append(order)                          # still sorted: new numbers are the biggest
     _enqueue_pending(order)                            # this shop's Queue or Min-Heap
 
-    for line in lines:                                 # take the stock
+    for line in lines:                                 # mirror the committed database stock in memory
         item = _menu.get(line["menu_item_id"])
         item["stock"] -= line["quantity"]
-        db.update_stock(item["id"], item["stock"])
 
     _next_order_no += 1
     _carts.remove(key)
