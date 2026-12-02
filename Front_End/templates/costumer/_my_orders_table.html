@@ -26,7 +26,7 @@
 {% endmacro %}
 <section class="card" style="margin-bottom:20px;padding:20px;"><h3>My Cart</h3>
   {% if cart_groups %}
-    {% for group in cart_groups %}<div style="padding:12px 0;border-bottom:1px solid var(--border-color, #ddd);"><strong>{{ group.shop.name }}</strong><ul>{% for item in group.items %}<li>{{ item.qty }} × {{ item.name }} — ₱{{ item.price * item.qty }}</li>{% endfor %}</ul><strong>Total: ₱{{ group.total }}</strong> <a href="/shop/{{ group.shop.id }}">View cart / checkout</a></div>{% endfor %}
+    {% for group in cart_groups %}<div style="padding:12px 0;border-bottom:1px solid var(--border-color, #ddd);"><strong>{{ group.shop.name }}</strong><ul>{% for item in group["items"] %}<li>{{ item.qty }} × {{ item.name }} — ₱{{ item.price * item.qty }}</li>{% endfor %}</ul><strong>Total: ₱{{ group.total }}</strong> <a href="/shop/{{ group.shop.id }}">View cart / checkout</a></div>{% endfor %}
   {% else %}<p>Your cart is empty.</p><a href="/shops">Browse shops</a>{% endif %}
 </section>
 <section class="card" style="margin-bottom:20px;padding:20px;"><h3>To Order</h3><p>Orders waiting for the shop to accept them.</p>{{ order_table(orders|selectattr("status", "equalto", "Pending")|list, true) }}</section>
