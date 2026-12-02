@@ -130,6 +130,31 @@ def authenticate_student(email, password):
     return email
 
 
+def student_profile(email):
+    account = db.get_student_account(email)
+    if account is None:
+        raise ValueError("Student account not found.")
+    return {"email": account["email"], "full_name": account.get("full_name", ""),
+            "contact_info": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
+
+
+def update_student_profile(email, full_name, contact_info, current_password="", new_password=""):
+    account = db.get_student_account(email)
+    if account is None:
+        raise ValueError("Student account not found.")
+    full_name = str(full_name).strip()
+    contact_info = str(contact_info).strip()
+    if len(full_name) > 100:
+        raise ValueError("Name must be 100 characters or fewer.")
+    if len(contact_info) > 250:
+        raise ValueError("Additional information must be 250 characters or fewer.")
+    if new_password:
+        if account["password_hash"] and not check_password_hash(account["password_hash"], current_password):
+            raise ValueError("Your current password is incorrect.")
+        db.set_student_password(email, _check_new_password(new_password))
+    db.update_student_profile(email, full_name, contact_info)
+
+
 def student_accounts():
     return db.load_student_accounts()
 
