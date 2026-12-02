@@ -680,8 +680,9 @@ def place_order(email, shop_id):
         total += item["price"] * qty
 
     order_no = _next_order_no
-    queue_no = db.get_max_shop_queue_no(shop_id) + 1
     priority = 2 if db.is_special_account_approved(email) else 1
+    # VIP orders use the separate priority lane and do not consume a regular queue number.
+    queue_no = 0 if priority == 2 else db.get_max_shop_queue_no(shop_id) + 1
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
@@ -817,25 +818,27 @@ def _order_view(order):
     subtotal = sum(float(line["price"]) * int(line["quantity"]) for line in order["items"])
     # Queue positions represent only orders already accepted and being prepared.
     # Pending orders are not in the active preparation line yet.
+    urgent = int(order.get("priority", 1) or 1) == 2
     active = [candidate for candidate in _order_list
               if candidate["shop_id"] == order["shop_id"]
-              and candidate["status"] == "Preparing"]
+              and candidate["status"] == "Preparing"
+              and int(candidate.get("priority", 1) or 1) != 2]
     active.sort(key=lambda candidate: candidate.get("queue_no", candidate["order_no"]))
     queue_position = None
-    if order["status"] == "Preparing":
+    if order["status"] == "Preparing" and not urgent:
         queue_position = next((index + 1 for index, candidate in enumerate(active)
                                if candidate["order_no"] == order["order_no"]), None)
     return {
         "order_no": order["order_no"],
         "display_order_id": display_order_id,
-        "queue_no": order.get("queue_no", order["order_no"]),
+        "queue_no": None if urgent else order.get("queue_no", order["order_no"]),
         "queue_position": queue_position,
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
         "total": order["total"],
         "minutes_waiting": waiting,
-        "urgent": int(order.get("priority", 1) or 1) == 2,
+        "urgent": urgent,
         "customer_email": order.get("customer_email", ""),
         "order_source": order.get("order_source", "Online"),
         "shop_id": order["shop_id"],
