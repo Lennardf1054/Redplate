@@ -9,8 +9,8 @@
     <label for="full-name">Full name</label>
     <input id="full-name" name="full_name" type="text" maxlength="100" autocomplete="name" value="{{ form_data.get('full_name', '') }}" placeholder="Your first and last name" required>
     <label for="contact-number">Contact number</label>
-    <input id="contact-number" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" pattern="\+?[0-9]{7,15}" value="{{ form_data.get('contact_number', '') }}" placeholder="e.g. 09XXXXXXXXX" required>
-    <small>Use 7–15 digits, optionally starting with +.</small>
+    <input id="contact-number" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[+()0-9 .-]{7,20}" value="{{ form_data.get('contact_number', '') }}" placeholder="e.g. 09XXXXXXXXX" required>
+    <small>Use 7–15 digits. Spaces, +, hyphens, and parentheses are allowed.</small>
     <label for="email">School email</label>
     <input id="email" name="email" type="email" placeholder="name@{{ domain }}" autocomplete="username" value="{{ form_data.get('email', '') }}" required>
     <label for="password">Password</label>
