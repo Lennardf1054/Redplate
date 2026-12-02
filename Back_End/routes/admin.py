@@ -1,11 +1,12 @@
 from functools import wraps
 import hmac
+import mimetypes
 import os
 import uuid
 
 from werkzeug.utils import secure_filename
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, render_template, request, send_file, session, url_for
 
 import config
 from Back_End import database as db, service
@@ -231,6 +232,41 @@ def account_directory():
     return render_template("admin/account_directory.html", accounts=service.all_account_directory(),
                            staff_admin_username=config.STAFF_ADMIN_USERNAME,
                            manager_username=config.ADMIN_USERNAME, shops=service.list_shops())
+
+
+@admin_bp.route("/admin/special-accounts")
+@manager_required
+def special_accounts():
+    applications = service.special_account_requests()
+    pending_count = sum(1 for application in applications if application["status"] == "Pending")
+    return render_template("admin/special_accounts.html", applications=applications,
+                           pending_count=pending_count)
+
+
+@admin_bp.route("/admin/special-accounts/<int:request_id>/proof")
+@manager_required
+def special_account_proof(request_id):
+    application = db.get_special_account_request_by_id(request_id)
+    if application is None:
+        return "Application not found", 404
+    filename = os.path.basename(application["proof_path"])
+    proof_path = os.path.join(config.BASE_DIR, "instance", "special_account_proofs", filename)
+    if not os.path.isfile(proof_path):
+        return "Proof document not found", 404
+    mimetype = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    return send_file(proof_path, mimetype=mimetype, as_attachment=False, download_name=filename)
+
+
+@admin_bp.route("/admin/special-accounts/<int:request_id>/review", methods=["POST"])
+@manager_required
+def review_special_account(request_id):
+    decision = request.form.get("decision", "")
+    try:
+        service.review_special_account_request(request_id, decision, request.form.get("manager_note", ""))
+        flash("Special account application " + decision.lower() + ".", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.special_accounts"))
 
 
 @admin_bp.route("/admin/accounts/student/<path:email>/password", methods=["POST"])
