@@ -13,10 +13,8 @@
   {% elif order.status == "Ready" %}
     <h1 style="font-size: 2rem; margin: 10px 0;">Your order is ready for pickup!</h1>
   {% endif %}
-  {% if not order.prep_time_varies or order.status not in ("Pending", "Preparing") %}
+  {% if not order.prep_time_varies %}
     <h3 class="customer-queue-number">Queue Number: #{{ order.queue_no }}</h3>
-  {% else %}
-    <h3 class="customer-queue-number">Prep time varies — please wait</h3>
   {% endif %}
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
