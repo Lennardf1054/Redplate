@@ -709,7 +709,7 @@ def _order_view(order):
               and candidate["status"] in ("Pending", "Preparing", "Ready")]
     active.sort(key=lambda candidate: (candidate["priority"], candidate.get("queue_no", candidate["order_no"])))
     queue_position = None
-    if order["status"] in ("Preparing", "Ready"):
+    if order["status"] == "Preparing":
         queue_position = next((index + 1 for index, candidate in enumerate(active)
                                if candidate["order_no"] == order["order_no"]), None)
     return {
