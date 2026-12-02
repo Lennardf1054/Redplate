@@ -31,4 +31,3 @@
 </section>
 <section class="card" style="margin-bottom:20px;padding:20px;"><h3>To Order</h3><p>Orders waiting for the shop to accept them.</p>{{ order_table(orders|selectattr("status", "equalto", "Pending")|list, true) }}</section>
 <section class="card" style="margin-bottom:20px;padding:20px;"><h3>To Pick Up</h3><p>Accepted orders being prepared or ready for collection.</p>{{ order_table(orders|selectattr("status", "in", ["Preparing", "Ready"])|list) }}</section>
-<section class="card" style="margin-bottom:20px;padding:20px;"><h3>Order History</h3>{{ order_table(orders|rejectattr("status", "in", ["Pending", "Preparing", "Ready"])|list) }}</section>
