@@ -495,7 +495,8 @@ def menu(shop_id):
             image_path = _save_uploaded_image(request.files.get("item_image"), "menu") or ""
             service.add_menu_item(shop_id, request.form.get("name", ""),
                 request.form.get("category", ""), request.form.get("price", ""),
-                request.form.get("stock", ""), image_path)
+                request.form.get("stock", ""), image_path,
+                prep_time_varies=request.form.get("prep_time_varies") == "on")
             flash("Menu item added and photo uploaded successfully." if image_path else "Menu item added successfully.", "success")
         except ValueError as error:
             flash(str(error), "error")
@@ -512,7 +513,7 @@ def update_item(shop_id, item_id):
         service.update_menu_item(shop_id, item_id, request.form.get("name", ""),
             request.form.get("category", ""), request.form.get("price", ""),
             request.form.get("stock", ""), available="available" in request.form,
-            image_path=image_path)
+            image_path=image_path, prep_time_varies=request.form.get("prep_time_varies") == "on")
         flash("Menu item updated and photo uploaded successfully." if image_path else "Menu item updated successfully.", "success")
     except ValueError as error:
         flash(str(error), "error")
