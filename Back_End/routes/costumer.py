@@ -279,7 +279,7 @@ def order_again(order_no):
 @customer_bp.route("/payment-details")
 @student_required
 def payment_details():
-    return render_template("costumer/payment_details.html")
+    return redirect(url_for("customer.shops"))
 
 
 @customer_bp.route("/order/<int:order_no>")
