@@ -1513,3 +1513,15 @@ html body table.receipt-table td { padding: 13px 10px; color: #342b29; backgroun
   height: auto;
   object-fit: cover;
 }
+
+
+/* Show the selected shop's uploaded photo on its staff sign-in screen. */
+.staff-shop-login-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0 auto 18px;
+}
