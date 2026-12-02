@@ -18,17 +18,6 @@ STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_QTY_PER_ITEM = 10
 MIN_PASSWORD_LENGTH = 6
 
-# Shops created the very first time the app runs on an empty database.
-SAMPLE_SHOPS = [
-    ("Julies", [("Chicken Adobo", "Meals", 60, 10),
-                            ("Pancit Canton", "Meals", 35, 5),
-                            ("Plain Rice", "Meals", 10, 30)]),
-    ("Potato Corner", [("Iced Tea", "Drinks", 20, 0),
-                       ("Fried Banana", "Snacks", 15, 20),
-                       ("Halo-Halo", "Snacks", 45, 8)]),
-]
-
-
 class Lanes:
     """Each shop has a priority FIFO lane and a regular FIFO lane."""
 
@@ -84,18 +73,13 @@ def init():
 
 
 def _prepare_shops():
-    """Make sure at least one shop exists before the structures are loaded."""
+    """Migrate data from the old one-shop database; never seed demo shops."""
     if db.load_shops():
         return
-    password_hash = generate_password_hash(config.DEFAULT_SHOP_PASSWORD, method="pbkdf2:sha256")
     if db.has_unassigned_rows():                       # data from the old one-shop version
+        password_hash = generate_password_hash(config.DEFAULT_SHOP_PASSWORD, method="pbkdf2:sha256")
         shop_id = db.add_shop("Main Canteen", password_hash)
         db.assign_unassigned_rows(shop_id)
-        return
-    for name, items in SAMPLE_SHOPS:                   # brand new database: sample shops
-        shop_id = db.add_shop(name, password_hash)
-        for item in items:
-            db.add_menu_item(shop_id, *item)
 
 
 def ensure_admin():
