@@ -13,7 +13,7 @@
       {% if status_orders %}<div class="shop-order-card-list shop-order-card-grid">
         {% for order in status_orders %}
           <article class="shop-order-card">
-            <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span></div>
+            <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.order_source == "Walk-in" %}<span class="shop-urgent-tag">Walk-in</span>{% endif %}</div>
             <h4>{{ order.customer_name or "Customer" }}</h4><p class="shop-order-items">{{ order.items_text }}</p>
             <div class="shop-order-meta"><span>{{ order.contact_number or "No contact" }}</span><strong>₱{{ order.total }}</strong></div>
             <div class="shop-order-actions"><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">View receipt</a>
