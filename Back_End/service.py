@@ -30,9 +30,10 @@ SAMPLE_SHOPS = [
 
 
 class Lanes:
-    """One shop's first-in, first-out waiting line."""
+    """Each shop has a priority FIFO lane and a regular FIFO lane."""
 
     def __init__(self):
+        self.priority = Queue()
         self.normal = Queue()
 
 
@@ -131,9 +132,46 @@ def student_profile(email):
     account = db.get_student_account(email)
     if account is None:
         raise ValueError("Student account not found.")
+    special_request = db.get_special_account_request(email)
     return {"email": account["email"], "full_name": account.get("full_name", ""),
-            "contact_number": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
+            "contact_number": account.get("contact_info", ""), "has_password": bool(account.get("password_hash")),
+            "special_request": special_request}
 
+
+def submit_special_account_request(email, account_type, proof_path):
+    email = check_student_email(email)
+    allowed_types = ("Professor", "PWD", "Special Guest")
+    if account_type not in allowed_types:
+        raise ValueError("Choose Professor, PWD, or Special Guest.")
+    if not db.get_student_account(email):
+        raise ValueError("Student account not found.")
+    db.submit_special_account_request(email, account_type, proof_path)
+
+
+def special_account_requests():
+    return db.list_special_account_requests()
+
+
+def review_special_account_request(request_id, decision, manager_note=""):
+    try:
+        request_id = int(request_id)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid application.")
+    decision = str(decision).strip().title()
+    manager_note = str(manager_note).strip()[:500]
+    if decision == "Rejected" and not manager_note:
+        raise ValueError("Please provide a reason when rejecting an application.")
+    email = db.review_special_account_request(request_id, decision, manager_note)
+    if decision == "Approved":
+        # Promote already-pending orders as well as future orders. Any old entry
+        # left in the regular lane becomes harmless once the order is no longer Pending.
+        for order in _order_list:
+            if order.get("customer_email", "").lower() == email.lower() and order["status"] == "Pending":
+                order["priority"] = 2
+                _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"])
+
+
+def
 
 def update_student_profile(email, full_name, contact_number, current_password="", new_password=""):
     account = db.get_student_account(email)
@@ -384,10 +422,14 @@ def check_shop_login(shop_id, password):
         return False
     return check_password_hash(_shops.get(shop_id)["password_hash"], password)
    
-# ---------- SCHEDULING (one FIFO Queue per shop) ----------
+# ---------- SCHEDULING (priority FIFO + regular FIFO per shop) ----------
 
 def _enqueue_pending(order):
-    _lanes.get(order["shop_id"]).normal.enqueue(order["order_no"])
+    lanes = _lanes.get(order["shop_id"])
+    if int(order.get("priority", 1) or 1) == 2:
+        lanes.priority.enqueue(order["order_no"])
+    else:
+        lanes.normal.enqueue(order["order_no"])
 
 
 def _is_pending(order_no):
@@ -395,15 +437,19 @@ def _is_pending(order_no):
     return index != -1 and _order_list[index]["status"] == "Pending"
 
 
-def _next_to_serve(shop_id):
-    """Return the oldest Pending order, discarding inactive entries at the front."""
-    queue = _lanes.get(shop_id).normal
+def _next_pending_from_queue(queue):
     while not queue.is_empty():
         order_no = queue.peek()
         if _is_pending(order_no):
             return order_no
         queue.dequeue()
     return None
+
+
+def _next_to_serve(shop_id):
+    """Serve approved priority accounts first, preserving FIFO within each lane."""
+    lanes = _lanes.get(shop_id)
+    return _next_pending_from_queue(lanes.priority) or _next_pending_from_queue(lanes.normal)
 
 
 # ---------- MENU (Hash Table) ----------
@@ -639,7 +685,7 @@ def place_order(email, shop_id):
 
     order_no = _next_order_no
     queue_no = db.get_max_shop_queue_no(shop_id) + 1
-    priority = 1  # legacy database field; all new orders use normal FIFO
+    priority = 2 if db.is_special_account_approved(email) else 1
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
@@ -744,7 +790,7 @@ def _order_view(order):
         "status": order["status"],
         "total": order["total"],
         "minutes_waiting": waiting,
-        "urgent": False,
+        "urgent": int(order.get("priority", 1) or 1) == 2,
         "customer_email": order.get("customer_email", ""),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
@@ -791,6 +837,10 @@ def _sync_orders_from_database():
         if _orders.contains(order["order_no"]):
             current = _orders.search(order["order_no"])
             current["status"] = order["status"]
+            if current.get("priority", 1) != order.get("priority", 1):
+                current["priority"] = order.get("priority", 1)
+                if current["status"] == "Pending" and int(current["priority"] or 1) == 2:
+                    _lanes.get(current["shop_id"]).priority.enqueue(current["order_no"])
             continue
         _orders.insert(order["order_no"], order)
         _order_list.append(order)
