@@ -7,7 +7,7 @@
         {% for order in rows %}
           <tr>
             <td>{% if order.status == "Pending" %}Waiting for shop acceptance{% elif order.status == "Preparing" and order.queue_position is not none %}#{{ order.queue_position }}{% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Be ready to pick up your order</small>{% endif %}{% elif order.status == "Ready" %}Ready for pickup{% else %}—{% endif %}</td>
-            <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
+            <td><a href="/order/{{ order.order_no }}">{{ order.display_order_id }}</a></td>
             <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
             <td>
               {% if order.status == "Pending" %}
