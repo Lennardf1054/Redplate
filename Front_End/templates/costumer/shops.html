@@ -156,7 +156,9 @@ document.addEventListener('DOMContentLoaded', function () {
       'C', cx - rx*k, cy + ry, cx - rx, cy + ry*k, cx - rx, cy,
       'C', cx - rx, cy - ry*k, cx - rx*k, cy - ry, cx, cy - ry,
       'C', cx + rx*k, cy - ry, rimRight, cy - ry*k, rimRight, cy,
-      'C', Math.min(rightEdge, rimRight + rx*.42), cy + ry*1.45,
+      /* Leave the circle at its rightmost point with the same downward tangent.
+         The slight inward pull also continues the circle's curvature, avoiding a kink. */
+      'C', rimRight - rx*.10, cy + ry*.62,
             rightEdge, pageHeight*.22, width*.66, pageHeight*.30,
       'C', width*.48, pageHeight*.38, left, pageHeight*.43, left, pageHeight*.52,
       'C', left, pageHeight*.61, width*.30, pageHeight*.66, width*.58, pageHeight*.71,
