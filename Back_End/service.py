@@ -497,7 +497,8 @@ def remove_menu_item(shop_id, item_id):
         db.delete_menu_item(item_id)
     except sqlite3.IntegrityError:                     # old orders still point to it
         db.update_menu_item(item_id, item["name"], item["category"],
-                            item["price"], item["stock"], 0)
+                            item["price"], item["stock"], 0,
+                            prep_time_varies=item.get("prep_time_varies", False))
         item["is_available"] = 0
         return "hidden"
     _menu.remove(item_id)
