@@ -304,8 +304,10 @@ def favorite_item(item_id, action):
 def my_orders():
     email = _email()
     orders = [order for order in service.my_orders(email) if order["status"] != "Cancelled"]
-    special_request = service.student_profile(email).get("special_request")
-    return render_template("costumer/my_orders.html", orders=orders, special_request=special_request)
+    profile = service.student_profile(email)
+    special_request = profile.get("special_request")
+    return render_template("costumer/my_orders.html", orders=orders, special_request=special_request,
+                           customer_name=profile.get("full_name") or email)
 
 
 @customer_bp.route("/my-orders/live")
