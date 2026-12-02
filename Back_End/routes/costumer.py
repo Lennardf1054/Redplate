@@ -116,7 +116,7 @@ def shop(shop_id):
     items = service.get_menu(shop_id, search=q, sort_by=sort_by)
     favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
-                           my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
+                           my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served", "Cancelled")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
 @customer_bp.route("/shop/<int:shop_id>/stock")
@@ -134,7 +134,7 @@ def orders_box(shop_id):
     if _shop_or_404(shop_id) is None:
         return "Shop not found", 404
     return render_template("costumer/_orders_box.html",
-                           my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served")][:8])
+                           my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served", "Cancelled")][:8])
 
 
 @customer_bp.route("/shop/<int:shop_id>/cart/add/<int:item_id>", methods=["POST"])
@@ -244,14 +244,14 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    orders = service.my_orders(_email())
+    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
     return render_template("costumer/my_orders.html", orders=orders)
 
 
 @customer_bp.route("/my-orders/live")
 @student_required
 def my_orders_live():
-    orders = service.my_orders(_email())
+    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
     return render_template("costumer/_my_orders_table.html", orders=orders)
 
 
@@ -327,6 +327,15 @@ def order_status(order_no):
     if order is None:
         return "Order not found", 404
     return render_template("costumer/status.html", order=order)
+
+
+@customer_bp.route("/order/<int:order_no>/receipt")
+@student_required
+def order_receipt(order_no):
+    order = _my_order(order_no)
+    if order is None:
+        return "Order not found", 404
+    return render_template("costumer/receipt.html", order=service.find_order(order_no))
 
 
 @customer_bp.route("/order/<int:order_no>/live")
