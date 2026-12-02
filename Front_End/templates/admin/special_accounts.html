@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admit Special Accounts - Redplate{% endblock %}
+{% block nav %}
+  {% include "admin/_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="staff-dashboard-header">
+  <p class="staff-eyebrow">CANTEEN MANAGER</p>
+  <h1>Admit special accounts</h1>
+  <p class="staff-subtitle">Review eligibility requests and verify each applicant's supporting document before enabling priority queue access.</p>
+</div>
+
+<section class="special-manager-summary">
+  <div>
+    <span class="special-manager-count">{{ pending_count }}</span>
+    <span>Applications awaiting review</span>
+  </div>
+</section>
+
+<section class="special-manager-list">
+  <h2>Pending applications</h2>
+  {% set pending_applications = applications | selectattr("status", "equalto", "Pending") | list %}
+  {% if pending_applications %}
+    {% for application in pending_applications %}
+      <article class="card special-review-card">
+        <div class="special-review-top">
+          <div>
+            <h3>{{ application.full_name or "Name not provided" }}</h3>
+            <p>{{ application.email }}</p>
+          </div>
+          <span class="special-status-pill pending">Pending review</span>
+        </div>
+        <div class="special-review-details">
+          <p><strong>Requested category:</strong> {{ application.account_type }}</p>
+          <p><strong>Contact:</strong> {{ application.contact_info or "Not provided" }}</p>
+          <p><strong>Submitted:</strong> {{ application.created_at }}</p>
+        </div>
+        <a class="special-proof-link" href="{{ url_for('admin.special_account_proof', request_id=application.id) }}" target="_blank" rel="noopener">
+          <span aria-hidden="true">📎</span> View supporting document
+        </a>
+        <div class="special-review-actions">
+          <form method="post" action="{{ url_for('admin.review_special_account', request_id=application.id) }}">
+            <input type="hidden" name="decision" value="Approved">
+            <button type="submit" class="special-approve-button">Approve and enable priority access</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.review_special_account', request_id=application.id) }}" class="special-reject-form">
+            <input type="hidden" name="decision" value="Rejected">
+            <label for="manager-note-{{ application.id }}">Reason for rejection</label>
+            <textarea id="manager-note-{{ application.id }}" name="manager_note" rows="2" maxlength="500" placeholder="Explain what needs to be corrected" required></textarea>
+            <button type="submit" class="special-reject-button">Reject application</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card special-empty-state">
+      <h3>You're all caught up!</h3>
+      <p>There are no special-account applications waiting for review.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="special-manager-list">
+  <h2>Previous decisions</h2>
+  {% set reviewed_applications = applications | rejectattr("status", "equalto", "Pending") | list %}
+  {% if reviewed_applications %}
+    <div class="card" style="overflow-x:auto;">
+      <table class="redplate-table">
+        <thead><tr>
+          <th>Applicant</th>
+          <th>Category</th>
+          <th>Decision</th>
+          <th>Reviewed</th>
+          <th>Proof</th>
+          <th>Manager's note</th>
+        </tr></thead>
+        <tbody>
+          {% for application in reviewed_applications %}
+            <tr>
+              <td>{{ application.full_name or application.email }}<br><small>{{ application.email }}</small></td>
+              <td>{{ application.account_type }}</td>
+              <td>
+                {% if application.status == "Approved" %}
+                  <span class="special-status-pill approved">Approved</span>
+                {% else %}
+                  <span class="special-status-pill rejected">Rejected</span>
+                {% endif %}
+              </td>
+              <td>{{ application.reviewed_at or "—" }}</td>
+              <td><a href="{{ url_for('admin.special_account_proof', request_id=application.id) }}" target="_blank" rel="noopener">View proof</a></td>
+              <td>{{ application.manager_note or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="special-muted">No applications have been reviewed yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
