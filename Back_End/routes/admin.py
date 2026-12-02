@@ -216,8 +216,8 @@ def manager_login():
 def create_staff_account():
     if request.method == "POST":
         try:
-            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
-                                         request.form.get("shop_id", ""))
+            service.create_staff_account(request.form.get("username", ""), request.form.get("display_name", ""),
+                                         request.form.get("password", ""), request.form.get("shop_id", ""))
             flash("Staff account created successfully.", "success")
             return redirect(url_for("admin.create_staff_account"))
         except (ValueError, TypeError) as error:
