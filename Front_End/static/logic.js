@@ -1,6 +1,6 @@
 // Customer cart and order panels use AJAX, with a normal form fallback.
 (function () {
-  const REFRESH_MS = 4000;
+  const REFRESH_MS = 3000;
 
   async function refreshBox(box) {
     try {
