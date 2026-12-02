@@ -117,7 +117,7 @@ def check_admin(username, password):
 
 def register_student(email, password=None):
     email = check_student_email(email)
-    password_hash = _check_new_password(password) if password else None
+    password_hash = _check_new_password(password) if password is not None else None
     db.register_student(email, password_hash)
     return email
 
@@ -136,7 +136,10 @@ def student_accounts():
 
 def reset_student_password(email, password):
     email = check_student_email(email)
-    db.set_student_password(email, _check_new_password(password))
+    try:
+        db.set_student_password(email, _check_new_password(password))
+    except KeyError:
+        raise ValueError("Student account not found.")
 
 
 def reset_staff_password(staff_id, password):
