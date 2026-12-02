@@ -551,7 +551,7 @@ def review_special_account_request(request_id, status, manager_note=""):
             )
             if status == "Approved":
                 conn.execute(
-                    "UPDATE orders SET priority=2 WHERE customer_email=? COLLATE NOCASE AND status='Pending'",
+                    "UPDATE orders SET priority=2, queue_no=0 WHERE customer_email=? COLLATE NOCASE AND status='Pending'",
                     (row["email"],),
                 )
             return row["email"]
