@@ -7,6 +7,7 @@
       <tr>
         <td>
           {% if order.status == "Pending" %}Awaiting acceptance
+          {% elif order.status == "Ready" %}Ready for pickup
           {% elif order.queue_position is not none %}
             #{{ order.queue_position }}
             {% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Get ready for pickup soon</small>{% endif %}
