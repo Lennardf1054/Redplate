@@ -118,6 +118,16 @@ def create_tables():
                     is_active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS special_account_requests (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL UNIQUE COLLATE NOCASE REFERENCES student_accounts(email) ON DELETE CASCADE,
+                    account_type TEXT NOT NULL CHECK (account_type IN ('Professor', 'PWD', 'Special Guest')),
+                    proof_path TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+                    manager_note TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    reviewed_at TEXT
+                );
             """)
             _add_missing_columns(conn)
 
@@ -462,6 +472,87 @@ def register_student(email, password_hash=None):
 def get_student_account(email):
     rows = _query("SELECT email, password_hash, full_name, contact_info FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
     return rows[0] if rows else None
+
+
+def get_special_account_request(email):
+    rows = _query(
+        "SELECT id, email, account_type, proof_path, status, manager_note, created_at, reviewed_at "
+        "FROM special_account_requests WHERE email=? COLLATE NOCASE", (email,)
+    )
+    return rows[0] if rows else None
+
+
+def get_special_account_request_by_id(request_id):
+    rows = _query(
+        "SELECT r.id, r.email, r.account_type, r.proof_path, r.status, r.manager_note, "
+        "r.created_at, r.reviewed_at, COALESCE(s.full_name, '') AS full_name, "
+        "COALESCE(s.contact_info, '') AS contact_info "
+        "FROM special_account_requests r LEFT JOIN student_accounts s ON s.email=r.email "
+        "WHERE r.id=?", (request_id,)
+    )
+    return rows[0] if rows else None
+
+
+def list_special_account_requests():
+    return _query(
+        "SELECT r.id, r.email, r.account_type, r.proof_path, r.status, r.manager_note, "
+        "r.created_at, r.reviewed_at, COALESCE(s.full_name, '') AS full_name, "
+        "COALESCE(s.contact_info, '') AS contact_info "
+        "FROM special_account_requests r LEFT JOIN student_accounts s ON s.email=r.email "
+        "ORDER BY CASE r.status WHEN 'Pending' THEN 0 ELSE 1 END, r.created_at DESC"
+    )
+
+
+def submit_special_account_request(email, account_type, proof_path):
+    current = get_special_account_request(email)
+    if current and current["status"] in ("Pending", "Approved"):
+        raise ValueError("You already have a pending application or approved priority access.")
+    now = datetime.now().isoformat(timespec="seconds")
+    if current:
+        _execute(
+            "UPDATE special_account_requests SET account_type=?, proof_path=?, status='Pending', "
+            "manager_note='', created_at=?, reviewed_at=NULL WHERE email=? COLLATE NOCASE",
+            (account_type, proof_path, now, email),
+        )
+    else:
+        _execute(
+            "INSERT INTO special_account_requests "
+            "(email, account_type, proof_path, status, manager_note, created_at) "
+            "VALUES (?, ?, ?, 'Pending', '', ?)",
+            (email, account_type, proof_path, now),
+        )
+
+
+def review_special_account_request(request_id, status, manager_note=""):
+    if status not in ("Approved", "Rejected"):
+        raise ValueError("Choose approve or reject.")
+    with closing(get_connection()) as conn:
+        with conn:
+            row = conn.execute(
+                "SELECT email FROM special_account_requests WHERE id=? AND status='Pending'",
+                (request_id,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("This application has already been reviewed or no longer exists.")
+            conn.execute(
+                "UPDATE special_account_requests SET status=?, manager_note=?, reviewed_at=? "
+                "WHERE id=? AND status='Pending'",
+                (status, manager_note, datetime.now().isoformat(timespec="seconds"), request_id),
+            )
+            if status == "Approved":
+                conn.execute(
+                    "UPDATE orders SET priority=2 WHERE customer_email=? COLLATE NOCASE AND status='Pending'",
+                    (row["email"],),
+                )
+            return row["email"]
+
+
+def is_special_account_approved(email):
+    rows = _query(
+        "SELECT 1 FROM special_account_requests WHERE email=? COLLATE NOCASE AND status='Approved'",
+        (email,),
+    )
+    return bool(rows)
 
 
 def update_student_profile(email, full_name, contact_info):
