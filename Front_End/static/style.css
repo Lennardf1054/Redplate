@@ -1531,3 +1531,33 @@ body:has(.staff-layout) > .staff-layout {
 body:has(.staff-layout) .staff-main {
   background: transparent !important;
 }
+
+
+/* Shop dashboard: replace the campus photo wallpaper with the same soft
+   pink dotted canvas used on the customer pages. */
+body:has(.shop-admin-layout) {
+  background: #fff1f2 !important;
+  background-image: none !important;
+}
+body:has(.shop-admin-layout)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.shop-admin-layout) > .shop-admin-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.shop-admin-layout) .shop-admin-main {
+  background: transparent !important;
+}
