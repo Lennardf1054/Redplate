@@ -20,8 +20,7 @@
       <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
       <p>{{ description }}</p>
     </div>
-    {% if status_orders %}
-      <table class="redplate-table">
+    <table class="redplate-table">
         <thead>
           <tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Waiting</th><th>Status</th><th>Action</th></tr>
         </thead>
@@ -55,10 +54,10 @@
               </td>
             </tr>
           {% endfor %}
+          {% if not status_orders %}
+            <tr><td colspan="6" class="order-status-empty">No {{ status|lower }} orders right now.</td></tr>
+          {% endif %}
         </tbody>
       </table>
-    {% else %}
-      <p class="order-status-empty">No {{ status|lower }} orders right now.</p>
-    {% endif %}
   </section>
 {% endfor %}
