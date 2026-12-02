@@ -1,81 +1,62 @@
-# QuickServe (Redplate): Real-Time Food Ordering and Administrative Control Portal
+# Redplate: Real-Time Food Ordering and Administrative Control Portal
 
 CpE 411 Data Structures and Algorithms final project, Group 9, Batangas State University.
 
 ## Run it
 
-```
+```bash
 pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000 (students) and http://127.0.0.1:5000/admin/login (staff).
-The database file `quickserve.db` is created automatically; delete it to start fresh.
+Open http://127.0.0.1:5000 for the customer portal and http://127.0.0.1:5000/admin/login for staff.
 
-## How it works
+The SQLite database is created automatically. Existing database records are retained when the application is updated.
 
-The canteen has several **shops**. A student signs in, picks a shop, and orders from that shop's
-menu. A sidebar on the right of the shop page shows the student's cart and orders and updates
-without reloading the page. Each shop's staff sign in with **their own shop password** and can
-only see and change their own shop. The **canteen manager** adds shops: adding a shop also creates
-its login at the same time.
+## How the system works
 
-| Who | Where | Default login |
+Students sign in, browse canteen shops, add menu items to their carts, and place orders. Each shop has its own menu, stock, staff accounts, and order queue. Shop staff update orders through Pending, Preparing, Ready, and Served. The customer portal refreshes order and stock information without requiring a full page reload.
+
+Orders use **First In, First Out (FIFO)**. The customer-controlled priority option has been removed, so customers cannot jump ahead by marking an order urgent. Menu items marked **Prep Time Varies** only change the queue message shown to the customer; they do not change the order's FIFO position or the shop's processing sequence.
+
+## Data structures and algorithms implemented
+
+The following are the DSA implementations used by the application code (primarily in `Back_End/service.py`).
+
+| DSA implementation | Where it is used | Purpose |
 |---|---|---|
-| Student | `/` (school Google account) | demo mode asks for a school email |
-| Shop staff | `/admin/login`, pick the shop | every sample shop starts with `shop123` |
-| Canteen manager | `/admin/login`, pick Canteen manager | `admin` account, password `admin123` |
+| **Hash Table** | Shops, shop queues, menu items, carts, and each cart's item quantities | Fast key-based lookup and updates using shop IDs, item IDs, or a student-and-shop cart key |
+| **Queue (FIFO)** | One pending-order queue per shop | Preserves arrival order; the oldest pending order is selected first |
+| **Stack (LIFO)** | Cart change history | Supports the cart's Undo action by restoring the most recent previous quantity |
+| **Binary Search Tree (BST)** | Order records | Stores orders by order number and provides ordered traversal for order listings |
+| **Binary Search** | Sorted in-memory order list | Finds an order by order number without scanning the whole list |
+| **Merge Sort** | Shop lists, menu results, cart display lines, and sales/report data | Sorts displayed data by the selected field |
 
-Change the defaults before a real pilot: set `QUICKSERVE_ADMIN_PASSWORD` and
-`QUICKSERVE_SHOP_PASSWORD` before the first run, and the manager can change any shop's password.
+### How FIFO order processing works
 
-## Student sign-in (school Google account)
+1. When checkout succeeds, the order receives a shop-specific queue number.
+2. Its order number is added to that shop's Queue.
+3. The shop dashboard asks for the next pending order at the front of the Queue.
+4. If an order at the front has already been cancelled or moved out of Pending, it is discarded when encountered. This is lazy deletion; it avoids removing an item from the middle of the Queue.
+5. The next valid pending order is therefore the earliest still-pending order in that shop.
 
-Students sign in with a `@g.batstate-u.edu.ph` Google account. Only the email is kept, so a
-student can see their own orders. Nothing is stored about names or phone numbers.
+The database keeps a legacy priority column for compatibility with existing records, but the application no longer uses a priority queue or lets customers set priority. Existing pending orders are loaded into the FIFO queue in their original order.
 
-Without any setup the site starts in **demo mode**: the login page asks for a school email and
-accepts it without Google. To use real Google sign-in, create an OAuth client in Google Cloud
-Console (type: Web application) with these redirect URIs:
+### Algorithms used only for benchmarking
 
-```
-http://127.0.0.1:5000/auth/google/callback
-http://localhost:5000/auth/google/callback
-```
+`benchmark.py` compares **Linear Search** and **Bubble Sort** with the implemented search/sort algorithms. They are benchmark comparison algorithms, not the application's production order-processing path.
 
-then set these in the same PowerShell window before `python app.py` (never put them in a file
-that is shared or committed):
+### Not currently used by the application
 
-```
-$env:QUICKSERVE_GOOGLE_CLIENT_ID = "your-client-id"
-$env:QUICKSERVE_GOOGLE_CLIENT_SECRET = "your-client-secret"
-$env:QUICKSERVE_ALLOWED_DOMAIN = "g.batstate-u.edu.ph"
-```
+A Min-Heap implementation and its standalone test file remain in the repository, but the ordering workflow no longer imports or uses the heap. It was previously used for the customer-controlled urgent-order lane, which has now been removed.
 
-When the client ID and secret are set, demo mode switches off by itself
-(`QUICKSERVE_DEMO_LOGIN=1` turns it back on).
+## Tests and benchmark
 
-## Where each data structure and algorithm is used (Back_End/service.py)
+Run these from the project folder:
 
-| Piece | Used for |
-|---|---|
-| Hash Table | shops, menu lookup by item id, one cart per student per shop, cart quantities |
-| Stack | the Undo button in the cart (also the BST traversal) |
-| Queue | each shop's normal pending orders, first come first served |
-| Min-Heap | each shop's urgent orders ("I have class soon"), served before its queue |
-| Binary Search Tree | record store of every order; sorted traversal |
-| Binary search | finding an order by number in the sorted order list |
-| Merge sort | menu sort, cart display, sales report |
-| Linear search, bubble sort | only compared in benchmark.py |
-
-The database only saves data. The structures live in memory and are loaded at startup.
-
-## Tests and benchmark (run from this folder)
-
-```
+```bash
 python -m tests.test_queue
 python -m tests.test_stack
-python -m tests.test_heap
 python -m tests.test_hash_table
 python -m tests.test_bst
 python -m tests.test_algorithms
@@ -84,3 +65,5 @@ python -m tests.test_service
 python -m tests.test_app
 python benchmark.py
 ```
+
+The standalone heap test is not part of the active application DSA test list because the application no longer uses a heap for order scheduling.

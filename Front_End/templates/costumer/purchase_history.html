@@ -5,23 +5,53 @@
 {% endblock %}
 {% block content %}
   <h2>Purchase History</h2>
-  <p class="page-intro">Your completed orders from all shops.</p>
+  <p class="page-intro">Your completed orders. You can rate each food item from here.</p>
   {% if orders %}
-    <table class="customer-orders-table redplate-table">
-      <thead><tr><th>Queue #</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
-      <tbody>
-        {% for order in orders %}
-          <tr>
-            <td>#{{ order.queue_no }}</td>
-            <td><a href="/order/{{ order.order_no }}">{{ order.display_order_id }}</a></td>
-            <td>{{ order.shop_name }}</td>
-            <td>{{ order.items_text }}</td>
-            <td>₱{{ order.total }}</td>
-            <td><form method="post" action="/orders/{{ order.order_no }}/again" class="order-again-form"><button type="submit" class="order-again-button">↻ Order Again</button></form></td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="purchase-history-list">
+      {% for order in orders %}
+        <section class="card purchase-history-card" style="margin-bottom:20px;padding:20px;">
+          <div class="purchase-history-heading">
+            <h3>Order {{ order.display_order_id }}</h3>
+            <span>{{ order.shop_name }}</span>
+          </div>
+          <p>{{ order.items_text }}</p>
+          <p><strong>Total: ₱{{ order.total }}</strong></p>
+          <div class="purchase-history-foods">
+            {% for item in order["items"] %}
+              <div class="purchase-history-food" style="padding:12px 0;border-top:1px solid var(--border-color, #ddd);">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <span><strong>{{ item.name }}</strong> <small>× {{ item.quantity }}</small></span>
+                  {% if item.rating %}
+                    <span class="purchase-saved-rating" role="status">Your rating: {{ item.rating }} / 5 ★</span>
+                  {% else %}
+                    <button type="button" class="rate-this-button" aria-expanded="false" aria-controls="rating-panel-{{ order.order_no }}-{{ item.menu_item_id }}" data-rating-toggle>Rate this</button>
+                  {% endif %}
+                </div>
+                {% if not item.rating %}
+                  <div id="rating-panel-{{ order.order_no }}-{{ item.menu_item_id }}" class="rating-card" data-rating-panel hidden style="margin-top:12px;padding:16px;border:1px solid var(--border-color, #ddd);border-radius:12px;">
+                    <h4 style="margin-top:0;">Rate {{ item.name }}</h4>
+                    <form method="post" action="/order/{{ order.order_no }}/rate/{{ item.menu_item_id }}">
+                      <label for="rating-{{ order.order_no }}-{{ item.menu_item_id }}">Your rating</label>
+                      <select id="rating-{{ order.order_no }}-{{ item.menu_item_id }}" name="rating" required>
+                        <option value="">Choose a rating</option>
+                        {% for score in range(1, 6) %}
+                          <option value="{{ score }}">{{ score }} / 5 {% if score == 5 %}— Excellent{% elif score == 4 %}— Very good{% elif score == 3 %}— Good{% elif score == 2 %}— Fair{% else %}— Poor{% endif %}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn">Submit rating</button>
+                      <button type="button" class="rating-cancel-button" data-rating-close>Cancel</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <form method="post" action="/orders/{{ order.order_no }}/again" class="order-again-form" style="margin-top:14px;">
+            <button type="submit" class="order-again-button">↻ Order Again</button>
+          </form>
+        </section>
+      {% endfor %}
+    </div>
   {% else %}
     <div class="card empty-state">
       <h3>No completed purchases yet</h3>
@@ -29,4 +59,27 @@
       <a href="/shops" class="btn">Browse shops</a>
     </div>
   {% endif %}
+  <script>
+    document.addEventListener("click", function (event) {
+      const toggle = event.target.closest("[data-rating-toggle]");
+      const close = event.target.closest("[data-rating-close]");
+      if (toggle) {
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+        panel.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.hidden = true;
+      }
+      if (close) {
+        const panel = close.closest("[data-rating-panel]");
+        if (!panel) return;
+        panel.hidden = true;
+        const toggleButton = document.querySelector('[aria-controls="' + panel.id + '"]');
+        if (toggleButton) {
+          toggleButton.hidden = false;
+          toggleButton.setAttribute("aria-expanded", "false");
+        }
+      }
+    });
+  </script>
 {% endblock %}

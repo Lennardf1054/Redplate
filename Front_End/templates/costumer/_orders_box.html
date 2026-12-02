@@ -4,9 +4,9 @@
   {% if my_orders %}
     {% for order in my_orders %}
       <div class="order-line">
-        <a href="/order/{{ order.order_no }}"><strong>{% if order.status == "Pending" %}Awaiting acceptance{% elif order.queue_position is not none %}Queue position #{{ order.queue_position }}{% else %}Order {{ order.display_order_id }}{% endif %}</strong></a> <small>(Order ID #{{ order.order_no }})</small>
+        <a href="/order/{{ order.order_no }}"><strong>{% if order.status == "Pending" %}Queue #{{ order.queue_no }} · Awaiting acceptance{% elif order.queue_position is not none %}Queue #{{ order.queue_no }} · Position #{{ order.queue_position }}{% else %}Queue #{{ order.queue_no }}{% endif %}</strong></a>
         <span class="pill">{{ order.status }}</span><br>
-        <small>{{ order.shop_name }}: {{ order.items_text }}</small>
+        <small>{{ order.shop_name }}: {{ order.items_text }}</small><br><a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
       </div>
     {% endfor %}
   {% else %}

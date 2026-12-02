@@ -1,14 +1,99 @@
 {% extends "base.html" %}
 {% block title %}Account Directory - Redplate{% endblock %}
+{% block nav %}
+  {% include "admin/_nav.html" %}
+{% endblock %}
 {% block content %}
-<div class="staff-dashboard-header"><p class="staff-eyebrow">CANTEEN MANAGER</p><h1>Account directory</h1><p class="staff-subtitle">View registered student and staff usernames. Passwords are never displayed; set a new password here when an account needs one.</p></div>
-<div class="card" style="padding:24px;">
-{% if accounts %}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;">
-<thead><tr><th style="text-align:left;padding:12px;">Account type</th><th style="text-align:left;padding:12px;">Username / Email</th><th style="text-align:left;padding:12px;">Shop</th><th style="text-align:left;padding:12px;">Status</th><th style="text-align:left;padding:12px;">Set / Reset password</th></tr></thead>
-<tbody>{% for account in accounts %}<tr>
-<td style="padding:12px;">{{ account.kind }}</td><td style="padding:12px;">{{ account.username }}</td><td style="padding:12px;">{{ account.shop_name|default("—", true) }}</td><td style="padding:12px;">{{ account.status }}</td>
-<td style="padding:12px;">{% if account.kind == "Student" %}<form method="post" action="{{ url_for('admin.reset_student_account_password', email=account.account_id) }}"><input type="password" name="password" minlength="6" maxlength="100" placeholder="New password" required style="max-width:150px;"><button class="btn" type="submit">Save</button></form>{% else %}<form method="post" action="{{ url_for('admin.manager_reset_staff_account_password', staff_id=account.account_id) }}"><input type="password" name="password" minlength="6" maxlength="100" placeholder="New password" required style="max-width:150px;"><button class="btn" type="submit">Save</button></form>{% endif %}</td>
-</tr>{% endfor %}</tbody></table></div>{% else %}<p>No student or staff accounts have been created yet.</p>{% endif %}
-<p style="font-size:13px;color:var(--muted);margin-top:18px;">For security, Redplate stores password hashes rather than readable passwords. Resetting a password replaces the old one.</p>
+<div class="staff-dashboard-header">
+  <p class="staff-eyebrow">CANTEEN MANAGER</p>
+  <h1>Account directory</h1>
+  <p class="staff-subtitle">View registered student and staff accounts. Passwords are never displayed; you can set a new password when an account needs one.</p>
 </div>
+
+<section class="card" style="padding:24px;margin-bottom:24px;">
+  <h2 style="margin-top:0;">Student accounts</h2>
+  {% set student_accounts = accounts | selectattr("kind", "equalto", "Student") | list %}
+  {% if student_accounts %}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr>
+          <th style="text-align:left;padding:12px;">School email</th>
+          <th style="text-align:left;padding:12px;">Status</th>
+          <th style="text-align:left;padding:12px;">Reset password</th>
+        </tr></thead>
+        <tbody>
+          {% for account in student_accounts %}
+            <tr>
+              <td style="padding:12px;">{{ account.username }}</td>
+              <td style="padding:12px;">{{ account.status }}</td>
+              <td style="padding:12px;">
+                <form method="post" action="{{ url_for('admin.reset_student_account_password', email=account.account_id) }}">
+                  <input type="password" name="password" minlength="6" maxlength="100" placeholder="New password" required style="max-width:180px;">
+                  <button class="btn" type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No student accounts have been registered yet.</p>
+  {% endif %}
+</section>
+
+<section class="card" style="padding:24px;">
+  <h2 style="margin-top:0;">Staff accounts</h2>
+  {% set staff_accounts = accounts | selectattr("kind", "equalto", "Staff") | list %}
+  {% if staff_accounts %}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr>
+          <th style="text-align:left;padding:12px;">Staff Name</th>
+          <th style="text-align:left;padding:12px;">Username</th>
+          <th style="text-align:left;padding:12px;">Assigned shop</th>
+          <th style="text-align:left;padding:12px;">Status</th>
+          <th style="text-align:left;padding:12px;">Reset password</th>
+        </tr></thead>
+        <tbody>
+          {% for account in staff_accounts %}
+            <tr>
+              <td style="padding:12px;">{{ account.display_name or "—" }}</td>
+              <td style="padding:12px;">{{ account.username }}</td>
+              <td style="padding:12px;">{{ account.shop_name|default("—", true) }}</td>
+              <td style="padding:12px;">{{ account.status }}</td>
+              <td style="padding:12px;">
+                <form method="post" action="{{ url_for('admin.manager_reset_staff_account_password', staff_id=account.account_id) }}">
+                  <input type="password" name="password" minlength="6" maxlength="100" placeholder="New password" required style="max-width:180px;">
+                  <button class="btn" type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No staff accounts have been created yet.</p>
+  {% endif %}
+</section>
+
+<section class="card" style="padding:24px;margin-top:24px;">
+  <h2 style="margin-top:0;">Existing system and shop accounts</h2>
+  <p>These are the original portal and shop logins. They are listed separately from individual staff accounts.</p>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr><th style="text-align:left;padding:12px;">Account type</th><th style="text-align:left;padding:12px;">Login</th><th style="text-align:left;padding:12px;">Access</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:12px;">Staff Admin</td><td style="padding:12px;">{{ staff_admin_username }}</td><td style="padding:12px;">Staff and shop access management</td></tr>
+        <tr><td style="padding:12px;">Canteen Manager</td><td style="padding:12px;">{{ manager_username }}</td><td style="padding:12px;">Shop and account directory management</td></tr>
+        {% for shop in shops %}
+          <tr><td style="padding:12px;">Shop login</td><td style="padding:12px;">{{ shop.name }}</td><td style="padding:12px;">Manage {{ shop.name }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<p style="font-size:13px;color:var(--muted);margin-top:18px;">For security, Redplate stores password hashes rather than readable passwords. Resetting a password replaces the old one.</p>
 {% endblock %}

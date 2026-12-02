@@ -6,18 +6,10 @@
 {% endblock %}
 
 {% block content %}
-  <h2>Shops</h2>
+  <h2>Current Shops</h2>
+  <p>Only shops that currently exist in Redplate are listed here. New shops appear automatically after they are added.</p>
 
-  <h3>Add a shop</h3>
-  <form action="/admin/shops" method="post" enctype="multipart/form-data">
-    <input type="text" name="name" placeholder="Shop name" maxlength="40" required>
-    <input type="password" name="password" placeholder="Shop password (6+ characters)" minlength="6" required>
-    <label>Shop photo <input type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
-    <button type="submit">Add shop</button>
-  </form>
-  <p>Adding a shop also creates its login. Give the shop's staff the shop name and this password.</p>
-
-  <h3>Current shops</h3>
+    <h3>Current shops</h3>
   <table class="redplate-table">
     <tr>
       <th>ID</th>
@@ -49,4 +41,7 @@
       </tr>
     {% endfor %}
   </table>
+  {% if not shops %}
+    <p>No shops have been added yet. Use the Add Shop toolbar link to create the first shop.</p>
+  {% endif %}
 {% endblock %}

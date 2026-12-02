@@ -79,30 +79,27 @@ def test_service():
             service.cart_add(me, A, pancit)
         expect_error(ValueError, service.cart_add, me, A, pancit)  # over stock
 
-        # placing orders: invalid input
-        expect_error(ValueError, service.place_order, "nobody@" + domain, A, "5")
-        expect_error(ValueError, service.place_order, me, A, "0")
-        expect_error(ValueError, service.place_order, me, A, "abc")
-        expect_error(ValueError, service.place_order, me, A, "51")
-        expect_error(ValueError, service.place_order, me, 999, "5")
-        expect_error(ValueError, service.place_order, me, B, "5")  # empty cart in shop B
+        # placing orders: invalid customer/shop and empty cart
+        expect_error(ValueError, service.place_order, "nobody@" + domain, A)
+        expect_error(ValueError, service.place_order, me, 999)
+        expect_error(ValueError, service.place_order, me, B)  # empty cart in shop B
 
-        # placing orders: normal, urgent, and in two shops
-        assert service.place_order(me, A, "5") == 1
+        # placing orders: all orders use the same FIFO queue
+        assert service.place_order(me, A) == 1
         assert service.cart_view(me, A) == ([], 0)                 # cart cleared
         assert service.find_order(1)["total"] == 175
         assert service.find_order(1)["items_text"] == "5x Pancit Canton"
         assert service.find_order(1)["shop_name"] == "Mang Tomas Kitchen"
         assert [m for m in service.get_menu(A) if m["id"] == pancit][0]["stock"] == 0
         service.cart_add(ana, A, adobo)
-        assert service.place_order(ana, A, "7", urgent=True) == 2
+        assert service.place_order(ana, A) == 2
         service.cart_add(me, A, rice)
-        assert service.place_order(me, A, "2") == 3
+        assert service.place_order(me, A) == 3
         service.cart_add(me, B, banana)
-        assert service.place_order(me, B, "1") == 4
+        assert service.place_order(me, B) == 4
 
         next_a, active_a = service.dashboard(A)
-        assert next_a["order_no"] == 2                             # urgent jumps the line in shop A
+        assert next_a["order_no"] == 1                             # oldest order stays first
         assert [o["order_no"] for o in active_a] == [1, 2, 3]
         next_b, active_b = service.dashboard(B)
         assert next_b["order_no"] == 4 and [o["order_no"] for o in active_b] == [4]
@@ -113,7 +110,7 @@ def test_service():
         expect_error(ValueError, service.update_status, B, 3, "Preparing")     # order 3 is shop A's
         expect_error(ValueError, service.update_status, A, 4, "Preparing")     # order 4 is shop B's
         service.update_status(A, 2, "Preparing")
-        assert service.dashboard(A)[0]["order_no"] == 1            # back to first come first served
+        assert service.dashboard(A)[0]["order_no"] == 1            # next oldest Pending order
         assert service.dashboard(B)[0]["order_no"] == 4            # shop B was not affected
         service.update_status(A, 1, "Preparing")
         assert service.dashboard(A)[0]["order_no"] == 3
@@ -144,7 +141,7 @@ def test_service():
         assert service.dashboard(B)[0]["order_no"] == 4
         assert [o["order_no"] for o in service.my_orders(me)] == [4, 3, 1]
         service.cart_add(me, A, adobo)
-        assert service.place_order(me, A, "1") == 5                # numbering continues
+        assert service.place_order(me, A) == 5                     # numbering continues
         assert service.find_order(5)["order_no"] == 5              # new order added to the list
 
         # cancellation restores stock, preserves history, and checks ownership/status

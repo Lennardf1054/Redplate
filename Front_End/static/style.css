@@ -324,6 +324,7 @@ td input, td select { min-width: 80px; }
 .staff-shop-card { position:relative; display:block; min-height:175px; padding:22px; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); text-decoration:none; color:var(--text); transition:transform .16s,border-color .16s,box-shadow .16s; }
 .staff-shop-card:hover { transform:translateY(-3px); border-color:var(--primary); box-shadow:0 8px 22px rgba(40,25,10,.08); }
 .staff-shop-icon { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:12px; background:#FFF1E8; font-size:1.4rem; margin-bottom:16px; }
+.staff-shop-photo { display:block; width:100%; height:150px; object-fit:cover; border-radius:11px; margin:-2px 0 16px; }
 .staff-shop-card h2 { margin:0 0 5px; font-size:1.15rem; }
 .staff-shop-card p { color:var(--muted); margin:0; font-size:.9rem; }
 .staff-shop-arrow { position:absolute; right:20px; bottom:20px; font-size:1.2rem; color:var(--primary); }
@@ -1810,4 +1811,201 @@ html body:has(.customer-layout):not(:has(.shops-page)) > .customer-layout {
       100% 100%, 100% 100%, 100% 100%, 100% 100%,
       23px 23px, 100% 100% !important;
   }
+/* Responsive customer layout and shops homepage safeguards */
+@media (max-width: 1100px) {
+  .customer-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  .customer-layout > .customer-sidebar,
+  .customer-layout > .customer-main,
+  .customer-layout > .customer-cart-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .customer-main { padding: clamp(16px, 3vw, 28px) !important; }
+}
+@media (max-width: 800px) {
+  .customer-sidebar { padding: 14px !important; }
+  .customer-nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 7px !important; }
+  .customer-nav a { flex: 1 1 130px !important; min-width: 0 !important; }
+  .customer-main { padding: 16px !important; }
+  .customer-cart-sidebar { padding: 14px !important; }
+  .shops-hero {
+    min-height: 0 !important;
+    padding: 26px 22px !important;
+    display: block !important;
+  }
+  .shops-hero-copy { max-width: 100% !important; }
+  .shops-hero-art { display: none !important; }
+  .shops-section-heading { align-items: flex-start !important; flex-direction: column !important; gap: 5px !important; }
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; }
+  .shops-directory-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)) !important; }
+  .shops-directory-card { min-width: 0 !important; }
+}
+@media (max-width: 520px) {
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid,
+  .shops-directory-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .shops-hero h1 { font-size: clamp(2rem, 10vw, 2.8rem) !important; }
+  .customer-main { padding: 12px !important; }
+}
+
+
+/* Keep logout actions anchored at the bottom of each staff/shop sidebar. */
+.staff-sidebar, .shop-admin-sidebar { display:flex; flex-direction:column; min-height:100vh; }
+.staff-sidebar .inline-nav, .shop-admin-sidebar .inline-nav { display:flex; flex-direction:column; flex:1 1 auto; }
+.staff-sidebar .sidebar-logout, .shop-admin-sidebar .sidebar-logout,
+.staff-sidebar .staff-side-footer, .shop-admin-sidebar .shop-admin-footer { margin-top:auto; padding-top:20px; }
+.sidebar-logout a { display:flex; align-items:center; gap:8px; text-decoration:none; }
+
+
+/* Consistent monochrome sidebar icons (Wingdings-independent SVGs). */
+.staff-nav-svg { width:20px; height:20px; flex:0 0 20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.staff-nav-icon { display:inline-flex; align-items:center; justify-content:center; width:20px; flex:0 0 20px; font-size:25px; line-height:1; font-family:Arial,sans-serif; }
+
+
+/* Order management: clear separation between live status groups. */
+.order-status-section { margin: 24px 0 30px; }
+.order-status-heading { margin-bottom: 10px; }
+.order-status-heading h3 { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
+.order-status-heading p { margin:0; opacity:.72; font-size:.9rem; }
+.order-status-count { display:inline-flex; align-items:center; justify-content:center; min-width:25px; height:25px; padding:0 7px; border-radius:999px; background:rgba(128,128,128,.16); font-size:.8rem; }
+.order-status-empty { padding:14px 16px; border:1px dashed rgba(128,128,128,.35); border-radius:10px; opacity:.72; }
+.order-status-section + .order-status-section { padding-top:8px; }
+
+
+/* Redplate e-receipt */
+.redplate-receipt {
+  width: min(100%, 760px);
+  margin: 22px auto;
+  padding: clamp(22px, 4vw, 42px);
+  color: #342b29;
+  background: #fff;
+  border: 1px solid #eadfd8;
+  border-radius: 8px;
+  box-shadow: 0 12px 34px rgba(50, 20, 15, .12);
+}
+.receipt-header { text-align: center; padding-bottom: 22px; border-bottom: 2px dashed #d9c9c2; }
+.receipt-brand { color: #a91f25; font-size: 2rem; font-weight: 900; letter-spacing: .16em; }
+.receipt-brand span { color: #e45b35; }
+.receipt-kicker { margin: 5px 0 18px; color: #8b7770; font-size: .78rem; font-weight: 800; letter-spacing: .22em; }
+.receipt-header h1 { margin: 0 0 8px; color: #382c29; font-size: 1.45rem; }
+.receipt-ticket { margin: 0; color: #8b7770; font-size: .8rem; letter-spacing: .1em; }
+.receipt-ticket strong { color: #a91f25; font-size: 1.05rem; }
+.receipt-meta { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 24px; padding: 22px 0; }
+.receipt-meta div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.receipt-meta span, .receipt-totals span { color: #8b7770; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+.receipt-meta strong { overflow-wrap: anywhere; font-size: .92rem; }
+.receipt-table-wrap { overflow-x: auto; }
+html body table.receipt-table { min-width: 520px; border: 0 !important; border-radius: 0 !important; background: #fff !important; backdrop-filter: none !important; }
+html body table.receipt-table th { padding: 12px 10px; color: #6d514a !important; background: #fff3ef !important; border-bottom: 2px solid #cdbab2 !important; text-align: left; }
+html body table.receipt-table td { padding: 13px 10px; color: #342b29; background: #fff !important; border-bottom: 1px solid #eee2dd !important; }
+.receipt-table th:not(:first-child), .receipt-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.receipt-totals { width: min(100%, 330px); margin: 22px 0 0 auto; }
+.receipt-totals div { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
+.receipt-totals strong { font-variant-numeric: tabular-nums; }
+.receipt-totals .receipt-grand-total { margin-top: 8px; padding-top: 13px; border-top: 2px solid #a91f25; color: #a91f25; font-size: 1.15rem; }
+.receipt-footer { margin-top: 32px; padding-top: 18px; border-top: 2px dashed #d9c9c2; color: #a91f25; text-align: center; font-size: .8rem; font-weight: 900; letter-spacing: .12em; }
+.receipt-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 auto 28px; }
+.receipt-button { display: inline-flex; align-items: center; justify-content: center; margin: 4px 0; text-decoration: none; }
+.customer-queue-number { color: #a91f25; margin: 14px 0; }
+@media (max-width: 600px) {
+  .receipt-meta { grid-template-columns: 1fr; gap: 12px; }
+  .redplate-receipt { padding: 20px 14px; }
+}
+@media print {
+  body, body::before { background: #fff !important; }
+  .customer-sidebar, .customer-cart-sidebar, .shop-admin-sidebar, .staff-sidebar,
+  .topbar, .receipt-actions, .flash { display: none !important; }
+  .customer-layout, .shop-admin-layout, .staff-layout, .customer-main, .shop-admin-main, .staff-main {
+    display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+    background: #fff !important; box-shadow: none !important;
+  }
+  .redplate-receipt { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; }
+}
+
+
+/* Customer account settings: keep profile inputs aligned in one row on wide screens. */
+.account-profile-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin: 18px 0 22px;
+}
+.account-profile-field { min-width: 0; }
+.account-profile-field label { display: block; margin-bottom: 7px; }
+.account-profile-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+.account-profile-field small { display: block; margin-top: 5px; color: #76645e; }
+@media (max-width: 760px) {
+  .account-profile-row { grid-template-columns: 1fr; }
+}
+
+
+/* Staff portal: match the soft pink dotted canvas used on the student homepage.
+   Keep the sidebar and all page content above the decorative background. */
+body:has(.staff-layout) {
+  background: #fff1f2 !important;
+}
+body:has(.staff-layout)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.staff-layout) > .staff-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.staff-layout) .staff-main {
+  background: transparent !important;
+}
+
+
+/* Shop dashboard: replace the campus photo wallpaper with the same soft
+   pink dotted canvas used on the customer pages. */
+body:has(.shop-admin-layout) {
+  background: #fff1f2 !important;
+  background-image: none !important;
+}
+body:has(.shop-admin-layout)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.shop-admin-layout) > .shop-admin-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.shop-admin-layout) .shop-admin-main {
+  background: transparent !important;
 }
