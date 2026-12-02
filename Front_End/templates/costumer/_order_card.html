@@ -11,7 +11,7 @@
   {% elif order.status == "Ready" %}
     <h1 style="font-size: 2rem; margin: 10px 0;">Your order is ready for pickup!</h1>
   {% endif %}
-  <p>Order ID: #{{ order.order_no }}</p>
+  <p>Order ID: {{ order.display_order_id }}</p>
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
