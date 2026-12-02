@@ -823,7 +823,7 @@ def dashboard(shop_id):
     next_view = find_order(next_no) if next_no is not None else None
     shop_orders = [_order_view(order) for _, order in _orders.inorder()
                    if order["shop_id"] == shop_id
-                   and order["status"] in ("Pending", "Preparing", "Ready", "Served")]
+                   and order["status"] in ("Pending", "Preparing", "Ready")]
     return next_view, shop_orders
 
 
