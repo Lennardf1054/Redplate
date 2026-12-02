@@ -1609,3 +1609,62 @@ body:has(.shops-page) .shops-page {
     transition: none !important;
   }
 }
+
+
+/* Shops page: quiet red-and-white background texture, extending through the full scroll. */
+body:has(.shops-page) .customer-main {
+  background: #fffdfd !important;
+}
+body:has(.shops-page) .shops-page {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+.shops-page::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 17% at 100% 8%, rgba(215, 25, 54, .075), transparent 72%),
+    radial-gradient(ellipse 38% 19% at 0% 34%, rgba(215, 25, 54, .052), transparent 74%),
+    radial-gradient(ellipse 44% 20% at 100% 62%, rgba(215, 25, 54, .055), transparent 74%),
+    radial-gradient(ellipse 40% 18% at 0% 91%, rgba(215, 25, 54, .06), transparent 74%),
+    linear-gradient(180deg, #fffdfd 0%, #fff 48%, #fffdfd 100%);
+}
+.shops-page::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background-image: radial-gradient(circle, rgba(167, 15, 37, .22) .75px, transparent .95px);
+  background-size: 19px 19px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 13%, transparent 87%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, transparent 13%, transparent 87%, #000 100%);
+}
+/* Keep every real page section above the decorative texture. */
+.shops-page > section {
+  position: relative;
+  z-index: 1;
+}
+.shops-page > .shops-scroll-line {
+  z-index: 2 !important;
+}
+@media (max-width: 700px) {
+  .shops-page::before {
+    background:
+      radial-gradient(ellipse 70% 12% at 100% 9%, rgba(215, 25, 54, .06), transparent 74%),
+      radial-gradient(ellipse 65% 13% at 0% 54%, rgba(215, 25, 54, .045), transparent 74%),
+      radial-gradient(ellipse 70% 12% at 100% 91%, rgba(215, 25, 54, .05), transparent 74%),
+      linear-gradient(180deg, #fffdfd 0%, #fff 50%, #fffdfd 100%);
+  }
+  .shops-page::after {
+    opacity: .2;
+    background-size: 23px 23px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%);
+  }
+}
