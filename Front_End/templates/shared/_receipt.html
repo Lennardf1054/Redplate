@@ -16,7 +16,7 @@
     <table class="receipt-table">
       <thead><tr><th>DESCRIPTION</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead>
       <tbody>
-        {% for item in order.items %}
+        {% for item in order['items'] %}
           <tr><td>{{ item.name }}</td><td>{{ item.quantity }}</td><td>₱{{ item.price }}</td><td>₱{{ item.line_total }}</td></tr>
         {% endfor %}
       </tbody>
