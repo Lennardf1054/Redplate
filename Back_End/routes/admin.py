@@ -377,14 +377,15 @@ def orders(shop_id):
     message = ""
     if not search:
         orders_to_show = service.all_orders(shop_id)
-    elif not search.isdecimal() or len(search) > 9:
-        orders_to_show = []
-        message = "Please enter a valid order number."
     else:
-        order = service.find_shop_order(shop_id, int(search))
+        shop_orders = service.all_orders(shop_id)
+        order = next((item for item in shop_orders
+                      if item["display_order_id"].lower() == search.lower()), None)
+        if order is None and search.isdecimal() and len(search) <= 9:
+            order = service.find_shop_order(shop_id, int(search))
         orders_to_show = [order] if order else []
         if not order:
-            message = "No order found with that number."
+            message = "No order found. Search using its ID (for example M12)."
     return render_template("admin/orders.html", orders=orders_to_show, message=message)
 
 
