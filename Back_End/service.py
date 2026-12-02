@@ -11,14 +11,12 @@ from Back_End import database as db
 from Back_End.algorithm import binary_search, merge_sort
 from Back_End.Structures.bst import BST
 from Back_End.Structures.hash_table import HashTable
-from Back_End.Structures.heap import MinHeap
 from Back_End.Structures.queue import Queue
 from Back_End.Structures.stack import Stack
 
 STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_TABLE_NO = 50
 MAX_QTY_PER_ITEM = 10
-URGENT_MINUTES = 10
 MIN_PASSWORD_LENGTH = 6
 
 # Shops created the very first time the app runs on an empty database.
@@ -33,11 +31,10 @@ SAMPLE_SHOPS = [
 
 
 class Lanes:
-    """One shop's waiting line: a Queue for normal orders, a Min-Heap for urgent ones."""
+    """One shop's first-in, first-out waiting line."""
 
     def __init__(self):
         self.normal = Queue()
-        self.urgent = MinHeap()
 
 
 # The in-memory structures. init() fills them from the database.
@@ -388,14 +385,10 @@ def check_shop_login(shop_id, password):
         return False
     return check_password_hash(_shops.get(shop_id)["password_hash"], password)
    
-# ---------- SCHEDULING (one Queue and one Min-Heap per shop) ----------
+# ---------- SCHEDULING (one FIFO Queue per shop) ----------
 
 def _enqueue_pending(order):
-    lanes = _lanes.get(order["shop_id"])
-    if order["priority"] == 0:
-        lanes.urgent.push((0, order["order_no"]))      # urgent lane
-    else:
-        lanes.normal.enqueue(order["order_no"])        # normal lane
+    _lanes.get(order["shop_id"]).normal.enqueue(order["order_no"])
 
 
 def _is_pending(order_no):
@@ -404,20 +397,13 @@ def _is_pending(order_no):
 
 
 def _next_to_serve(shop_id):
-    """Order number this shop should serve next, or None. Urgent lane first, then the queue.
-    Orders that are no longer Pending are thrown away when they reach the front
-    (lazy deletion), so we never have to remove from the middle of a queue."""
-    lanes = _lanes.get(shop_id)
-    while not lanes.urgent.is_empty():
-        order_no = lanes.urgent.peek()[1]
+    """Return the oldest Pending order, discarding inactive entries at the front."""
+    queue = _lanes.get(shop_id).normal
+    while not queue.is_empty():
+        order_no = queue.peek()
         if _is_pending(order_no):
             return order_no
-        lanes.urgent.pop()
-    while not lanes.normal.is_empty():
-        order_no = lanes.normal.peek()
-        if _is_pending(order_no):
-            return order_no
-        lanes.normal.dequeue()
+        queue.dequeue()
     return None
 
 
@@ -628,14 +614,7 @@ def cart_view(email, shop_id):
 
 # ---------- ORDERS (Queue + Min-Heap per shop, BST, binary search) ----------
 
-def _check_table_no(table_no):
-    table_no = str(table_no).strip()
-    if not table_no.isdecimal() or not 1 <= int(table_no) <= MAX_TABLE_NO:
-        raise ValueError(f"Table number must be from 1 to {MAX_TABLE_NO}")
-    return str(int(table_no))
-
-
-def place_order(email, shop_id, table_no=None, urgent=False):
+def place_order(email, shop_id):
     """Turn this student's cart for this shop into an order. Returns the new order number."""
     global _next_order_no
     _get_shop(shop_id)
@@ -661,7 +640,7 @@ def place_order(email, shop_id, table_no=None, urgent=False):
 
     order_no = _next_order_no
     queue_no = db.get_max_shop_queue_no(shop_id) + 1
-    priority = 0 if urgent else 1
+    priority = 1  # legacy database field; all new orders use normal FIFO
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
@@ -670,7 +649,7 @@ def place_order(email, shop_id, table_no=None, urgent=False):
              "items": lines, "customer_email": email, "shop_id": shop_id}
     _orders.insert(order_no, order)                    # BST: store the record
     _order_list.append(order)                          # still sorted: new numbers are the biggest
-    _enqueue_pending(order)                            # this shop's Queue or Min-Heap
+    _enqueue_pending(order)                            # FIFO queue for this shop
 
     for line in lines:                                 # mirror the committed database stock in memory
         item = _menu.get(line["menu_item_id"])
@@ -751,7 +730,7 @@ def _order_view(order):
     active = [candidate for candidate in _order_list
               if candidate["shop_id"] == order["shop_id"]
               and candidate["status"] == "Preparing"]
-    active.sort(key=lambda candidate: (candidate["priority"], candidate.get("queue_no", candidate["order_no"])))
+    active.sort(key=lambda candidate: candidate.get("queue_no", candidate["order_no"]))
     queue_position = None
     if order["status"] == "Preparing":
         queue_position = next((index + 1 for index, candidate in enumerate(active)
@@ -766,7 +745,7 @@ def _order_view(order):
         "status": order["status"],
         "total": order["total"],
         "minutes_waiting": waiting,
-        "urgent": order["priority"] == 0 or waiting >= URGENT_MINUTES,
+        "urgent": False,
         "customer_email": order.get("customer_email", ""),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
