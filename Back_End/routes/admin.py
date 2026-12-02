@@ -424,7 +424,8 @@ def store_settings(shop_id):
                 "prep_minutes": prep_minutes if "prep_minutes" in locals() else settings["prep_minutes"],
                 "pickup_instructions": pickup_instructions if "pickup_instructions" in locals() else settings["pickup_instructions"],
             }
-    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop)
+    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop,
+                           can_manage_settings=True)
 
 
 @admin_bp.route("/admin/dashboard")
