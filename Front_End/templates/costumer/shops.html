@@ -5,9 +5,9 @@
 {% endblock %}
 {% block content %}
   <div class="shops-page">
-    <svg class="shops-scroll-line" aria-hidden="true" viewBox="0 0 1000 1800" preserveAspectRatio="none">
-      <path class="shops-scroll-line-shadow" d="M 965,-30 C 970,140 890,205 720,275 S 190,390 85,545 S 300,710 620,790 S 960,930 845,1085 S 300,1260 105,1430 S 370,1660 930,1830" />
-      <path class="shops-scroll-line-path" d="M 965,-30 C 970,140 890,205 720,275 S 190,390 85,545 S 300,710 620,790 S 960,930 845,1085 S 300,1260 105,1430 S 370,1660 930,1830" />
+    <svg class="shops-scroll-line" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path class="shops-scroll-line-shadow" d="M 950,195 C 950,285 900,345 770,390 S 260,475 115,585 S 320,700 690,755 S 980,830 895,900 S 440,965 80,1000" />
+      <path class="shops-scroll-line-path" d="M 950,195 C 950,285 900,345 770,390 S 260,475 115,585 S 320,700 690,755 S 980,830 895,900 S 440,965 80,1000" />
     </svg>
     <section class="shops-hero">
       <div class="shops-hero-copy">
@@ -93,25 +93,32 @@
 
 
 <script>
-/* Draw the decorative homepage line in sync with the visitor's scroll position. */
+/* Draw the homepage line from the burger's outer rim to the page's bottom edge. */
 document.addEventListener('DOMContentLoaded', function () {
   const page = document.querySelector('.shops-page');
   const line = page && page.querySelector('.shops-scroll-line-path');
+  const shadow = page && page.querySelector('.shops-scroll-line-shadow');
   if (!page || !line) return;
 
   const length = line.getTotalLength();
-  line.style.strokeDasharray = length;
-  line.style.strokeDashoffset = length;
+  [line, shadow].filter(Boolean).forEach(function (path) {
+    path.style.strokeDasharray = length;
+    path.style.strokeDashoffset = length;
+  });
 
   let framePending = false;
   function updateScrollLine() {
     const pageTop = page.getBoundingClientRect().top + window.scrollY;
-    const progress = Math.max(0, Math.min(1,
-      (window.scrollY + window.innerHeight * 0.35 - pageTop) / page.offsetHeight
-    ));
-    line.style.strokeDashoffset = length * (1 - progress);
-    const shadow = page.querySelector('.shops-scroll-line-shadow');
-    if (shadow) shadow.style.strokeDashoffset = length * (1 - progress);
+    const scrollRange = Math.max(1, page.offsetHeight - window.innerHeight);
+    const progress = Math.max(0, Math.min(1, (window.scrollY - pageTop) / scrollRange));
+    const offset = length * (1 - progress);
+    line.style.strokeDashoffset = offset;
+    if (shadow) shadow.style.strokeDashoffset = offset;
+
+    /* Fade the finished stroke away right at the bottom of the homepage. */
+    const fade = Math.max(0, Math.min(1, (1 - progress) / 0.035));
+    line.style.opacity = fade;
+    if (shadow) shadow.style.opacity = fade;
     framePending = false;
   }
 
