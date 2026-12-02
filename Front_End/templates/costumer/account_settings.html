@@ -1,17 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Account Settings - Redplate<script>
-(function () {
-  const button = document.getElementById("toggle-password-fields");
-  const fields = document.getElementById("password-fields");
-  if (!button || !fields) return;
-  button.addEventListener("click", function () {
-    fields.hidden = !fields.hidden;
-    button.setAttribute("aria-expanded", String(!fields.hidden));
-    button.textContent = fields.hidden ? "Change password" : "Cancel password change";
-  });
-})();
-</script>
-{% endblock %}
+{% block title %}Account Settings - Redplate{% endblock %}
 {% block nav %}
   {% include "costumer/_nav.html" %}
 {% endblock %}
@@ -29,18 +17,30 @@
       <hr>
       <button type="button" id="toggle-password-fields" class="secondary" aria-expanded="false" aria-controls="password-fields">Change password</button>
       <fieldset id="password-fields" hidden style="border:0;padding:12px 0 0;margin:0;">
-      <legend>Update your password</legend>
-      {% if profile.has_password %}
-        <label for="current-password">Current password</label>
-        <input id="current-password" name="current_password" type="password" autocomplete="current-password">
-      {% else %}
-        <p>You signed in with Google and do not have a password set yet. You can create one below.</p>
-      {% endif %}
-      <label for="new-password">New password</label>
-      <input id="new-password" name="new_password" type="password" minlength="6" maxlength="100" autocomplete="new-password">
-      <small>Password must contain at least 6 characters.</small>
+        <legend>Update your password</legend>
+        {% if profile.has_password %}
+          <label for="current-password">Current password</label>
+          <input id="current-password" name="current_password" type="password" autocomplete="current-password">
+        {% else %}
+          <p>You signed in with Google and do not have a password set yet. You can create one below.</p>
+        {% endif %}
+        <label for="new-password">New password</label>
+        <input id="new-password" name="new_password" type="password" minlength="6" maxlength="100" autocomplete="new-password">
+        <small>Password must contain at least 6 characters.</small>
       </fieldset>
       <button type="submit" style="margin-top:16px;">Save profile changes</button>
     </form>
   </section>
+  <script>
+  (function () {
+    const button = document.getElementById("toggle-password-fields");
+    const fields = document.getElementById("password-fields");
+    if (!button || !fields) return;
+    button.addEventListener("click", function () {
+      fields.hidden = !fields.hidden;
+      button.setAttribute("aria-expanded", String(!fields.hidden));
+      button.textContent = fields.hidden ? "Change password" : "Cancel password change";
+    });
+  })();
+  </script>
 {% endblock %}
