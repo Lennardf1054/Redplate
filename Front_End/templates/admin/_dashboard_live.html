@@ -21,13 +21,15 @@
     </div>
     <table class="redplate-table">
         <thead>
-          <tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Waiting</th><th>Status</th><th>Action</th></tr>
+          <tr><th>Queue #</th><th>Order ID</th><th>Student Name</th><th>Contact Number</th><th>Items</th><th>Waiting</th><th>Status</th><th>Receipt</th><th>Action</th></tr>
         </thead>
         <tbody>
           {% for order in status_orders %}
             <tr>
               <td>{{ order.queue_no }}</td>
               <td>{{ order.display_order_id }}</td>
+              <td>{{ order.customer_name or "—" }}</td>
+              <td>{{ order.contact_number or "Not provided" }}</td>
               <td>{{ order.items_text }}</td>
               <td>
                 {% if status == "Served" %}Completed{% else %}
@@ -36,6 +38,7 @@
                 {% endif %}
               </td>
               <td>{{ order.status }}</td>
+              <td><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a></td>
               <td>
                 {% if status == "Pending" %}
                   {% set next_status = "Preparing" %}
@@ -54,7 +57,7 @@
             </tr>
           {% endfor %}
           {% if not status_orders %}
-            <tr><td colspan="6" class="order-status-empty">No {{ status|lower }} orders right now.</td></tr>
+            <tr><td colspan="9" class="order-status-empty">No {{ status|lower }} orders right now.</td></tr>
           {% endif %}
         </tbody>
       </table>
