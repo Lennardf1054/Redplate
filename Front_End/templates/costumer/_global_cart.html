@@ -35,9 +35,6 @@
           <button class="secondary global-cart-undo">Undo last change</button>
         </form>
         <form action="/shop/{{ group.shop.id }}/checkout" method="post" data-ajax class="global-cart-checkout">
-          <label class="global-cart-priority">
-            <input type="checkbox" name="urgent"> I have class soon (priority)
-          </label>
           <button type="submit" class="global-cart-checkout-button">Checkout {{ group.shop.name }}</button>
         </form>
       </section>
