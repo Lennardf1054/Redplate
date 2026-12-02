@@ -1611,3 +1611,843 @@ body:has(.shop-admin-sidebar) .shop-admin-main {
   border-radius: 10px;
   margin: 0 auto 18px;
 }
+
+
+/* === Groupmate frontend-work visual additions (merged after current main styles) === */
+/* Customer login: use black typography while keeping the red action button. */
+.auth-login-card,
+.auth-login-card h1,
+.auth-login-card h2,
+.auth-login-card h3,
+.auth-login-card p,
+.auth-login-card label,
+.auth-login-card .auth-switch-link {
+  color: #000 !important;
+}
+
+
+/* Redplate homepage hero: distinct red-and-white banner treatment. */
+.shops-page {
+  position: relative;
+  isolation: isolate;
+}
+.shops-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #a80f25 0%, #d71936 57.8%, #fff 58%, #fff 100%) !important;
+  border: 1px solid rgba(167, 15, 37, .18) !important;
+  box-shadow: 0 18px 42px rgba(100, 12, 30, .16) !important;
+}
+.shops-hero-copy {
+  max-width: min(54%, 540px);
+}
+.shops-hero .shops-eyebrow {
+  color: rgba(255,255,255,.82) !important;
+}
+.shops-hero h1,
+.shops-hero h1 span {
+  color: #fff !important;
+}
+.shops-hero p {
+  color: rgba(255,255,255,.88) !important;
+}
+.shops-hero .shops-hero-cta {
+  color: #a80f25 !important;
+  background: #fff !important;
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 7px 18px rgba(65, 0, 12, .18) !important;
+}
+.shops-hero .shops-hero-cta:hover {
+  color: #7e0a1b !important;
+  background: #fff2f3 !important;
+}
+.shops-hero-orbit {
+  border-color: rgba(195, 16, 45, .2) !important;
+}
+.shops-orbit-one {
+  background: rgba(255,255,255,.72) !important;
+}
+.shops-orbit-two {
+  border-color: rgba(195, 16, 45, .28) !important;
+}
+.shops-hero-food {
+  background: linear-gradient(145deg, #fff 0%, #ffe8eb 100%) !important;
+  border: 1px solid rgba(195,16,45,.12);
+  box-shadow: 0 18px 34px rgba(80, 10, 24, .16) !important;
+}
+.shops-floating-food {
+  border: 1px solid rgba(195,16,45,.10);
+  box-shadow: 0 10px 24px rgba(80,10,24,.14) !important;
+}
+
+/* Scroll-linked curved line inspired by the supplied CICS reference video. */
+.shops-scroll-line {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.shops-scroll-line-shadow,
+.shops-scroll-line-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shops-scroll-line-shadow {
+  stroke: rgba(167, 15, 37, .28);
+  stroke-width: 8;
+}
+.shops-scroll-line-path {
+  stroke: rgba(255,255,255,.96);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 1px 2px rgba(90, 0, 15, .22));
+}
+.shops-hero-copy,
+.shops-hero-art {
+  z-index: 4;
+}
+@media (max-width: 1000px) {
+  .shops-hero {
+    background: linear-gradient(118deg, #a80f25 0%, #d71936 68%, #fff 68.2%, #fff 100%) !important;
+  }
+}
+@media (max-width: 700px) {
+  .shops-hero {
+    background: linear-gradient(145deg, #a80f25 0%, #d71936 72%, #fff 72.2%, #fff 100%) !important;
+  }
+  .shops-hero-copy {
+    max-width: 100%;
+  }
+  .shops-scroll-line-path {
+    stroke-width: 3;
+  }
+}
+
+
+/* Homepage-only refinements requested after visual review. */
+body:has(.shops-page) {
+  background: #fff !important;
+  background-image: none !important;
+}
+body:has(.shops-page)::before {
+  content: none !important;
+  display: none !important;
+  background-image: none !important;
+}
+body:has(.shops-page) .customer-main,
+body:has(.shops-page) .shops-page {
+  background: #fff !important;
+}
+
+/* Keep the scroll stroke visible over the hero background, but behind all shop content. */
+.shops-scroll-line {
+  z-index: 2 !important;
+}
+.shops-hero-copy,
+.shops-hero-art {
+  position: relative;
+  z-index: 3 !important;
+}
+.shops-hero-art {
+  position: absolute;
+}
+.shops-best-sellers,
+.shops-directory {
+  position: relative;
+  z-index: 3 !important;
+}
+
+/* Warm champagne-gold stroke with a restrained halo. */
+.shops-scroll-line-shadow {
+  stroke: rgba(188, 143, 35, .22) !important;
+  stroke-width: 11 !important;
+  filter: blur(5px);
+}
+.shops-scroll-line-path {
+  stroke: #D8B65C !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 5px rgba(220, 183, 91, .48))
+          drop-shadow(0 1px 2px rgba(90, 60, 10, .16)) !important;
+}
+
+/* Subtle breathing zoom and warm glow around the burger illustration. */
+.shops-hero-food {
+  position: relative;
+  isolation: isolate;
+  transform-origin: center;
+  animation: shops-burger-glow 4.8s ease-in-out infinite;
+}
+.shops-hero-food::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 211, 112, .48) 0%, rgba(255, 190, 75, .20) 48%, rgba(255, 190, 75, 0) 74%);
+  filter: blur(13px);
+  opacity: .72;
+  animation: shops-burger-halo 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shops-burger-glow {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1);
+    box-shadow: 0 18px 30px rgba(160,65,25,.15), 0 0 18px rgba(238,190,92,.12);
+  }
+  50% {
+    transform: rotate(-8deg) scale(1.045);
+    box-shadow: 0 20px 34px rgba(160,65,25,.18), 0 0 32px rgba(238,190,92,.34);
+  }
+}
+@keyframes shops-burger-halo {
+  0%, 100% { opacity: .48; transform: scale(.96); }
+  50% { opacity: .92; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shops-hero-food,
+  .shops-hero-food::before {
+    animation: none !important;
+  }
+}
+
+
+/* Scroll-line and burger motion refinements (frontend-work). */
+.shops-page {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.shops-scroll-line {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+  pointer-events: none;
+  z-index: 2 !important;
+}
+.shops-scroll-line-shadow,
+.shops-scroll-line-path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.shops-scroll-line-shadow {
+  stroke-width: 10 !important;
+  filter: blur(4px);
+}
+.shops-scroll-line-path {
+  stroke-width: 3.2 !important;
+}
+.shops-hero-food {
+  animation: none !important;
+  transition: transform 90ms linear, box-shadow 90ms linear;
+  will-change: transform, box-shadow;
+}
+.shops-hero-food::before {
+  animation: none !important;
+  opacity: var(--burger-halo-opacity, .48);
+  transform: scale(var(--burger-halo-scale, .96));
+  transition: opacity 90ms linear, transform 90ms linear;
+  will-change: opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shops-hero-food,
+  .shops-hero-food::before {
+    transition: none !important;
+  }
+}
+
+
+/* Shops page: quiet red-and-white background texture, extending through the full scroll. */
+body:has(.shops-page) .customer-main {
+  background: #fffdfd !important;
+}
+body:has(.shops-page) .shops-page {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+.shops-page::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 17% at 100% 8%, rgba(215, 25, 54, .075), transparent 72%),
+    radial-gradient(ellipse 38% 19% at 0% 34%, rgba(215, 25, 54, .052), transparent 74%),
+    radial-gradient(ellipse 44% 20% at 100% 62%, rgba(215, 25, 54, .055), transparent 74%),
+    radial-gradient(ellipse 40% 18% at 0% 91%, rgba(215, 25, 54, .06), transparent 74%),
+    linear-gradient(180deg, #fffdfd 0%, #fff 48%, #fffdfd 100%);
+}
+.shops-page::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background-image: radial-gradient(circle, rgba(167, 15, 37, .22) .75px, transparent .95px);
+  background-size: 19px 19px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 13%, transparent 87%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, transparent 13%, transparent 87%, #000 100%);
+}
+/* Keep every real page section above the decorative texture. */
+.shops-page > section {
+  position: relative;
+  z-index: 1;
+}
+.shops-page > .shops-scroll-line {
+  z-index: 2 !important;
+}
+@media (max-width: 700px) {
+  .shops-page::before {
+    background:
+      radial-gradient(ellipse 70% 12% at 100% 9%, rgba(215, 25, 54, .06), transparent 74%),
+      radial-gradient(ellipse 65% 13% at 0% 54%, rgba(215, 25, 54, .045), transparent 74%),
+      radial-gradient(ellipse 70% 12% at 100% 91%, rgba(215, 25, 54, .05), transparent 74%),
+      linear-gradient(180deg, #fffdfd 0%, #fff 50%, #fffdfd 100%);
+  }
+  .shops-page::after {
+    opacity: .2;
+    background-size: 23px 23px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%);
+  }
+}
+
+
+/* Stronger Shops-page wallpaper: visible blush-red atmosphere without reducing text contrast. */
+body:has(.shops-page) .customer-main {
+  background: #fffafa !important;
+}
+body:has(.shops-page) .shops-page {
+  background: transparent !important;
+}
+.shops-page::before {
+  background:
+    radial-gradient(ellipse 58% 19% at 100% 7%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .07) 42%, transparent 74%),
+    radial-gradient(ellipse 52% 20% at 0% 31%, rgba(215, 25, 54, .12) 0%, rgba(215, 25, 54, .055) 45%, transparent 75%),
+    radial-gradient(ellipse 58% 21% at 100% 61%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .06) 44%, transparent 76%),
+    radial-gradient(ellipse 52% 19% at 0% 91%, rgba(215, 25, 54, .12) 0%, rgba(215, 25, 54, .055) 45%, transparent 75%),
+    linear-gradient(180deg, #fffafa 0%, #fff 34%, #fffafa 68%, #fff 100%);
+}
+.shops-page::after {
+  opacity: .48;
+  background-image: radial-gradient(circle, rgba(167, 15, 37, .28) .85px, transparent 1.15px);
+  background-size: 21px 21px;
+}
+/* Light red edge strokes add depth while leaving the center reading area calm. */
+.shops-best-sellers,
+.shops-directory {
+  position: relative;
+  z-index: 3 !important;
+}
+@media (max-width: 700px) {
+  .shops-page::before {
+    background:
+      radial-gradient(ellipse 78% 13% at 100% 8%, rgba(215, 25, 54, .12), transparent 75%),
+      radial-gradient(ellipse 78% 14% at 0% 52%, rgba(215, 25, 54, .09), transparent 76%),
+      radial-gradient(ellipse 78% 13% at 100% 91%, rgba(215, 25, 54, .10), transparent 75%),
+      linear-gradient(180deg, #fffafa 0%, #fff 50%, #fffafa 100%);
+  }
+  .shops-page::after { opacity: .32; }
+}
+
+
+/* Seamless Redplate Shops canvas: paint the background on the full main column,
+   not on the bounded .shops-page wrapper (which created visible panel edges). */
+body:has(.shops-page) .customer-main {
+  position: relative;
+  isolation: isolate;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+body:has(.shops-page) .shops-page {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+/* Remove the old wrapper-sized wallpaper layers to eliminate their rectangular edge. */
+body:has(.shops-page) .shops-page::before,
+body:has(.shops-page) .shops-page::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+
+/* Shared Redplate customer-page wallpaper.
+   Reuse the seamless Shops background across every customer section. */
+.customer-layout > .customer-main {
+  position: relative;
+  isolation: isolate;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+
+/* Keep the wallpaper continuous on narrow screens too. */
+@media (max-width: 800px) {
+  .customer-layout > .customer-main {
+    background-size:
+      100% 100%, 100% 100%, 100% 100%, 100% 100%,
+      23px 23px, 100% 100% !important;
+  }
+}
+
+
+/* FIX: replace the legacy full-page photo wallpaper on customer subpages.
+   The previous transparent .customer-main rule had higher selector specificity,
+   so the earlier shared wallpaper declaration never became visible. */
+html body:has(.customer-layout):not(:has(.shops-page))::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+html body:has(.customer-layout):not(:has(.shops-page)) .customer-main {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 100vh;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+
+/* Ensure the shared page shell itself does not paint the legacy image. */
+html body:has(.customer-layout):not(:has(.shops-page)) > .customer-layout {
+  background: transparent !important;
+}
+
+@media (max-width: 800px) {
+  html body:has(.customer-layout):not(:has(.shops-page)) .customer-main {
+    background-size:
+      100% 100%, 100% 100%, 100% 100%, 100% 100%,
+      23px 23px, 100% 100% !important;
+  }
+}
+
+/* Responsive customer layout and shops homepage safeguards */
+@media (max-width: 1100px) {
+  .customer-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  .customer-layout > .customer-sidebar,
+  .customer-layout > .customer-main,
+  .customer-layout > .customer-cart-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .customer-main { padding: clamp(16px, 3vw, 28px) !important; }
+}
+@media (max-width: 800px) {
+  .customer-sidebar { padding: 14px !important; }
+  .customer-nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 7px !important; }
+  .customer-nav a { flex: 1 1 130px !important; min-width: 0 !important; }
+  .customer-main { padding: 16px !important; }
+  .customer-cart-sidebar { padding: 14px !important; }
+  .shops-hero {
+    min-height: 0 !important;
+    padding: 26px 22px !important;
+    display: block !important;
+  }
+  .shops-hero-copy { max-width: 100% !important; }
+  .shops-hero-art { display: none !important; }
+  .shops-section-heading { align-items: flex-start !important; flex-direction: column !important; gap: 5px !important; }
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; }
+  .shops-directory-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)) !important; }
+  .shops-directory-card { min-width: 0 !important; }
+}
+@media (max-width: 520px) {
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid,
+  .shops-directory-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .shops-hero h1 { font-size: clamp(2rem, 10vw, 2.8rem) !important; }
+  .customer-main { padding: 12px !important; }
+}
+
+
+/* Keep logout actions anchored at the bottom of each staff/shop sidebar. */
+.staff-sidebar, .shop-admin-sidebar { display:flex; flex-direction:column; min-height:100vh; }
+.staff-sidebar .inline-nav, .shop-admin-sidebar .inline-nav { display:flex; flex-direction:column; flex:1 1 auto; }
+.staff-sidebar .sidebar-logout, .shop-admin-sidebar .sidebar-logout,
+.staff-sidebar .staff-side-footer, .shop-admin-sidebar .shop-admin-footer { margin-top:auto; padding-top:20px; }
+.sidebar-logout a { display:flex; align-items:center; gap:8px; text-decoration:none; }
+
+
+/* Consistent monochrome sidebar icons (Wingdings-independent SVGs). */
+.staff-nav-svg { width:20px; height:20px; flex:0 0 20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.staff-nav-icon { display:inline-flex; align-items:center; justify-content:center; width:20px; flex:0 0 20px; font-size:25px; line-height:1; font-family:Arial,sans-serif; }
+
+
+/* Order management: clear separation between live status groups. */
+.order-status-section { margin: 24px 0 30px; }
+.order-status-heading { margin-bottom: 10px; }
+.order-status-heading h3 { display:flex; align-items:center; gap:10px; margin:0 0 4px; }
+.order-status-heading p { margin:0; opacity:.72; font-size:.9rem; }
+.order-status-count { display:inline-flex; align-items:center; justify-content:center; min-width:25px; height:25px; padding:0 7px; border-radius:999px; background:rgba(128,128,128,.16); font-size:.8rem; }
+.order-status-empty { padding:14px 16px; border:1px dashed rgba(128,128,128,.35); border-radius:10px; opacity:.72; }
+.order-status-section + .order-status-section { padding-top:8px; }
+
+
+/* Redplate e-receipt */
+.redplate-receipt {
+  width: min(100%, 760px);
+  margin: 22px auto;
+  padding: clamp(22px, 4vw, 42px);
+  color: #342b29;
+  background: #fff;
+  border: 1px solid #eadfd8;
+  border-radius: 8px;
+  box-shadow: 0 12px 34px rgba(50, 20, 15, .12);
+}
+.receipt-header { text-align: center; padding-bottom: 22px; border-bottom: 2px dashed #d9c9c2; }
+.receipt-brand { color: #a91f25; font-size: 2rem; font-weight: 900; letter-spacing: .16em; }
+.receipt-brand span { color: #e45b35; }
+.receipt-kicker { margin: 5px 0 18px; color: #8b7770; font-size: .78rem; font-weight: 800; letter-spacing: .22em; }
+.receipt-header h1 { margin: 0 0 8px; color: #382c29; font-size: 1.45rem; }
+.receipt-ticket { margin: 0; color: #8b7770; font-size: .8rem; letter-spacing: .1em; }
+.receipt-ticket strong { color: #a91f25; font-size: 1.05rem; }
+.receipt-meta { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 24px; padding: 22px 0; }
+.receipt-meta div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.receipt-meta span, .receipt-totals span { color: #8b7770; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+.receipt-meta strong { overflow-wrap: anywhere; font-size: .92rem; }
+.receipt-table-wrap { overflow-x: auto; }
+html body table.receipt-table { min-width: 520px; border: 0 !important; border-radius: 0 !important; background: #fff !important; backdrop-filter: none !important; }
+html body table.receipt-table th { padding: 12px 10px; color: #6d514a !important; background: #fff3ef !important; border-bottom: 2px solid #cdbab2 !important; text-align: left; }
+html body table.receipt-table td { padding: 13px 10px; color: #342b29; background: #fff !important; border-bottom: 1px solid #eee2dd !important; }
+.receipt-table th:not(:first-child), .receipt-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.receipt-totals { width: min(100%, 330px); margin: 22px 0 0 auto; }
+.receipt-totals div { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
+.receipt-totals strong { font-variant-numeric: tabular-nums; }
+.receipt-totals .receipt-grand-total { margin-top: 8px; padding-top: 13px; border-top: 2px solid #a91f25; color: #a91f25; font-size: 1.15rem; }
+.receipt-footer { margin-top: 32px; padding-top: 18px; border-top: 2px dashed #d9c9c2; color: #a91f25; text-align: center; font-size: .8rem; font-weight: 900; letter-spacing: .12em; }
+.receipt-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 auto 28px; }
+.receipt-button { display: inline-flex; align-items: center; justify-content: center; margin: 4px 0; text-decoration: none; }
+.customer-queue-number { color: #a91f25; margin: 14px 0; }
+@media (max-width: 600px) {
+  .receipt-meta { grid-template-columns: 1fr; gap: 12px; }
+  .redplate-receipt { padding: 20px 14px; }
+}
+@media print {
+  body, body::before { background: #fff !important; }
+  .customer-sidebar, .customer-cart-sidebar, .shop-admin-sidebar, .staff-sidebar,
+  .topbar, .receipt-actions, .flash { display: none !important; }
+  .customer-layout, .shop-admin-layout, .staff-layout, .customer-main, .shop-admin-main, .staff-main {
+    display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+    background: #fff !important; box-shadow: none !important;
+  }
+  .redplate-receipt { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; }
+}
+
+
+/* Customer account settings: keep profile inputs aligned in one row on wide screens. */
+.account-profile-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin: 18px 0 22px;
+}
+.account-profile-field { min-width: 0; }
+.account-profile-field label { display: block; margin-bottom: 7px; }
+.account-profile-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+.account-profile-field small { display: block; margin-top: 5px; color: #76645e; }
+@media (max-width: 760px) {
+  .account-profile-row { grid-template-columns: 1fr; }
+}
+
+
+/* Staff portal: match the soft pink dotted canvas used on the student homepage.
+   Keep the sidebar and all page content above the decorative background. */
+body:has(.staff-layout) {
+  background: #fff1f2 !important;
+}
+body:has(.staff-layout)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.staff-layout) > .staff-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.staff-layout) .staff-main {
+  background: transparent !important;
+}
+
+
+/* Shop dashboard: replace the campus photo wallpaper with the same soft
+   pink dotted canvas used on the customer pages. */
+body:has(.shop-admin-layout) {
+  background: #fff1f2 !important;
+  background-image: none !important;
+}
+body:has(.shop-admin-layout)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.shop-admin-layout) > .shop-admin-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.shop-admin-layout) .shop-admin-main {
+  background: transparent !important;
+}
+
+
+/* Frontend-work branch: staff/admin pages use the same pink dotted canvas
+   as the customer pages instead of the legacy campus-photo wallpaper. */
+html body:has(.shop-admin-layout)::before,
+html body:has(.staff-layout)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+html body:has(.shop-admin-layout),
+html body:has(.staff-layout) {
+  background: #fff8f8 !important;
+  background-image: none !important;
+}
+
+html body:has(.shop-admin-layout) .shop-admin-main,
+html body:has(.staff-layout) .staff-main {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 100vh;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+
+@media (max-width: 800px) {
+  html body:has(.shop-admin-layout) .shop-admin-main,
+  html body:has(.staff-layout) .staff-main {
+    background-size:
+      100% 100%, 100% 100%, 100% 100%, 100% 100%,
+      23px 23px, 100% 100% !important;
+  }
+}
+
+/* Login pages always retain the original sharp campus-photo wallpaper.
+   This override is intentionally placed after dashboard background rules. */
+html body:has(.auth-login-card),
+html body:has(.staff-login-wrap),
+html body:has(.staff-login-card) {
+  background-color: #ffb9b8 !important;
+  background-image: none !important;
+}
+html body:has(.auth-login-card)::before,
+html body:has(.staff-login-wrap)::before,
+html body:has(.staff-login-card)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -2px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat !important;
+  filter: none !important;
+  transform: none !important;
+}
+html body:has(.auth-login-card) > .topbar,
+html body:has(.auth-login-card) > .container,
+html body:has(.staff-login-wrap) > .topbar,
+html body:has(.staff-login-wrap) > .container,
+html body:has(.staff-login-card) > .topbar,
+html body:has(.staff-login-card) > .container {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+
+/* Canteen Manager login lives inside the staff portal shell.
+   Give this login route the original campus image while keeping the
+   staff sidebar and login card above it. */
+html body:has(.staff-layout .staff-login-wrap) {
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat fixed !important;
+  background-color: #ffb9b8 !important;
+}
+html body:has(.staff-layout .staff-login-wrap)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+html body:has(.staff-layout .staff-login-wrap) .staff-layout,
+html body:has(.staff-layout .staff-login-wrap) .staff-main {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+
+/* Shop dashboard visual refresh: warm, lively cards while preserving existing routes/forms. */
+.shop-admin-main { padding: clamp(22px, 3vw, 42px) !important; }
+.shop-admin-main > h2, .shop-admin-main .store-settings-wrap > h2 { color:#a91f2b; font-size:clamp(1.7rem,2.4vw,2.25rem); letter-spacing:-.035em; }
+.shop-page-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:0 0 24px; }
+.shop-page-heading h2 { margin:5px 0 4px; color:#a91f2b; font-size:clamp(1.8rem,2.5vw,2.35rem); letter-spacing:-.04em; }
+.shop-page-heading p { margin:0; color:#987b7d; }
+.shop-eyebrow { color:#d04454; font-size:.68rem; font-weight:900; letter-spacing:.17em; }
+.shop-heading-mark { display:grid; place-items:center; width:58px; height:58px; border-radius:19px; color:#fff; font-size:1.8rem; background:linear-gradient(145deg,#ed2636,#ff8790); box-shadow:0 12px 26px rgba(210,30,55,.2); transform:rotate(4deg); }
+.shop-live-overview { animation:shopRise .55s ease both; }
+.shop-next-order { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:0 0 24px; padding:22px 26px; border:1px solid rgba(226,80,99,.16); border-radius:22px; background:linear-gradient(115deg,#fff 0%,#fff1f0 58%,#ffe0e2 100%); box-shadow:0 14px 34px rgba(142,43,57,.09); }
+.shop-next-order h3 { margin:5px 0 2px; color:#a91f2b; font-size:1.5rem; }
+.shop-next-order p { margin:0; color:#987b7d; }
+.shop-next-icon { display:grid; place-items:center; width:54px; height:54px; flex:0 0 54px; border-radius:18px; color:#fff; font-size:1.7rem; background:linear-gradient(145deg,#ed2636,#ff8c93); box-shadow:0 8px 18px #e63b4b33; }
+.shop-order-stage-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }
+.shop-stage-card { min-width:0; padding:17px; border:1px solid rgba(157,77,82,.12); border-radius:20px; background:rgba(255,255,255,.83); box-shadow:0 12px 30px rgba(107,42,48,.07); transition:transform .22s ease,box-shadow .22s ease; animation:shopRise .5s ease both; }
+.shop-stage-card:hover { transform:translateY(-3px); box-shadow:0 18px 34px rgba(107,42,48,.12); }
+.shop-stage-heading { display:flex; align-items:center; gap:11px; margin:0 0 16px; }
+.shop-stage-heading h3 { margin:0 0 3px; color:#53383b; font-size:1.08rem; }
+.shop-stage-heading p { margin:0; color:#9b8586; font-size:.76rem; line-height:1.35; }
+.shop-stage-symbol { display:grid; place-items:center; width:39px; height:39px; flex:0 0 39px; border-radius:13px; font-size:1.15rem; }
+.shop-stage-count { display:grid; place-items:center; min-width:29px; height:29px; margin-left:auto; padding:0 7px; border-radius:99px; font-size:.82rem; font-weight:900; }
+.stage-pending .shop-stage-symbol { color:#bd5a2e; background:#fff0df; } .stage-pending .shop-stage-count { color:#a94d24; background:#ffead7; }
+.stage-preparing .shop-stage-symbol { color:#8b62c3; background:#f1eaff; } .stage-preparing .shop-stage-count { color:#7651a6; background:#eee5ff; }
+.stage-ready .shop-stage-symbol { color:#24866a; background:#e1f7ed; } .stage-ready .shop-stage-count { color:#217b60; background:#def4e9; }
+.stage-served .shop-stage-symbol { color:#bd8b25; background:#fff4d8; } .stage-served .shop-stage-count { color:#97701d; background:#fff0c8; }
+.shop-order-card-list { display:grid; gap:11px; }
+.shop-order-card { padding:14px; border:1px solid #f0e5e3; border-radius:15px; background:linear-gradient(145deg,#fff,#fffafa); transition:transform .2s ease,border-color .2s ease; }
+.shop-order-card:hover { transform:translateY(-2px); border-color:#efb5ba; }
+.shop-order-card-top { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.shop-queue-number { color:#b51f31; font-size:1.12rem; }
+.shop-order-id { color:#9b8586; font-size:.72rem; }
+.shop-urgent-tag { margin-left:auto; padding:4px 8px; border-radius:99px; color:#a62b22; background:#ffe7df; font-size:.65rem; font-weight:900; }
+.shop-order-card h4 { margin:10px 0 4px; color:#48383a; font-size:.98rem; }
+.shop-order-items { margin:0; color:#816e70; font-size:.82rem; line-height:1.5; }
+.shop-order-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:7px; margin-top:12px; padding-top:10px; border-top:1px dashed #eadbd9; color:#9b8586; font-size:.72rem; }
+.shop-order-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.shop-order-actions form { margin:0; }
+.shop-order-actions button, .shop-search-bar button, .shop-report-filter button { border:0; border-radius:10px; padding:9px 12px; color:#fff; background:linear-gradient(135deg,#df1728,#f45b68); font-weight:800; font-size:.76rem; cursor:pointer; box-shadow:0 5px 12px #d9233430; transition:transform .18s ease,filter .18s ease; }
+.shop-order-actions button:hover, .shop-search-bar button:hover, .shop-report-filter button:hover { transform:translateY(-2px); filter:brightness(1.06); }
+.shop-order-actions .btn { padding:8px 10px; border-radius:10px; font-size:.74rem; }
+.shop-stage-empty { display:flex; min-height:150px; flex-direction:column; align-items:center; justify-content:center; padding:20px 10px; border:1px dashed #edc9cb; border-radius:15px; text-align:center; background:linear-gradient(145deg,#fff,#fff6f6); }
+.shop-stage-empty > span { display:grid; place-items:center; width:38px; height:38px; margin-bottom:8px; border-radius:13px; color:#d94a5a; background:#ffe8e9; font-size:1.25rem; }
+.shop-stage-empty strong { color:#63494b; }
+.shop-stage-empty p { margin:4px 0 0; color:#a38e90; font-size:.78rem; }
+.shop-search-bar { display:flex; align-items:center; gap:10px; margin:0 0 22px; padding:10px 13px; border:1px solid #f0d9da; border-radius:15px; background:rgba(255,255,255,.85); box-shadow:0 8px 22px #9d4d5210; }
+.shop-search-bar > span { color:#d04454; font-size:1.5rem; }
+.shop-search-bar input { flex:1; min-width:0; margin:0; border:0 !important; background:transparent !important; box-shadow:none !important; }
+.shop-search-bar a { color:#a94b54; font-size:.82rem; font-weight:700; text-decoration:none; }
+.shop-orders-stage { margin:18px 0; }
+.shop-order-card-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); }
+.shop-inline-message { padding:12px 15px; border-radius:12px; color:#247451; background:#e4f7ec; }
+.shop-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:18px 0 24px; }
+.shop-report-tile { position:relative; overflow:hidden; min-height:140px; padding:20px; border-radius:20px; color:#fff; box-shadow:0 14px 26px rgba(120,47,53,.12); }
+.shop-report-tile span,.shop-report-tile small { display:block; position:relative; z-index:1; opacity:.9; }
+.shop-report-tile strong { display:block; position:relative; z-index:1; margin:9px 0 4px; font-size:1.8rem; letter-spacing:-.04em; }
+.shop-report-tile i { position:absolute; right:16px; bottom:-28px; color:#ffffff28; font-size:7rem; font-style:normal; font-weight:900; }
+.report-sales { background:linear-gradient(135deg,#d91f34,#f47778); } .report-orders { background:linear-gradient(135deg,#8e62bd,#c18cda); } .report-average { background:linear-gradient(135deg,#258c72,#70c7a2); }
+.shop-report-panel { padding:20px; border:1px solid #f0dfdf; border-radius:20px; background:rgba(255,255,255,.9); box-shadow:0 12px 30px #7d343410; }
+.shop-panel-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:14px; }
+.shop-panel-heading h3 { margin:4px 0 0; color:#573d40; }
+.shop-report-filter { display:flex; align-items:center; gap:8px; }
+.shop-report-filter label { color:#927c7e; font-size:.8rem; }
+.shop-report-filter select { margin:0; }
+.shop-report-row { display:flex; align-items:center; gap:12px; padding:13px 5px; border-top:1px solid #f2e9e8; }
+.shop-report-check { display:grid; place-items:center; width:32px; height:32px; border-radius:11px; color:#25866b; background:#e3f7ee; }
+.shop-report-order { display:flex; min-width:0; flex:1; flex-direction:column; gap:3px; }
+.shop-report-order strong { color:#523d40; } .shop-report-order small { overflow:hidden; color:#9a8587; text-overflow:ellipsis; white-space:nowrap; }
+.shop-report-amount { color:#b32132; }
+.shop-admin-main .store-settings-wrap { max-width:1120px; margin:0 auto; }
+.shop-admin-main .store-settings-intro { color:#947d80; }
+.shop-admin-main .store-settings-card { margin:16px 0; padding:22px; border:1px solid #f0dddd; border-radius:19px; background:rgba(255,255,255,.88); box-shadow:0 10px 26px #8b3b4310; transition:transform .2s ease,box-shadow .2s ease; }
+.shop-admin-main .store-settings-card:hover { transform:translateY(-2px); box-shadow:0 15px 30px #8b3b4318; }
+.shop-admin-main .store-settings-card h3 { color:#a92b39; }
+.shop-admin-main .store-day-row { padding:13px 0; border-bottom:1px solid #f4e8e7; }
+.shop-admin-main .store-settings-save { min-width:180px; padding:13px 22px; border-radius:12px; }
+.shop-admin-main form[action="/admin/menu"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:12px; margin:16px 0 28px; padding:22px; border:1px solid #f0d9da; border-radius:20px; background:rgba(255,255,255,.9); box-shadow:0 12px 28px #963b4310; }
+.shop-admin-main form[action="/admin/menu"] label { display:flex; align-items:center; gap:7px; }
+.shop-admin-main table.redplate-table { overflow:hidden; border:1px solid #f0dddd !important; border-radius:17px !important; background:rgba(255,255,255,.94) !important; box-shadow:0 12px 28px #963b4310; }
+.shop-admin-main table.redplate-table th { padding:14px 12px !important; color:#9e3541 !important; background:linear-gradient(120deg,#ffe9e7,#fff5f2) !important; font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; }
+.shop-admin-main table.redplate-table td { padding:12px !important; border-bottom:1px solid #f3e9e8 !important; background:rgba(255,255,255,.9) !important; }
+.shop-admin-main table.redplate-table tbody tr { transition:background .18s ease; }
+.shop-admin-main table.redplate-table tbody tr:hover td { background:#fff5f4 !important; }
+.shop-admin-main table.redplate-table input:not([type=checkbox]), .shop-admin-main table.redplate-table select { min-width:90px; max-width:180px; }
+.shop-admin-main .menu-admin-thumbnail { display:block; width:64px; height:54px; margin:8px 0; border-radius:10px; object-fit:cover; box-shadow:0 4px 12px #6d303022; }
+@keyframes shopRise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:1100px) { .shop-order-stage-grid { grid-template-columns:1fr; } .shop-order-card-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); } }
+@media (max-width:760px) { .shop-admin-main { padding:18px 13px !important; } .shop-report-summary { grid-template-columns:1fr; } .shop-admin-main form[action="/admin/menu"] { grid-template-columns:1fr 1fr; padding:15px; } .shop-search-bar { flex-wrap:wrap; } .shop-search-bar input { flex-basis:65%; } }
+@media (prefers-reduced-motion:reduce) { .shop-live-overview,.shop-stage-card { animation:none !important; } .shop-stage-card,.shop-order-card { transition:none !important; } }
