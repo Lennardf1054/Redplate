@@ -111,6 +111,7 @@ def create_tables():
                 CREATE TABLE IF NOT EXISTS staff_accounts (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    display_name TEXT NOT NULL DEFAULT '',
                     password_hash TEXT NOT NULL,
                     shop_id INTEGER NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
                     is_active INTEGER NOT NULL DEFAULT 1,
@@ -130,6 +131,7 @@ def _add_missing_columns(conn):
         "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
     wanted["student_accounts"] = [("password_hash", "TEXT"), ("full_name", "TEXT NOT NULL DEFAULT ''"), ("contact_info", "TEXT NOT NULL DEFAULT ''")]
+    wanted["staff_accounts"] = [("display_name", "TEXT NOT NULL DEFAULT '')]
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
         for name, definition in columns:
