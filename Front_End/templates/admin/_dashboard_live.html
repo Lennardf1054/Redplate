@@ -1,65 +1,39 @@
-{% if next_order %}
-  <h3>
-    Next to serve: Queue #{{ next_order.queue_no }} (Order ID {{ next_order.display_order_id }})
-    {% if next_order.urgent %}<strong>(URGENT)</strong>{% endif %}
-  </h3>
-{% else %}
-  <h3>No pending orders.</h3>
-{% endif %}
-
-{% set status_groups = [
-  ("Pending", "New orders awaiting preparation"),
-  ("Preparing", "Orders currently being prepared"),
-  ("Ready", "Orders ready for customer pickup")
-] %}
-{% for status, description in status_groups %}
-  {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
-  <section class="order-status-section">
-    <div class="order-status-heading">
-      <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
-      <p>{{ description }}</p>
+<section class="shop-live-overview">
+  {% if next_order %}
+    <div class="shop-next-order">
+      <div><span class="shop-eyebrow">UP NEXT</span><h3>Queue #{{ next_order.queue_no }}</h3><p>Order {{ next_order.display_order_id }}{% if next_order.urgent %} · <strong>Priority order</strong>{% endif %}</p></div>
+      <span class="shop-next-icon" aria-hidden="true">↗</span>
     </div>
-    <table class="redplate-table">
-        <thead>
-          <tr><th>Queue #</th><th>Order ID</th><th>Student Name</th><th>Contact Number</th><th>Items</th><th>Waiting</th><th>Status</th><th>Receipt</th><th>Action</th></tr>
-        </thead>
-        <tbody>
+  {% else %}
+    <div class="shop-next-order shop-next-empty"><div><span class="shop-eyebrow">LIVE ORDER QUEUE</span><h3>You're all caught up!</h3><p>No pending orders. New orders will appear here automatically.</p></div><span class="shop-next-icon" aria-hidden="true">✓</span></div>
+  {% endif %}
+  <div class="shop-order-stage-grid">
+    {% set status_groups = [
+      ("Pending", "New orders awaiting preparation", "✦", "stage-pending", "Start preparing"),
+      ("Preparing", "Orders currently being prepared", "◷", "stage-preparing", "Mark ready"),
+      ("Ready", "Orders ready for customer pickup", "✓", "stage-ready", "Mark served")
+    ] %}
+    {% for status, description, symbol, stage_class, action_label in status_groups %}
+      {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
+      <section class="shop-stage-card {{ stage_class }}">
+        <header class="shop-stage-heading"><div class="shop-stage-symbol">{{ symbol }}</div><div><h3>{{ status }}</h3><p>{{ description }}</p></div><span class="shop-stage-count">{{ status_orders|length }}</span></header>
+        {% if status_orders %}
+          <div class="shop-order-card-list">
           {% for order in status_orders %}
-            <tr>
-              <td>{{ order.queue_no }}</td>
-              <td>{{ order.display_order_id }}</td>
-              <td>{{ order.customer_name or "—" }}</td>
-              <td>{{ order.contact_number or "Not provided" }}</td>
-              <td>{{ order.items_text }}</td>
-              <td>
-                {% if status == "Served" %}Completed{% else %}
-                  {{ order.minutes_waiting }} min
-                  {% if order.urgent %}<strong>(URGENT)</strong>{% endif %}
-                {% endif %}
-              </td>
-              <td>{{ order.status }}</td>
-              <td><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a></td>
-              <td>
-                {% if status == "Pending" %}
-                  {% set next_status = "Preparing" %}
-                {% elif status == "Preparing" %}
-                  {% set next_status = "Ready" %}
-                {% elif status == "Ready" %}
-                  {% set next_status = "Served" %}
-                {% endif %}
-                {% if status != "Served" %}
-                  <form action="/admin/orders/{{ order.order_no }}/status" method="post">
-                    <input type="hidden" name="status" value="{{ next_status }}">
-                    <button type="submit">Mark {{ next_status }}</button>
-                  </form>
-                {% else %}<span>—</span>{% endif %}
-              </td>
-            </tr>
+            <article class="shop-order-card">
+              <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.urgent %}<span class="shop-urgent-tag">Priority</span>{% endif %}</div>
+              <h4>{{ order.customer_name or "Customer" }}</h4>
+              <p class="shop-order-items">{{ order.items_text }}</p>
+              <div class="shop-order-meta"><span>◷ {{ order.minutes_waiting }} min waiting</span><span>{{ order.contact_number or "No contact" }}</span></div>
+              <div class="shop-order-actions"><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">View receipt</a>
+                {% if status == "Pending" %}{% set next_status = "Preparing" %}{% elif status == "Preparing" %}{% set next_status = "Ready" %}{% elif status == "Ready" %}{% set next_status = "Served" %}{% endif %}
+                <form action="/admin/orders/{{ order.order_no }}/status" method="post"><input type="hidden" name="status" value="{{ next_status }}"><button type="submit">{{ action_label }} →</button></form>
+              </div>
+            </article>
           {% endfor %}
-          {% if not status_orders %}
-            <tr><td colspan="9" class="order-status-empty">No {{ status|lower }} orders right now.</td></tr>
-          {% endif %}
-        </tbody>
-      </table>
-  </section>
-{% endfor %}
+          </div>
+        {% else %}<div class="shop-stage-empty"><span aria-hidden="true">{{ symbol }}</span><strong>All clear</strong><p>No {{ status|lower }} orders right now.</p></div>{% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</section>
