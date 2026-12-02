@@ -49,6 +49,7 @@
     <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;">
         <thead><tr>
+          <th style="text-align:left;padding:12px;">Staff Name</th>
           <th style="text-align:left;padding:12px;">Username</th>
           <th style="text-align:left;padding:12px;">Assigned shop</th>
           <th style="text-align:left;padding:12px;">Status</th>
@@ -57,6 +58,7 @@
         <tbody>
           {% for account in staff_accounts %}
             <tr>
+              <td style="padding:12px;">{{ account.display_name or "—" }}</td>
               <td style="padding:12px;">{{ account.username }}</td>
               <td style="padding:12px;">{{ account.shop_name|default("—", true) }}</td>
               <td style="padding:12px;">{{ account.status }}</td>
