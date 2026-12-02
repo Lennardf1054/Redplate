@@ -12,7 +12,11 @@ app = Flask(
     static_folder="Front_End/static",
 )
 app.secret_key = config.SECRET_KEY
-app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=6 * 1024 * 1024,
+)
 
 service.init()                      # load the database into the data structures
 app.register_blueprint(auth_bp)

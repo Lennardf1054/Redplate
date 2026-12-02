@@ -1,5 +1,9 @@
 from functools import wraps
 import hmac
+import os
+import uuid
+
+from werkzeug.utils import secure_filename
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
@@ -7,6 +11,37 @@ import config
 from Back_End import database as db, service
 
 admin_bp = Blueprint("admin", __name__)
+
+ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _save_uploaded_image(upload, folder):
+    if not upload or not upload.filename:
+        return None
+    safe_name = secure_filename(upload.filename)
+    extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
+    if extension not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValueError("Please upload a JPG, PNG, or WEBP image.")
+    data = upload.read(MAX_IMAGE_BYTES + 1)
+    if not data:
+        raise ValueError("The selected image is empty.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError("Images must be 5 MB or smaller.")
+    signatures = {
+        "jpg": data.startswith(b"\xff\xd8\xff"),
+        "jpeg": data.startswith(b"\xff\xd8\xff"),
+        "png": data.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
+    }
+    if not signatures.get(extension, False):
+        raise ValueError("The file content does not match its image extension.")
+    filename = f"{uuid.uuid4().hex}.{extension}"
+    upload_dir = os.path.join(config.BASE_DIR, "Front_End", "static", "uploads", folder)
+    os.makedirs(upload_dir, exist_ok=True)
+    with open(os.path.join(upload_dir, filename), "wb") as image_file:
+        image_file.write(data)
+    return f"uploads/{folder}/{filename}"
 
 
 def staff_admin_required(view):
@@ -139,8 +174,9 @@ def logout():
 def shops():
     if request.method == "POST":
         try:
-            service.add_shop(request.form.get("name", ""), request.form.get("password", ""))
-            flash("Shop added. Its login account is ready.")
+            image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
+            service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
+            flash("Shop added. Its login account is ready.", "success")
         except ValueError as error:
             flash(str(error))
         return redirect(url_for("admin.shops"))
@@ -185,6 +221,7 @@ def delete_shop(shop_id):
 def store_settings(shop_id):
     weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     settings = db.get_shop_settings(shop_id)
+    shop = service.get_shop(shop_id)
     if request.method == "POST":
         schedule = {}
         try:
@@ -200,18 +237,31 @@ def store_settings(shop_id):
             if prep_minutes not in (5, 10, 15, 20, 25, 30, 45, 60):
                 raise ValueError("Choose a valid preparation time.")
             pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
+            image_path = _save_uploaded_image(request.files.get("shop_image"), "shops")
+            banner_path = _save_uploaded_image(request.files.get("shop_banner"), "shops")
+            if image_path is not None:
+                db.update_shop_image(shop_id, image_path)
+                service._get_shop(shop_id)["image_path"] = image_path
+            if banner_path is not None:
+                db.update_shop_banner(shop_id, banner_path)
+                service._get_shop(shop_id)["banner_path"] = banner_path
             db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
-            flash("Store settings saved.")
+            if banner_path:
+                flash("Store settings saved and your shop banner was uploaded.", "success")
+            elif image_path:
+                flash("Store settings saved and your shop photo was uploaded.", "success")
+            else:
+                flash("Store settings saved successfully.", "success")
             return redirect(url_for("admin.store_settings"))
         except (ValueError, TypeError) as error:
-            flash(str(error))
+            flash(str(error), "error")
             settings = {
                 "schedule": schedule if "schedule" in locals() else settings["schedule"],
                 "pause_orders": pause_orders if "pause_orders" in locals() else settings["pause_orders"],
                 "prep_minutes": prep_minutes if "prep_minutes" in locals() else settings["prep_minutes"],
                 "pickup_instructions": pickup_instructions if "pickup_instructions" in locals() else settings["pickup_instructions"],
             }
-    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays)
+    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop)
 
 
 @admin_bp.route("/admin/dashboard")
@@ -261,12 +311,13 @@ def orders(shop_id):
 def menu(shop_id):
     if request.method == "POST":
         try:
+            image_path = _save_uploaded_image(request.files.get("item_image"), "menu") or ""
             service.add_menu_item(shop_id, request.form.get("name", ""),
                 request.form.get("category", ""), request.form.get("price", ""),
-                request.form.get("stock", ""))
-            flash("Item added")
+                request.form.get("stock", ""), image_path)
+            flash("Menu item added and photo uploaded successfully." if image_path else "Menu item added successfully.", "success")
         except ValueError as error:
-            flash(str(error))
+            flash(str(error), "error")
         return redirect(url_for("admin.menu"))
     items = service.get_menu(shop_id, include_hidden=True)
     return render_template("admin/menu_manage.html", items=items)
@@ -276,12 +327,14 @@ def menu(shop_id):
 @shop_required
 def update_item(shop_id, item_id):
     try:
+        image_path = _save_uploaded_image(request.files.get("item_image"), "menu")
         service.update_menu_item(shop_id, item_id, request.form.get("name", ""),
             request.form.get("category", ""), request.form.get("price", ""),
-            request.form.get("stock", ""), available="available" in request.form)
-        flash("Item updated")
+            request.form.get("stock", ""), available="available" in request.form,
+            image_path=image_path)
+        flash("Menu item updated and photo uploaded successfully." if image_path else "Menu item updated successfully.", "success")
     except ValueError as error:
-        flash(str(error))
+        flash(str(error), "error")
     return redirect(url_for("admin.menu"))
 
 

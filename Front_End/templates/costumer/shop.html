@@ -6,9 +6,13 @@
 {% endblock %}
 
 {% block content %}
+  <header class="shop-profile-banner shop-profile-banner-wide{% if not shop.banner_path %} shop-profile-banner-empty{% endif %}">
+    {% if shop.banner_path %}<img src="{{ url_for('static', filename=shop.banner_path) }}" alt="{{ shop.name }} cover banner">{% endif %}
+    <div class="shop-profile-banner-title"><h2>{{ shop.name }}</h2></div>
+  </header>
+
   <div class="shop-layout">
     <section>
-      <h2>{{ shop.name }}</h2>
       <p><span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span> {{ shop.status_message }}</p>
 
       <form action="/shop/{{ shop.id }}" method="get" style="margin-bottom: 20px;">
@@ -27,6 +31,7 @@
       <div class="menu-grid" id="menu">
         {% for item in items %}
           <div class="menu-item">
+            {% if item.image_path %}<img class="menu-item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}">{% endif %}
             <strong>{{ item.name }}</strong>
             <span class="price">₱{{ item.price }}</span>
             {% if item.id in favorite_item_ids %}

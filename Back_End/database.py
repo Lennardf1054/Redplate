@@ -43,7 +43,9 @@ def create_tables():
                 CREATE TABLE IF NOT EXISTS shops (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                    password_hash TEXT NOT NULL
+                    password_hash TEXT NOT NULL,
+                    image_path TEXT NOT NULL DEFAULT '',
+                    banner_path TEXT NOT NULL DEFAULT ''
                 );
                 CREATE TABLE IF NOT EXISTS menu_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,7 +55,8 @@ def create_tables():
                     stock INTEGER NOT NULL CHECK (stock >= 0),
                     is_available INTEGER NOT NULL DEFAULT 1,
                     shop_id INTEGER NOT NULL DEFAULT 0,
-                    queue_no INTEGER NOT NULL DEFAULT 0
+                    queue_no INTEGER NOT NULL DEFAULT 0,
+                    image_path TEXT NOT NULL DEFAULT ''
                 );
                 CREATE TABLE IF NOT EXISTS orders (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -101,7 +104,8 @@ def _add_missing_columns(conn):
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
                    ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
-        "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0")],
+        "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
+        "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
@@ -121,14 +125,26 @@ def _add_missing_columns(conn):
 
 # ---------- SHOPS (each shop is also a login account) ----------
 
-def add_shop(name, password_hash):
+def add_shop(name, password_hash, image_path=''):
     """Creates the shop and its login in one go. Returns the new shop id."""
-    cur = _execute("INSERT INTO shops (name, password_hash) VALUES (?, ?)", (name, password_hash))
+    cur = _execute("INSERT INTO shops (name, password_hash, image_path) VALUES (?, ?, ?)", (name, password_hash, image_path))
     return cur.lastrowid
 
 
 def load_shops():
-    return _query("SELECT id, name, password_hash FROM shops")
+    return _query("SELECT id, name, password_hash, image_path, banner_path FROM shops")
+
+
+def update_shop_image(shop_id, image_path):
+    cur = _execute("UPDATE shops SET image_path=? WHERE id=?", (image_path, shop_id))
+    if cur.rowcount == 0:
+        raise KeyError(shop_id)
+
+
+def update_shop_banner(shop_id, banner_path):
+    cur = _execute("UPDATE shops SET banner_path=? WHERE id=?", (banner_path, shop_id))
+    if cur.rowcount == 0:
+        raise KeyError(shop_id)
 
 
 def update_shop_password(shop_id, password_hash):
@@ -219,23 +235,23 @@ def assign_unassigned_rows(shop_id):
 
 def load_menu_items():
     return _query(
-        "SELECT id, shop_id, name, category, price, stock, is_available FROM menu_items"
+        "SELECT id, shop_id, name, category, price, stock, is_available, image_path FROM menu_items"
     )
 
 
-def add_menu_item(shop_id, name, category, price, stock):
+def add_menu_item(shop_id, name, category, price, stock, image_path=''):
     cur = _execute(
-        "INSERT INTO menu_items (shop_id, name, category, price, stock) VALUES (?, ?, ?, ?, ?)",
-        (shop_id, name, category, price, stock),
+        "INSERT INTO menu_items (shop_id, name, category, price, stock, image_path) VALUES (?, ?, ?, ?, ?, ?)",
+        (shop_id, name, category, price, stock, image_path),
     )
     return cur.lastrowid                      # the new item's id
 
 
-def update_menu_item(item_id, name, category, price, stock, is_available=1):
+def update_menu_item(item_id, name, category, price, stock, is_available=1, image_path=None):
     cur = _execute(
-        "UPDATE menu_items SET name=?, category=?, price=?, stock=?, is_available=? "
-        "WHERE id=?",
-        (name, category, price, stock, is_available, item_id),
+        "UPDATE menu_items SET name=?, category=?, price=?, stock=?, is_available=?, "
+        "image_path=COALESCE(?, image_path) WHERE id=?",
+        (name, category, price, stock, is_available, image_path, item_id),
     )
     if cur.rowcount == 0:
         raise KeyError(item_id)

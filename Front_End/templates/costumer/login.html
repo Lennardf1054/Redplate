@@ -1,14 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Sign in - QuickServe{% endblock %}
 
-{% block nav %}
-  <div class="inline-nav">
-    <a href="/admin/login">Staff</a>
-  </div>
-{% endblock %}
-
 {% block content %}
-  <div class="card" style="max-width: 400px; margin: 60px auto;">
+  <div class="card auth-login-card" style="max-width: 400px; margin: 60px auto;">
+    <a class="auth-switch-link" href="/admin/login">Staff Login →</a>
     <h2>Sign in to order</h2>
     <p>Use your school Google account (@{{ domain }}).</p>
 

@@ -893,3 +893,470 @@ html, body { width:100%; max-width:100%; overflow-x:clip; }
 .favorite-card {
   border-radius: 5px !important;
 }
+
+
+/* Uploaded shop and menu photos */
+.shops-card-photo { display:block; object-fit:cover; overflow:hidden; }
+.shops-directory-card .shops-card-photo { width:100%; height:150px; border-radius:4px; margin-bottom:12px; }
+.shops-directory-card .shops-card-topline .shops-card-photo { width:64px; height:64px; margin:0; }
+.shop-cover-image { display:block; width:100%; max-height:260px; object-fit:cover; margin:12px 0 18px; border-radius:5px; }
+.menu-item-image { display:block; width:100%; height:150px; object-fit:cover; border-radius:4px; margin-bottom:10px; }
+
+.settings-shop-preview { display:block; width:min(100%, 320px); max-height:180px; object-fit:cover; border-radius:5px; margin:8px 0 12px; }
+
+
+/* Upload feedback and image selection */
+.flash-success { background:#e8f7ed; border:1px solid #a8dfb8; color:#176b38; }
+.flash-error { background:#fff0f0; border:1px solid #f0b6b6; color:#a51e1e; }
+.menu-image-filename { display:block; color:#6b6262; font-size:.78rem; margin:3px 0 8px; }
+.menu-admin-thumbnail { display:block; width:64px; height:48px; object-fit:cover; border-radius:4px; margin:4px 0; }
+.best-seller-photo { display:block; width:100%; height:105px; object-fit:cover; border-radius:4px; margin-bottom:8px; }
+.best-seller-photo-placeholder { display:grid; place-items:center; width:100%; height:105px; background:#fff0e9; border-radius:4px; font-size:2.4rem; margin-bottom:8px; }
+.shops-best-sellers .best-seller-card { display:flex; flex-direction:column; }
+
+
+/* Shop profile cover banner */
+.shop-profile-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 210px;
+  margin: 0 0 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #8f241b;
+  border-radius: 5px;
+}
+.shop-profile-banner > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shop-profile-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(0,0,0,.68), rgba(0,0,0,.04) 78%);
+}
+.shop-profile-banner-title {
+  width: 100%;
+  padding: 22px 24px;
+}
+.shop-profile-banner-title h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.shop-profile-banner-empty {
+  min-height: 130px;
+  background: linear-gradient(120deg, #a92323, #e85d2a);
+}
+.settings-banner-preview {
+  display: block;
+  width: min(100%, 560px);
+  height: 180px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin: 8px 0 12px;
+}
+@media (max-width: 700px) {
+  .shop-profile-banner { min-height: 155px; }
+  .shop-profile-banner-title { padding: 16px; }
+  .settings-banner-preview { height: 140px; }
+}
+
+
+/* Shop page: full-width cover sits above both the menu and My Orders panel */
+.customer-main .shop-profile-banner-wide {
+  width: 100%;
+  min-height: clamp(260px, 28vw, 360px);
+  margin: 0 0 24px;
+  border-radius: 5px;
+}
+.customer-main .shop-profile-banner-wide.shop-profile-banner-empty {
+  min-height: clamp(220px, 24vw, 300px);
+}
+@media (max-width: 700px) {
+  .customer-main .shop-profile-banner-wide {
+    min-height: 210px;
+    margin-bottom: 18px;
+  }
+  .customer-main .shop-profile-banner-wide.shop-profile-banner-empty {
+    min-height: 170px;
+  }
+}
+
+
+/* Login screens: subtle translucent glass effect */
+.auth-login-card,
+.staff-login-card {
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .62) !important;
+  box-shadow: 0 12px 34px rgba(70, 20, 20, .16) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Staff login: customer login shortcut in the upper-right navigation */
+body:has(.auth-login-card) .topbar,
+body:has(.staff-login-card) .topbar {
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+
+/* Glass effect for cards and card-like panels throughout Redplate */
+.card,
+.menu-item,
+.staff-shop-card,
+.staff-login-card,
+.staff-empty,
+.store-settings-card,
+.best-seller-card,
+.shops-hero,
+.shops-directory-card,
+.shops-empty-state,
+.favorite-card,
+.step {
+  background-color: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .68);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Keep the customer/staff login switch visible on the login card itself */
+.auth-login-card,
+.staff-login-card { position: relative; padding-top: 52px; }
+.auth-switch-link {
+  display: inline-block;
+  color: var(--primary-dark);
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 7px 11px;
+  border: 1px solid rgba(195, 12, 12, .22);
+  border-radius: 5px;
+  background: rgba(255,255,255,.72);
+}
+.auth-switch-link:hover { background: rgba(255,255,255,.96); }
+.auth-login-card > .auth-switch-link {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.staff-login-card > .auth-switch-link-corner {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+
+
+/* Consistent login switch placement on both login cards */
+.auth-login-card,
+.staff-login-card {
+  position: relative !important;
+  padding-top: 58px !important;
+}
+.auth-login-card > .auth-switch-link,
+.staff-login-card > .auth-switch-link,
+.staff-login-card > .auth-switch-link-corner {
+  position: absolute !important;
+  top: 14px !important;
+  right: 16px !important;
+  left: auto !important;
+  margin: 0 !important;
+}
+
+/* Softly defocus the decorative page background without blurring content.
+   This is applied globally, including customer pages and login screens. */
+html {
+  min-height: 100%;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  background-image: none !important;
+  background-color: #ffb9b8 !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -5px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: top center;
+  filter: blur(2.5px);
+  transform: scale(1.015);
+}
+
+
+/* Login pages: keep the toolbar clean and the login cards crisp. */
+body:has(.auth-login-card) .topbar .inline-nav { display: none !important; }
+.auth-login-card,
+.staff-login-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(255,255,255,.96) !important;
+}
+
+/* Blur the decorative wallpaper only behind signed-in customer pages.
+   Login and staff/admin screens keep a sharp background. */
+body::before { content: none !important; }
+body:has(.customer-layout)::before,
+body:has(.shops-page)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed;
+  inset: -6px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: top center;
+  filter: blur(2.5px);
+  transform: scale(1.015);
+}
+
+/* Public shop directory uses the same soft wallpaper as signed-in customer pages. */
+body:has(.shops-page) {
+  background-image: none !important;
+  background-color: #ffb9b8 !important;
+}
+body:has(.shops-page) .container {
+  background: transparent !important;
+}
+
+/* Keep the customer shopping canvas clear: no extra white wash over the wallpaper. */
+.customer-layout,
+.customer-main {
+  background: transparent !important;
+}
+
+
+/* Restore the decorative wallpaper on login pages without any blur. */
+body:has(.auth-login-card),
+body:has(.staff-login-card) {
+  background-image: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: top center !important;
+  background-attachment: fixed !important;
+  background-color: #ffb9b8 !important;
+}
+body:has(.auth-login-card)::before,
+body:has(.staff-login-card)::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Make the full cart panel and its item cards opaque for readability. */
+.customer-cart-sidebar {
+  background: rgba(255,255,255,.97) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.customer-cart-sidebar .global-cart-shop.card,
+.global-cart-shop.card {
+  background: rgba(255,255,255,.98) !important;
+  border: 1px solid #eadfd3 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Trending / best-seller cards use a solid surface rather than glass transparency. */
+.customer-main .shops-best-sellers .best-seller-card,
+.customer-main .best-seller-card {
+  background: rgba(255,255,255,.97) !important;
+  border-color: #eadfd3 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+
+/* Final customer wallpaper layer: keep it visible behind all customer content. */
+body:has(.customer-layout) {
+  background: transparent !important;
+  isolation: auto !important;
+}
+body:has(.customer-layout)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -8px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat !important;
+  filter: blur(2.5px) !important;
+  transform: scale(1.02) !important;
+}
+body:has(.customer-layout) > .customer-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.customer-layout) .customer-main,
+body:has(.customer-layout) .shops-page {
+  background: transparent !important;
+}
+
+/* Global page wallpaper: visible behind every application layout.
+   Customer pages get a soft blur; login screens remain sharp. */
+body {
+  background: transparent !important;
+  isolation: auto !important;
+}
+body::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -8px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat !important;
+  filter: blur(2.5px) !important;
+  transform: scale(1.02) !important;
+}
+/* Keep all app layouts and their content above the wallpaper. */
+body > .customer-layout,
+body > .shop-admin-layout,
+body > .staff-layout,
+body > .topbar,
+body > .container {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+/* Login pages deliberately use the unblurred image. */
+body:has(.auth-login-card)::before,
+body:has(.staff-login-card)::before {
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.auth-login-card) > .topbar,
+body:has(.auth-login-card) > .container,
+body:has(.staff-login-card) > .topbar,
+body:has(.staff-login-card) > .container {
+  background: transparent !important;
+}
+
+/* Trending food tiles should match the fully opaque white cards. */
+.best-seller-card,
+.shops-best-sellers .best-seller-card,
+.best-sellers-grid .best-seller-card {
+  background: #fff !important;
+  background-color: #fff !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid #eadfd3 !important;
+}
+
+
+/* Trending cards use the same glass-like opacity as the regular cards. */
+.best-seller-card,
+.shops-best-sellers .best-seller-card,
+.best-sellers-grid .best-seller-card {
+  background: rgba(255, 255, 255, .82) !important;
+  background-color: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .68) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+
+/* Keep login toolbar/header intact while leaving its toolbar navigation empty.
+   The Customer/Staff switch links remain inside the login cards. */
+body:has(.auth-login-card) .topbar,
+body:has(.staff-login-card) .topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 64px !important;
+  padding: 14px 28px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: rgba(255,255,255,.92) !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+body:has(.auth-login-card) .topbar .inline-nav,
+body:has(.staff-login-card) .topbar .inline-nav {
+  display: none !important;
+}
+
+
+/* One consistent glass style for every Redplate data table.
+   The class is applied directly in each table template to avoid selector ambiguity. */
+html body table.redplate-table,
+html body table.redplate-table thead,
+html body table.redplate-table tbody,
+html body table.redplate-table tfoot,
+html body table.redplate-table tr,
+html body table.redplate-table th,
+html body table.redplate-table td {
+  background: rgba(255, 255, 255, .84) !important;
+  background-color: rgba(255, 255, 255, .84) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table.redplate-table th {
+  background: rgba(255, 240, 235, .90) !important;
+  background-color: rgba(255, 240, 235, .90) !important;
+}
+html body table.redplate-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+/* SINGLE SOURCE OF TRUTH: shared translucent glass styling for every HTML table.
+   Keep table sections transparent so the wallpaper can show through the cells. */
+html body table {
+  width: 100%;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid rgba(255, 255, 255, .48) !important;
+  border-radius: 5px !important;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .30) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table thead,
+html body table tbody,
+html body table tfoot,
+html body table tr {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html body table th {
+  background: rgba(255, 240, 235, .72) !important;
+  background-color: rgba(255, 240, 235, .72) !important;
+  color: #5f4b45 !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table td {
+  background: rgba(255, 255, 255, .56) !important;
+  background-color: rgba(255, 255, 255, .56) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html body table th,
+html body table td {
+  background-image: none !important;
+  opacity: 1 !important;
+  border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
+}

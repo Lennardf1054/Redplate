@@ -7,7 +7,7 @@
   <h2>Purchase History</h2>
   <p class="page-intro">Your completed orders from all shops.</p>
   {% if orders %}
-    <table>
+    <table class="customer-orders-table redplate-table">
       <thead><tr><th>Queue #</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
       <tbody>
         {% for order in orders %}

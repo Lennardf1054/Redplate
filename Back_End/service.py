@@ -138,7 +138,8 @@ def _tidy(number):
 
 def _register_shop(shop):
     _shops.put(shop["id"], {"id": shop["id"], "name": shop["name"],
-                            "password_hash": shop["password_hash"]})
+                            "password_hash": shop["password_hash"], "image_path": shop.get("image_path", ""),
+                            "banner_path": shop.get("banner_path", "")})
     _lanes.put(shop["id"], Lanes())
 
 
@@ -170,7 +171,8 @@ def _shop_status(shop_id, now=None):
 def get_shop(shop_id):
     """Public shop details and computed status (never the password hash)."""
     shop = _get_shop(shop_id)
-    return {"id": shop["id"], "name": shop["name"], **_shop_status(shop_id)}
+    return {"id": shop["id"], "name": shop["name"], "image_path": shop.get("image_path", ""),
+            "banner_path": shop.get("banner_path", ""), **_shop_status(shop_id)}
 
 
 def list_shops():
@@ -182,6 +184,7 @@ def shop_cards():
     """The shops for the student page, each with how many items can be ordered right now."""
     cards = list_shops()
     for card in cards:
+        card["image_path"] = _get_shop(card["id"]).get("image_path", "")
         card.update(_shop_status(card["id"]))
         card["item_count"] = sum(
             1 for _, item in _menu.items()
@@ -208,15 +211,15 @@ def _clean_shop_name(name, own_id=None):
     return name
 
 
-def add_shop(name, password):
+def add_shop(name, password, image_path=''):
     """Create a shop and its login account in one step. Returns the new shop id."""
     name = _clean_shop_name(name)
     password_hash = _check_new_password(password)
     try:
-        shop_id = db.add_shop(name, password_hash)     # save first
+        shop_id = db.add_shop(name, password_hash, image_path)     # save first
     except sqlite3.IntegrityError:
         raise ValueError("A shop with that name already exists")
-    _register_shop({"id": shop_id, "name": name, "password_hash": password_hash})
+    _register_shop({"id": shop_id, "name": name, "password_hash": password_hash, "image_path": image_path})
     return shop_id
 
 
@@ -342,23 +345,25 @@ def _clean_menu_input(name, category, price, stock):
     return name, category, _tidy(price), stock
 
 
-def add_menu_item(shop_id, name, category, price, stock):
+def add_menu_item(shop_id, name, category, price, stock, image_path=''):
     _get_shop(shop_id)
     name, category, price, stock = _clean_menu_input(name, category, price, stock)
-    item_id = db.add_menu_item(shop_id, name, category, price, stock)      # save first
+    item_id = db.add_menu_item(shop_id, name, category, price, stock, image_path)      # save first
     _menu.put(item_id, {"id": item_id, "shop_id": shop_id, "name": name, "category": category,
-                        "price": price, "stock": stock, "is_available": 1})
+                        "price": price, "stock": stock, "is_available": 1, "image_path": image_path})
     return item_id
 
 
-def update_menu_item(shop_id, item_id, name, category, price, stock, available=None):
+def update_menu_item(shop_id, item_id, name, category, price, stock, available=None, image_path=None):
     """available=None keeps the current setting; True or False shows or hides the item."""
     item = _get_item(shop_id, item_id)
     name, category, price, stock = _clean_menu_input(name, category, price, stock)
     is_available = item["is_available"] if available is None else (1 if available else 0)
-    db.update_menu_item(item_id, name, category, price, stock, is_available)
+    db.update_menu_item(item_id, name, category, price, stock, is_available, image_path)
     item.update(name=name, category=category, price=price, stock=stock,
                 is_available=is_available)
+    if image_path is not None:
+        item["image_path"] = image_path
 
 
 def remove_menu_item(shop_id, item_id):
@@ -729,6 +734,7 @@ def top_best_sellers(limit=3):
             if key not in totals:
                 totals[key] = {"item_id": item_id, "name": item["name"],
                                 "shop_id": item["shop_id"], "shop_name": shop["name"],
+                                "image_path": item.get("image_path", ""),
                                 "quantity_sold": 0}
             totals[key]["quantity_sold"] += line["quantity"]
     ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))

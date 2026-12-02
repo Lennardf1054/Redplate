@@ -4,7 +4,7 @@
   {% if my_orders %}
     {% for order in my_orders %}
       <div class="order-line">
-        <a href="/order/{{ order.order_no }}"><strong>#{{ order.order_no }}</strong></a>
+        <a href="/order/{{ order.order_no }}"><strong>Queue #{{ order.queue_no }}</strong></a> <small>(Order ID #{{ order.order_no }})</small>
         <span class="pill">{{ order.status }}</span><br>
         <small>{{ order.shop_name }}: {{ order.items_text }}</small>
       </div>
