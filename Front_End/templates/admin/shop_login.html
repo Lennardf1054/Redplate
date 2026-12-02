@@ -6,10 +6,17 @@
     <a href="/admin/staff/shops" class="staff-brand login-brand">Redplate<span>.</span></a>
     <div class="staff-login-icon">🏪</div>
     <h1>{{ shop.name }}</h1>
-    <p>Sign in with your individual staff account.</p>
+    <p>Choose how you want to sign in.</p>
     <form action="{{ url_for('admin.shop_login', shop_id=shop.id) }}" method="post">
-      <label for="username">Staff username</label>
-      <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+      <label for="account_type">Sign in as</label>
+      <select id="account_type" name="account_type">
+        <option value="employee" selected>Employee</option>
+        <option value="manager">Shop Manager</option>
+      </select>
+      <div id="employee-username-field">
+        <label for="username">Staff username</label>
+        <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+      </div>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
       <button type="submit" class="staff-login-button">Sign in</button>
@@ -17,4 +24,21 @@
     <a href="/admin/staff/shops" class="staff-back-link">← Back to shop selection</a>
   </div>
 </div>
+<script>
+  (function () {
+    const role = document.getElementById("account_type");
+    const usernameField = document.getElementById("employee-username-field");
+    const username = document.getElementById("username");
+    const password = document.getElementById("password");
+    function updateLoginFields() {
+      const isEmployee = role.value === "employee";
+      usernameField.hidden = !isEmployee;
+      username.required = isEmployee;
+      username.disabled = !isEmployee;
+      password.placeholder = isEmployee ? "Enter your staff password" : "Enter the shop manager password";
+    }
+    role.addEventListener("change", updateLoginFields);
+    updateLoginFields();
+  })();
+</script>
 {% endblock %}
