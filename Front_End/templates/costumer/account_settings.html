@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Account Settings - Redplate{% endblock %}
+{% block nav %}
+  {% include "costumer/_nav.html" %}
+{% endblock %}
+{% block content %}
+  <section class="card" style="max-width:680px;margin:0 auto;">
+    <h2>Account Settings</h2>
+    <p>Update your profile information and password.</p>
+    <form method="post" action="{{ url_for('customer.account_settings') }}">
+      <label for="account-email">School email</label>
+      <input id="account-email" type="email" value="{{ profile.email }}" disabled>
+      <label for="full-name">Name</label>
+      <input id="full-name" name="full_name" type="text" maxlength="100" value="{{ profile.full_name }}" placeholder="Enter your name">
+      <label for="contact-info">Additional information</label>
+      <textarea id="contact-info" name="contact_info" maxlength="250" rows="3" placeholder="Optional contact details or other information">{{ profile.contact_info }}</textarea>
+      <hr>
+      <h3>Change password</h3>
+      {% if profile.has_password %}
+        <label for="current-password">Current password</label>
+        <input id="current-password" name="current_password" type="password" autocomplete="current-password">
+      {% else %}
+        <p>You signed in with Google and do not have a password set yet. You can create one below.</p>
+      {% endif %}
+      <label for="new-password">New password</label>
+      <input id="new-password" name="new_password" type="password" minlength="6" maxlength="100" autocomplete="new-password">
+      <small>Leave the password fields empty if you only want to update your profile. Passwords must contain at least 6 characters.</small>
+      <button type="submit" style="margin-top:16px;">Save changes</button>
+    </form>
+  </section>
+{% endblock %}
