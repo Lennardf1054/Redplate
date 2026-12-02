@@ -67,7 +67,10 @@ def create_tables():
                     total REAL NOT NULL,
                     created_at TEXT NOT NULL,
                     customer_email TEXT NOT NULL DEFAULT '',
-                    shop_id INTEGER NOT NULL DEFAULT 0
+                    shop_id INTEGER NOT NULL DEFAULT 0,
+                    customer_name TEXT NOT NULL DEFAULT '',
+                    contact_number TEXT NOT NULL DEFAULT '',
+                    order_source TEXT NOT NULL DEFAULT 'Online'
                 );
                 CREATE TABLE IF NOT EXISTS order_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -137,7 +140,9 @@ def _add_missing_columns(conn):
     wanted = {
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
-                   ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
+                   ("queue_no", "INTEGER NOT NULL DEFAULT 0"), ("customer_name", "TEXT NOT NULL DEFAULT ''), "
+                   ("contact_number", "TEXT NOT NULL DEFAULT ''), "
+                   ("order_source", "TEXT NOT NULL DEFAULT 'Online'")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''"),
                        ("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
         "order_items": [("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
@@ -327,7 +332,7 @@ def get_max_shop_queue_no(shop_id):
     return rows[0]["max_no"]
 
 
-def save_order(order_no, queue_no, table_no, status, priority, total, items, customer_email="", shop_id=0):
+def save_order(order_no, queue_no, table_no, status, priority, total, items, customer_email="", shop_id=0, customer_name="", contact_number="", order_source="Online"):
     """items = list of {"menu_item_id", "quantity", "price"}. Returns created_at."""
     created_at = datetime.now().isoformat(timespec="seconds")
     with closing(get_connection()) as conn:
@@ -340,9 +345,10 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
                     raise ValueError("Stock changed while you were checking out. Please review your cart and try again.")
             cur = conn.execute(
                 "INSERT INTO orders (order_no, table_no, status, priority, total, created_at, "
-                "customer_email, shop_id, queue_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "customer_email, shop_id, queue_no, customer_name, contact_number, order_source) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (order_no, str(table_no), status, priority, total, created_at,
-                 customer_email, shop_id, queue_no),
+                 customer_email, shop_id, queue_no, customer_name, contact_number, order_source),
             )
             order_id = cur.lastrowid
             for item in items:
@@ -418,7 +424,7 @@ def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
     orders = _query(
         "SELECT id, order_no, table_no, status, priority, total, created_at, customer_email, "
-        "shop_id, queue_no FROM orders"
+        "shop_id, queue_no, customer_name, contact_number, order_source FROM orders"
     )
     for order in orders:
         order["items"] = _query(
