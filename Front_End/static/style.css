@@ -1561,3 +1561,32 @@ body:has(.shop-admin-layout) > .shop-admin-layout {
 body:has(.shop-admin-layout) .shop-admin-main {
   background: transparent !important;
 }
+
+
+/* FINAL OVERRIDE — shop staff/manager dashboard canvas.
+   This must win over the earlier global campus-photo wallpaper rules. */
+body:has(.shop-admin-sidebar) {
+  background: #fff1f2 !important;
+  background-image: none !important;
+}
+body:has(.shop-admin-sidebar)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  background-repeat: repeat !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.shop-admin-sidebar) > .shop-admin-layout,
+body:has(.shop-admin-sidebar) .shop-admin-main {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
