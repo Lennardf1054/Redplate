@@ -1811,3 +1811,51 @@ html body:has(.customer-layout):not(:has(.shops-page)) > .customer-layout {
       23px 23px, 100% 100% !important;
   }
 }
+
+
+/* Frontend-work branch: staff/admin pages use the same pink dotted canvas
+   as the customer pages instead of the legacy campus-photo wallpaper. */
+html body:has(.shop-admin-layout)::before,
+html body:has(.staff-layout)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+html body:has(.shop-admin-layout),
+html body:has(.staff-layout) {
+  background: #fff8f8 !important;
+  background-image: none !important;
+}
+
+html body:has(.shop-admin-layout) .shop-admin-main,
+html body:has(.staff-layout) .staff-main {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 100vh;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+
+@media (max-width: 800px) {
+  html body:has(.shop-admin-layout) .shop-admin-main,
+  html body:has(.staff-layout) .staff-main {
+    background-size:
+      100% 100%, 100% 100%, 100% 100%, 100% 100%,
+      23px 23px, 100% 100% !important;
+  }
+}
