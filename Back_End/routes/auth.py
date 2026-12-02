@@ -70,12 +70,19 @@ def register():
         return redirect(url_for("customer.shops"))
     if request.method == "POST":
         try:
-            email = service.register_student(request.form.get("email", ""), request.form.get("password", ""))
+            email = service.register_student(
+                request.form.get("email", ""),
+                request.form.get("password", ""),
+                request.form.get("full_name", ""),
+                request.form.get("contact_number", ""),
+            )
             session["student"] = email
             return redirect(url_for("customer.shops"))
         except ValueError as error:
             flash(str(error), "error")
-    return render_template("costumer/register.html", domain=config.ALLOWED_EMAIL_DOMAIN)
+    return render_template("costumer/register.html", domain=config.ALLOWED_EMAIL_DOMAIN,
+                           google_ready=config.GOOGLE_ENABLED,
+                           form_data=request.form if request.method == "POST" else {})
 
 
 @auth_bp.route("/auth/password", methods=["POST"])
