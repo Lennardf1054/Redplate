@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add Shop - Redplate{% endblock %}
+{% block nav %}
+  {% include "admin/_nav.html" %}
+{% endblock %}
+{% block content %}
+  <h2>Add a Shop</h2>
+  <section class="card" style="max-width:680px;padding:24px;">
+    <p>Create a shop and its login account. The new shop will automatically appear under Current Shops.</p>
+    <form action="{{ url_for('admin.add_shop') }}" method="post" enctype="multipart/form-data">
+      <label for="shop-name">Shop name</label>
+      <input id="shop-name" type="text" name="name" placeholder="Shop name" maxlength="40" required>
+      <label for="shop-password">Shop password (6+ characters)</label>
+      <input id="shop-password" type="password" name="password" placeholder="Shop password" minlength="6" required>
+      <label for="shop-image">Shop photo</label>
+      <input id="shop-image" type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      <button type="submit">Add Shop</button>
+    </form>
+    <p style="margin-top:14px;color:var(--muted);">After adding the shop, give its staff the shop name and password so they can sign in.</p>
+  </section>
+{% endblock %}
