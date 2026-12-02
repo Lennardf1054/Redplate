@@ -29,15 +29,25 @@ def test_app():
         import app as app_module                             # app.py loads the data on import
         from Back_End.routes import auth
         flask_app = app_module.app
+        from Back_End import service
+
+        # Create isolated test shops instead of relying on production demo seed data.
+        shop1_id = service.add_shop("Test Shop One", shop_password)
+        shop2_id = service.add_shop("Test Shop Two", shop_password)
+        service.add_menu_item(shop1_id, "Chicken Adobo", "Meals", 60, 10)
+        service.add_menu_item(shop1_id, "Pancit Canton", "Meals", 35, 5)
+        service.add_menu_item(shop1_id, "Plain Rice", "Meals", 10, 30)
+        service.add_menu_item(shop2_id, "Iced Tea", "Drinks", 20, 0)
+        service.add_menu_item(shop2_id, "Fried Banana", "Snacks", 15, 20)
+        service.add_menu_item(shop2_id, "Halo-Halo", "Snacks", 45, 8)
 
         # Keep shop-hour behavior deterministic: cart and checkout tests must not
         # depend on the real clock or the day the test suite is run.
-        from Back_End import service
         always_open = {
             day: {"open": True, "opening": "00:00", "closing": "23:59"}
             for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
         }
-        for shop_id in (1, 2):
+        for shop_id in (shop1_id, shop2_id):
             db.save_shop_settings(shop_id, always_open, False, 15, "")
 
         juan = flask_app.test_client()
@@ -62,7 +72,7 @@ def test_app():
 
         # ---- the shops page ----
         html = page(juan.get("/shops"))
-        assert "Julies" in html and "Potato Corner" in html and "My Orders" in html
+        assert "Test Shop One" in html and "Test Shop Two" in html and "My Orders" in html
         assert juan.get("/shop/999").status_code == 404
 
         # ---- a shop page: menu on the left, cart and orders in the sidebar ----
@@ -96,16 +106,16 @@ def test_app():
         box = page(juan.post("/shop/1/checkout", data={"urgent": "on"}, headers=AJAX))
         assert "Order #1 placed" in box and "Your cart is empty" in box
         orders = page(juan.get("/shop/1/orders-box"))
-        assert "#1" in orders and "Pending" in orders and "Mang Tomas Kitchen" in orders
+        assert "#1" in orders and "Pending" in orders and "Test Shop One" in orders
         assert "#1" in page(juan.get("/shop/2"))                              # sidebar shows every shop's orders
         html = page(juan.get("/order/1"))
-        assert "Order #1" in html and "Mang Tomas Kitchen" in html and 'step active">Pending' in html
+        assert "Order #1" in html and "Test Shop One" in html and 'step active">Pending' in html
         juan.post("/shop/2/cart/add/5", headers=AJAX)                          # Fried Banana
         response = juan.post("/shop/2/checkout", data={})       # no JavaScript
         assert response.status_code == 302 and response.headers["Location"].endswith("/shop/2")
         assert "Order #2 placed" in page(juan.get("/shop/2"))
         html = page(juan.get("/my-orders"))
-        assert "Mang Tomas Kitchen" in html and "Sip and Snack" in html
+        assert "Test Shop One" in html and "Test Shop Two" in html
         assert juan.get("/order/999").status_code == 404
         assert juan.get("/nope").status_code == 404
 
@@ -169,7 +179,7 @@ def test_app():
         # ---- staff login: every shop has its own password ----
         staff1 = flask_app.test_client()
         html = page(staff1.get("/admin/login"))
-        assert "Mang Tomas Kitchen" in html and "Sip and Snack" in html and "Canteen manager" in html
+        assert "Test Shop One" in html and "Test Shop Two" in html and "Canteen manager" in html
         for url in ("/admin/dashboard", "/admin/orders", "/admin/menu", "/admin/reports",
                     "/admin/dashboard/live", "/admin/shops"):
             response = staff1.get(url)
@@ -187,7 +197,7 @@ def test_app():
         # ---- shop 1 staff: dashboard and status ----
         html = page(staff1.get("/admin/dashboard"))
         assert "Next to serve" in html and "#1" in html and "URGENT" in html
-        assert "2x Chicken Adobo" in html and "Mang Tomas Kitchen" in html
+        assert "2x Chicken Adobo" in html and "Test Shop One" in html
         assert "#2" not in html                                             # order 2 belongs to shop 2
         assert "Mark Preparing" in page(staff1.get("/admin/dashboard/live"))
         assert "Cannot change" in page(staff1.post(
@@ -203,7 +213,7 @@ def test_app():
         response = staff2.post("/admin/login", data={"account": "2", "password": shop_password})
         assert response.headers["Location"].endswith("/admin/dashboard")
         html = page(staff2.get("/admin/dashboard"))
-        assert "Sip and Snack" in html and "#2" in html and "#1" not in html
+        assert "Test Shop Two" in html and "#2" in html and "#1" not in html
         assert "not found" in page(staff2.post(
             "/admin/orders/1/status", data={"status": "Preparing"}, follow_redirects=True))
         assert "No order found" in page(staff2.get("/admin/orders?order_id=1"))
@@ -249,7 +259,7 @@ def test_app():
         assert response.status_code == 302 and response.headers["Location"].endswith("/admin/shops")
         assert manager.get("/admin/dashboard").headers["Location"].endswith("/admin/shops")   # not a shop
         html = page(manager.get("/admin/shops"))
-        assert "Mang Tomas Kitchen" in html and "Add a shop" in html
+        assert "Test Shop One" in html and "Add a shop" in html
         assert "Shop added" in page(manager.post(
             "/admin/shops", data={"name": "Rice Bowl", "password": "ricebowl1"}, follow_redirects=True))
         assert "Rice Bowl" in page(manager.get("/admin/shops"))
