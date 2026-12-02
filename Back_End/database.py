@@ -96,6 +96,7 @@ def create_tables():
                 );
                 CREATE TABLE IF NOT EXISTS student_accounts (
                     email TEXT PRIMARY KEY COLLATE NOCASE,
+                    password_hash TEXT,
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS staff_accounts (
@@ -117,8 +118,9 @@ def _add_missing_columns(conn):
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
                    ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
-        "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
+        "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT '')],
     }
+    wanted["student_accounts"] = [("password_hash", "TEXT")]
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
         for name, definition in columns:
@@ -391,9 +393,32 @@ def get_admin(username):
 
 # ---------- STUDENT AND INDIVIDUAL STAFF ACCOUNTS ----------
 
-def register_student(email):
-    _execute("INSERT OR IGNORE INTO student_accounts (email, created_at) VALUES (?, ?)",
-             (email, datetime.now().isoformat(timespec="seconds")))
+def register_student(email, password_hash=None):
+    _execute("INSERT INTO student_accounts (email, password_hash, created_at) VALUES (?, ?, ?) "
+             "ON CONFLICT(email) DO UPDATE SET password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash)",
+             (email, password_hash, datetime.now().isoformat(timespec="seconds")))
+
+
+def get_student_account(email):
+    rows = _query("SELECT email, password_hash FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
+    return rows[0] if rows else None
+
+
+def load_student_accounts():
+    return _query("SELECT email, created_at, CASE WHEN password_hash IS NULL THEN 0 ELSE 1 END AS has_password "
+                  "FROM student_accounts ORDER BY email COLLATE NOCASE")
+
+
+def set_student_password(email, password_hash):
+    cur = _execute("UPDATE student_accounts SET password_hash=? WHERE email=? COLLATE NOCASE", (password_hash, email))
+    if cur.rowcount == 0:
+        raise KeyError(email)
+
+
+def set_staff_password(staff_id, password_hash):
+    cur = _execute("UPDATE staff_accounts SET password_hash=? WHERE id=?", (password_hash, staff_id))
+    if cur.rowcount == 0:
+        raise KeyError(staff_id)
 
 
 def add_staff_account(username, password_hash, shop_id):
@@ -409,7 +434,7 @@ def get_staff_account(username):
 
 
 def load_staff_accounts():
-    return _query("SELECT a.id, a.username, a.shop_id, a.is_active, s.name AS shop_name "
+    return _query("SELECT a.id, a.username, a.shop_id, a.is_active, a.created_at, s.name AS shop_name "
                   "FROM staff_accounts a JOIN shops s ON s.id=a.shop_id ORDER BY a.username COLLATE NOCASE")
 
 
