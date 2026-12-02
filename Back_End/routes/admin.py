@@ -266,7 +266,10 @@ def shop_login(shop_id):
         password = request.form.get("password", "")
         if account_type == "manager":
             if service.check_shop_login(shop_id, password):
+                was_staff_admin = bool(session.get("staff_admin"))
                 session.clear()
+                if was_staff_admin:
+                    session["staff_admin"] = True
                 session["shop_manager"] = True
                 session["shop_id"] = shop_id
                 session["shop_name"] = shop["name"]
@@ -276,7 +279,10 @@ def shop_login(shop_id):
             username = request.form.get("username", "").strip()
             account = service.authenticate_shop_staff(shop_id, username, password)
             if account:
+                was_staff_admin = bool(session.get("staff_admin"))
                 session.clear()
+                if was_staff_admin:
+                    session["staff_admin"] = True
                 session["staff_account_id"] = account["id"]
                 session["staff_username"] = account["username"]
                 session["staff_display_name"] = account["display_name"]
