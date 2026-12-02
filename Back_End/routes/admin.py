@@ -445,12 +445,13 @@ def orders(shop_id):
     else:
         shop_orders = service.all_orders(shop_id)
         order = next((item for item in shop_orders
-                      if item["display_order_id"].lower() == search.lower()), None)
+                      if item["display_order_id"].lower() == search.lower()
+                      or str(item["queue_no"]) == search), None)
         if order is None and search.isdecimal() and len(search) <= 9:
             order = service.find_shop_order(shop_id, int(search))
         orders_to_show = [order] if order else []
         if not order:
-            message = "No order found. Search using its ID (for example M12)."
+            message = "No order found. Search using its queue number or order ID."
     return render_template("admin/orders.html", orders=orders_to_show, message=message)
 
 
