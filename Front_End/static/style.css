@@ -1811,6 +1811,8 @@ html body:has(.customer-layout):not(:has(.shops-page)) > .customer-layout {
       100% 100%, 100% 100%, 100% 100%, 100% 100%,
       23px 23px, 100% 100% !important;
   }
+}
+
 /* Responsive customer layout and shops homepage safeguards */
 @media (max-width: 1100px) {
   .customer-layout {
