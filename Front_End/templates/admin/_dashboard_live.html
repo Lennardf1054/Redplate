@@ -10,8 +10,7 @@
 {% set status_groups = [
   ("Pending", "New orders awaiting preparation"),
   ("Preparing", "Orders currently being prepared"),
-  ("Ready", "Orders ready for customer pickup"),
-  ("Served", "Completed orders")
+  ("Ready", "Orders ready for customer pickup")
 ] %}
 {% for status, description in status_groups %}
   {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
