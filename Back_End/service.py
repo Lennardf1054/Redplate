@@ -619,13 +619,14 @@ def _check_table_no(table_no):
     return str(int(table_no))
 
 
-def place_order(email, shop_id, table_no, urgent=False):
+def place_order(email, shop_id, table_no=None, urgent=False):
     """Turn this student's cart for this shop into an order. Returns the new order number."""
     global _next_order_no
     _get_shop(shop_id)
     if not _shop_status(shop_id)["accepting_orders"]:
         raise ValueError("This shop is currently closed and cannot accept new orders.")
-    table_no = _check_table_no(table_no)
+    # Table numbers are no longer part of the pickup workflow.
+    table_no = ""
     key = _cart_key(email, shop_id)
     if not _carts.contains(key) or _carts.get(key).is_empty():
         raise ValueError("Your cart is empty")
