@@ -873,23 +873,28 @@ def customer_favorites(email):
     return {"shops": shops, "foods": foods}
 
 def top_best_sellers(limit=3):
-    """Rank foods by customer ratings, not by quantity sold."""
+    """Show up to three available foods, ranking rated foods first without hiding unrated items."""
     averages = {row["item_id"]: row for row in db.load_item_rating_averages()}
     ranked = []
     for item_id, item in _menu.items():
-        stats = averages.get(item_id)
-        if not stats or not stats["rating_count"]:
+        if not item.get("is_available") or item.get("stock", 0) <= 0:
             continue
         shop = _shops.get(item["shop_id"]) if _shops.contains(item["shop_id"]) else None
         if shop is None:
             continue
+        stats = averages.get(item_id, {})
+        rating_count = int(stats.get("rating_count", 0) or 0)
+        average_rating = round(float(stats["average_rating"]), 1) if rating_count else None
         ranked.append({"item_id": item_id, "name": item["name"], "shop_id": item["shop_id"],
                        "shop_name": shop["name"], "image_path": item.get("image_path", ""),
-                       "average_rating": round(float(stats["average_rating"]), 1),
-                       "rating_count": stats["rating_count"]})
-    ranked.sort(key=lambda item: (-item["average_rating"], -item["rating_count"], item["name"].lower()))
+                       "average_rating": average_rating, "rating_count": rating_count})
+    ranked.sort(key=lambda item: (
+        item["rating_count"] == 0,
+        -(item["average_rating"] or 0),
+        -item["rating_count"],
+        item["name"].lower()
+    ))
     return ranked[:max(0, int(limit))]
-
 
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""
