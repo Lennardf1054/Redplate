@@ -6,11 +6,13 @@
     <a href="/admin/staff/shops" class="staff-brand login-brand">Redplate<span>.</span></a>
     <div class="staff-login-icon">🏪</div>
     <h1>{{ shop.name }}</h1>
-    <p>Enter this shop's staff password to continue.</p>
+    <p>Sign in with your individual staff account.</p>
     <form action="{{ url_for('admin.shop_login', shop_id=shop.id) }}" method="post">
-      <label for="password">Shop password</label>
-      <input id="password" name="password" type="password" placeholder="Enter shop password" autocomplete="current-password" required>
-      <button type="submit" class="staff-login-button">Open shop</button>
+      <label for="username">Staff username</label>
+      <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button type="submit" class="staff-login-button">Sign in</button>
     </form>
     <a href="/admin/staff/shops" class="staff-back-link">← Back to shop selection</a>
   </div>
