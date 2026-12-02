@@ -727,6 +727,9 @@ def _order_view(order):
     display_order_id = weekday_letter + str(db.get_daily_order_sequence(order["order_no"]))
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
+    customer = db.get_student_account(order.get("customer_email", "")) or {}
+    customer_name = customer.get("full_name") or order.get("customer_email", "")
+    subtotal = sum(float(line["price"]) * int(line["quantity"]) for line in order["items"])
     # Queue positions represent only orders already accepted and being prepared.
     # Pending orders are not in the active preparation line yet.
     active = [candidate for candidate in _order_list
@@ -752,8 +755,13 @@ def _order_view(order):
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
         "items": [{"menu_item_id": line["menu_item_id"], "name": line["name"], "quantity": line["quantity"],
+                   "price": _tidy(line["price"]), "line_total": _tidy(float(line["price"]) * int(line["quantity"])),
                    "rating": db.get_order_item_rating(order["id"], line["menu_item_id"], order.get("customer_email", ""))}
                   for line in order["items"]],
+        "customer_name": customer_name,
+        "created_at": order["created_at"],
+        "subtotal": _tidy(subtotal),
+        "tax": 0,
     }
 
 
