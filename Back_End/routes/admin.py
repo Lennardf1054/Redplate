@@ -262,18 +262,28 @@ def shop_login(shop_id):
         flash("That shop does not exist")
         return redirect(url_for("admin.staff_shops"))
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        account_type = request.form.get("account_type", "employee")
         password = request.form.get("password", "")
-        account = service.authenticate_shop_staff(shop_id, username, password)
-        if account:
-            session.clear()
-            session["staff_account_id"] = account["id"]
-            session["staff_username"] = account["username"]
-            session["staff_display_name"] = account["display_name"]
-            session["shop_id"] = shop_id
-            session["shop_name"] = shop["name"]
-            return redirect(url_for("admin.dashboard"))
-        flash("Incorrect staff username or password, or this account belongs to another shop.")
+        if account_type == "manager":
+            if service.check_shop_login(shop_id, password):
+                session.clear()
+                session["shop_manager"] = True
+                session["shop_id"] = shop_id
+                session["shop_name"] = shop["name"]
+                return redirect(url_for("admin.dashboard"))
+            flash("Incorrect shop manager password.")
+        else:
+            username = request.form.get("username", "").strip()
+            account = service.authenticate_shop_staff(shop_id, username, password)
+            if account:
+                session.clear()
+                session["staff_account_id"] = account["id"]
+                session["staff_username"] = account["username"]
+                session["staff_display_name"] = account["display_name"]
+                session["shop_id"] = shop_id
+                session["shop_name"] = shop["name"]
+                return redirect(url_for("admin.dashboard"))
+            flash("Incorrect staff username or password, or this account belongs to another shop.")
     return render_template("admin/shop_login.html", shop=shop)
 
 
@@ -371,6 +381,10 @@ def store_settings(shop_id):
     weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     settings = db.get_shop_settings(shop_id)
     shop = service.get_shop(shop_id)
+    can_manage_settings = bool(session.get("shop_manager"))
+    if not can_manage_settings:
+        return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays,
+                               shop=shop, can_manage_settings=False)
     if request.method == "POST":
         schedule = {}
         try:
