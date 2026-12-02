@@ -1372,3 +1372,104 @@ html body table td {
 .auth-login-card .auth-switch-link {
   color: #000 !important;
 }
+
+
+/* Redplate homepage hero: distinct red-and-white banner treatment. */
+.shops-page {
+  position: relative;
+  isolation: isolate;
+}
+.shops-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #a80f25 0%, #d71936 57.8%, #fff 58%, #fff 100%) !important;
+  border: 1px solid rgba(167, 15, 37, .18) !important;
+  box-shadow: 0 18px 42px rgba(100, 12, 30, .16) !important;
+}
+.shops-hero-copy {
+  max-width: min(54%, 540px);
+}
+.shops-hero .shops-eyebrow {
+  color: rgba(255,255,255,.82) !important;
+}
+.shops-hero h1,
+.shops-hero h1 span {
+  color: #fff !important;
+}
+.shops-hero p {
+  color: rgba(255,255,255,.88) !important;
+}
+.shops-hero .shops-hero-cta {
+  color: #a80f25 !important;
+  background: #fff !important;
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 7px 18px rgba(65, 0, 12, .18) !important;
+}
+.shops-hero .shops-hero-cta:hover {
+  color: #7e0a1b !important;
+  background: #fff2f3 !important;
+}
+.shops-hero-orbit {
+  border-color: rgba(195, 16, 45, .2) !important;
+}
+.shops-orbit-one {
+  background: rgba(255,255,255,.72) !important;
+}
+.shops-orbit-two {
+  border-color: rgba(195, 16, 45, .28) !important;
+}
+.shops-hero-food {
+  background: linear-gradient(145deg, #fff 0%, #ffe8eb 100%) !important;
+  border: 1px solid rgba(195,16,45,.12);
+  box-shadow: 0 18px 34px rgba(80, 10, 24, .16) !important;
+}
+.shops-floating-food {
+  border: 1px solid rgba(195,16,45,.10);
+  box-shadow: 0 10px 24px rgba(80,10,24,.14) !important;
+}
+
+/* Scroll-linked curved line inspired by the supplied CICS reference video. */
+.shops-scroll-line {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.shops-scroll-line-shadow,
+.shops-scroll-line-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shops-scroll-line-shadow {
+  stroke: rgba(167, 15, 37, .28);
+  stroke-width: 8;
+}
+.shops-scroll-line-path {
+  stroke: rgba(255,255,255,.96);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 1px 2px rgba(90, 0, 15, .22));
+}
+.shops-hero-copy,
+.shops-hero-art {
+  z-index: 4;
+}
+@media (max-width: 1000px) {
+  .shops-hero {
+    background: linear-gradient(118deg, #a80f25 0%, #d71936 68%, #fff 68.2%, #fff 100%) !important;
+  }
+}
+@media (max-width: 700px) {
+  .shops-hero {
+    background: linear-gradient(145deg, #a80f25 0%, #d71936 72%, #fff 72.2%, #fff 100%) !important;
+  }
+  .shops-hero-copy {
+    max-width: 100%;
+  }
+  .shops-scroll-line-path {
+    stroke-width: 3;
+  }
+}
