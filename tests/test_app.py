@@ -81,11 +81,8 @@ def test_app():
         assert "Your cart is empty" in page(juan.get("/shop/2"))              # carts are per shop
 
         # ---- checkout ----
-        assert "Table number must be" in page(
-            juan.post("/shop/1/checkout", data={"table_no": "0"}, headers=AJAX))
-        assert "Table number must be" in page(
-            juan.post("/shop/1/checkout", data={"table_no": "abc"}, headers=AJAX))
-        box = page(juan.post("/shop/1/checkout", data={"table_no": "5", "urgent": "on"}, headers=AJAX))
+        # Table numbers are no longer collected; checkout works without one.
+        box = page(juan.post("/shop/1/checkout", data={"urgent": "on"}, headers=AJAX))
         assert "Order #1 placed" in box and "Your cart is empty" in box
         orders = page(juan.get("/shop/1/orders-box"))
         assert "#1" in orders and "Pending" in orders and "Mang Tomas Kitchen" in orders
@@ -93,7 +90,7 @@ def test_app():
         html = page(juan.get("/order/1"))
         assert "Order #1" in html and "Mang Tomas Kitchen" in html and 'step active">Pending' in html
         juan.post("/shop/2/cart/add/5", headers=AJAX)                          # Fried Banana
-        response = juan.post("/shop/2/checkout", data={"table_no": "6"})       # no JavaScript
+        response = juan.post("/shop/2/checkout", data={})       # no JavaScript
         assert response.status_code == 302 and response.headers["Location"].endswith("/shop/2")
         assert "Order #2 placed" in page(juan.get("/shop/2"))
         html = page(juan.get("/my-orders"))
