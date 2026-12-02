@@ -2059,3 +2059,35 @@ html body:has(.staff-layout) .staff-main {
       23px 23px, 100% 100% !important;
   }
 }
+
+/* Login pages always retain the original sharp campus-photo wallpaper.
+   This override is intentionally placed after dashboard background rules. */
+html body:has(.auth-login-card),
+html body:has(.staff-login-wrap),
+html body:has(.staff-login-card) {
+  background-color: #ffb9b8 !important;
+  background-image: none !important;
+}
+html body:has(.auth-login-card)::before,
+html body:has(.staff-login-wrap)::before,
+html body:has(.staff-login-card)::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -2px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat !important;
+  filter: none !important;
+  transform: none !important;
+}
+html body:has(.auth-login-card) > .topbar,
+html body:has(.auth-login-card) > .container,
+html body:has(.staff-login-wrap) > .topbar,
+html body:has(.staff-login-wrap) > .container,
+html body:has(.staff-login-card) > .topbar,
+html body:has(.staff-login-card) > .container {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
