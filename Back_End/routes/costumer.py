@@ -288,7 +288,7 @@ def rate_order_item(order_no, item_id):
         flash("Thank you for rating this food!", "success")
     except ValueError as error:
         flash(str(error), "error")
-    return redirect(url_for("customer.my_orders"))
+    return redirect(url_for("customer.purchase_history"))
 
 
 @customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
