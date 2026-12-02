@@ -51,7 +51,7 @@ def test_app():
 
         # ---- the shops page ----
         html = page(juan.get("/shops"))
-        assert "Mang Tomas Kitchen" in html and "Sip and Snack" in html and "My Orders" in html
+        assert "Julies" in html and "Potato Corner" in html and "My Orders" in html
         assert juan.get("/shop/999").status_code == 404
 
         # ---- a shop page: menu on the left, cart and orders in the sidebar ----
