@@ -1,6 +1,6 @@
 <div class="inline-nav">
   {% if session.get("manager") %}
-    {% if session.get("staff_admin") %}<a href="/admin/staff/return-from-manager"><span class="staff-nav-icon" aria-hidden="true">‹</span><span>Back to Staff Admin</span></a>{% endif %}
+    <a href="/admin/staff/return-from-manager"><span class="staff-nav-icon" aria-hidden="true">‹</span><span>Back to Staff Admin</span></a>
     <a href="/admin/shops">Shops</a>
     <a href="/admin/accounts/staff/create">Create Staff Account</a>
     <a href="/admin/accounts">Account Directory</a>
