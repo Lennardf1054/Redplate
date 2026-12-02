@@ -6,9 +6,9 @@
 {% endblock %}
 
 {% block content %}
-  <h2>Menu and Stock Management</h2>
+  <div class="shop-page-heading"><div><span class="shop-eyebrow">YOUR FOOD CATALOG</span><h2>Menu & Stock</h2><p>Keep your items, prices, and availability up to date.</p></div><div class="shop-heading-mark">✦</div></div>
 
-  <h3>Add New Item</h3>
+  <section class="shop-report-panel shop-menu-create"><div class="shop-panel-heading"><div><span class="shop-eyebrow">GROW YOUR MENU</span><h3>Add a new item</h3></div></div>
   <form action="/admin/menu" method="post" enctype="multipart/form-data">
     <input type="text" name="name" placeholder="Item name" required>
     <select name="category">
@@ -22,10 +22,10 @@
     <label>Menu photo <input class="menu-image-input" type="file" name="item_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
     <span class="menu-image-filename" aria-live="polite">No photo selected</span>
     <button type="submit">Add</button>
-  </form>
+  </form></section>
 
-  <h3>Current Menu</h3>
-  <table class="redplate-table">
+  <div class="shop-panel-heading shop-menu-list-heading"><div><span class="shop-eyebrow">ITEM MANAGEMENT</span><h3>Current menu</h3></div></div>
+  <table class="redplate-table shop-menu-table">
     <tr>
       <th>ID</th>
       <th>Name</th>
