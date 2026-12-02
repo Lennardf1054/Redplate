@@ -93,44 +93,110 @@
 
 
 <script>
-/* Draw the homepage line from the burger's outer rim to the page's bottom edge. */
+/* Draw a responsive scroll line that loops around the burger's outer rim. */
 document.addEventListener('DOMContentLoaded', function () {
   const page = document.querySelector('.shops-page');
+  const svg = page && page.querySelector('.shops-scroll-line');
   const line = page && page.querySelector('.shops-scroll-line-path');
   const shadow = page && page.querySelector('.shops-scroll-line-shadow');
-  if (!page || !line) return;
+  const orbit = page && page.querySelector('.shops-orbit-one');
+  if (!page || !svg || !line || !orbit) return;
 
-  const length = line.getTotalLength();
-  [line, shadow].filter(Boolean).forEach(function (path) {
-    path.style.strokeDasharray = length;
-    path.style.strokeDashoffset = length;
-  });
-
+  let totalLength = 0;
+  let rimLength = 0;
+  let targetLength = 0;
+  let currentLength = 0;
   let framePending = false;
-  function updateScrollLine() {
+
+  function setStrokeLength(value) {
+    const offset = Math.max(0, totalLength - value);
+    line.style.strokeDashoffset = offset;
+    if (shadow) shadow.style.strokeDashoffset = offset;
+  }
+
+  function buildLine() {
+    const pageRect = page.getBoundingClientRect();
+    const rimRect = orbit.getBoundingClientRect();
+    const width = Math.max(1, page.clientWidth);
+    const height = Math.max(1, page.scrollHeight);
+    const cx = rimRect.left - pageRect.left + rimRect.width / 2;
+    const cy = rimRect.top - pageRect.top + rimRect.height / 2;
+    const rx = rimRect.width / 2 + 12;
+    const ry = rimRect.height / 2 + 12;
+    const k = 0.5522848;
+    const right = cx + rx;
+
+    /* One continuous clockwise ellipse, followed by a flowing S-curve. */
+    const d = [
+      'M', right, cy,
+      'C', right, cy + ry * k, cx + rx * k, cy + ry, cx, cy + ry,
+      'C', cx - rx * k, cy + ry, cx - rx, cy + ry * k, cx - rx, cy,
+      'C', cx - rx, cy - ry * k, cx - rx * k, cy - ry, cx, cy - ry,
+      'C', cx + rx * k, cy - ry, right, cy - ry * k, right, cy,
+      'C', right + rx * .42, cy + ry * 1.45, width * .78, height * .22, width * .63, height * .29,
+      'C', width * .49, height * .37, width * .18, height * .42, width * .12, height * .51,
+      'C', width * .06, height * .59, width * .30, height * .65, width * .57, height * .70,
+      'C', width * .84, height * .75, width * .96, height * .81, width * .84, height * .86,
+      'C', width * .68, height * .92, width * .36, height * .96, width * .10, height * .99
+    ].join(' ');
+
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    line.setAttribute('d', d);
+    if (shadow) shadow.setAttribute('d', d);
+
+    totalLength = line.getTotalLength();
+    /* Ramanujan's ellipse approximation gives the length of the burger rim loop. */
+    rimLength = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+    rimLength = Math.min(rimLength, totalLength);
+
+    [line, shadow].filter(Boolean).forEach(function (path) {
+      path.style.strokeDasharray = totalLength;
+      path.style.strokeDashoffset = totalLength;
+    });
+
+    updateTarget();
+    currentLength = targetLength;
+    setStrokeLength(currentLength);
+  }
+
+  function updateTarget() {
     const pageTop = page.getBoundingClientRect().top + window.scrollY;
     const scrollRange = Math.max(1, page.offsetHeight - window.innerHeight);
     const progress = Math.max(0, Math.min(1, (window.scrollY - pageTop) / scrollRange));
-    const offset = length * (1 - progress);
-    line.style.strokeDashoffset = offset;
-    if (shadow) shadow.style.strokeDashoffset = offset;
 
-    /* Fade the finished stroke away right at the bottom of the homepage. */
-    const fade = Math.max(0, Math.min(1, (1 - progress) / 0.035));
-    line.style.opacity = fade;
-    if (shadow) shadow.style.opacity = fade;
-    framePending = false;
+    /* Finish the rim loop within the first 5.5% of the page scroll. */
+    const rimProgress = Math.min(1, progress / 0.055);
+    const tailProgress = Math.max(0, (progress - 0.055) / 0.945);
+    targetLength = rimLength * rimProgress + (totalLength - rimLength) * tailProgress;
+    targetLength = Math.max(0, Math.min(totalLength, targetLength));
+  }
+
+  function animateStroke() {
+    const difference = targetLength - currentLength;
+    if (Math.abs(difference) < 0.65) {
+      currentLength = targetLength;
+      setStrokeLength(currentLength);
+      framePending = false;
+      return;
+    }
+    currentLength += difference * 0.18;
+    setStrokeLength(currentLength);
+    window.requestAnimationFrame(animateStroke);
   }
 
   function requestUpdate() {
+    updateTarget();
     if (framePending) return;
     framePending = true;
-    window.requestAnimationFrame(updateScrollLine);
+    window.requestAnimationFrame(animateStroke);
   }
 
-  updateScrollLine();
+  buildLine();
   window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', requestUpdate);
+  window.addEventListener('resize', buildLine);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(buildLine).observe(page);
+  }
 });
 </script>
 
