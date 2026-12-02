@@ -654,7 +654,8 @@ def place_order(email, shop_id, table_no=None, urgent=False):
         if not item["is_available"] or qty > item["stock"]:
             raise ValueError(f'Not enough stock for {item["name"]}')
         lines.append({"menu_item_id": item_id, "name": item["name"],
-                      "quantity": qty, "price": item["price"]})
+                      "quantity": qty, "price": item["price"],
+                      "prep_time_varies": bool(item.get("prep_time_varies", False))})
         total += item["price"] * qty
 
     order_no = _next_order_no
