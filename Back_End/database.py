@@ -118,7 +118,7 @@ def _add_missing_columns(conn):
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
                    ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
-        "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT '')],
+        "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
     wanted["student_accounts"] = [("password_hash", "TEXT")]
     for table, columns in wanted.items():
