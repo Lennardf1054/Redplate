@@ -71,6 +71,25 @@ def menu():
     return redirect(url_for("customer.shops"))
 
 
+@customer_bp.route("/account-settings", methods=["GET", "POST"])
+@student_required
+def account_settings():
+    if request.method == "POST":
+        try:
+            service.update_student_profile(
+                _email(),
+                request.form.get("full_name", ""),
+                request.form.get("contact_info", ""),
+                request.form.get("current_password", ""),
+                request.form.get("new_password", ""),
+            )
+            flash("Account settings saved successfully.", "success")
+        except ValueError as error:
+            flash(str(error), "error")
+        return redirect(url_for("customer.account_settings"))
+    return render_template("costumer/account_settings.html", profile=service.student_profile(_email()))
+
+
 @customer_bp.route("/shops")
 @student_required
 def shops():
