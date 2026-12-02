@@ -331,6 +331,16 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
     return created_at
 
 
+def get_daily_order_sequence(order_no):
+    rows = _query("SELECT created_at FROM orders WHERE order_no=?", (order_no,))
+    if not rows:
+        return 1
+    order_date = rows[0]["created_at"][:10]
+    count = _query("SELECT COUNT(*) AS n FROM orders WHERE substr(created_at, 1, 10)=? AND order_no<=?",
+                   (order_date, order_no))
+    return count[0]["n"]
+
+
 def get_order_id(order_no):
     rows = _query("SELECT id FROM orders WHERE order_no=?", (order_no,))
     return rows[0]["id"] if rows else None
