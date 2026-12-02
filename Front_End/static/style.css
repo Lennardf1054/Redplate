@@ -1420,3 +1420,8 @@ html body table td {
 .staff-sidebar .sidebar-logout, .shop-admin-sidebar .sidebar-logout,
 .staff-sidebar .staff-side-footer, .shop-admin-sidebar .shop-admin-footer { margin-top:auto; padding-top:20px; }
 .sidebar-logout a { display:flex; align-items:center; gap:8px; text-decoration:none; }
+
+
+/* Consistent monochrome sidebar icons (Wingdings-independent SVGs). */
+.staff-nav-svg { width:20px; height:20px; flex:0 0 20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.staff-nav-icon { display:inline-flex; align-items:center; justify-content:center; width:20px; flex:0 0 20px; font-size:25px; line-height:1; font-family:Arial,sans-serif; }
