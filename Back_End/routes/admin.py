@@ -118,7 +118,7 @@ def staff_shops():
 def staff_accounts():
     if request.method == "POST":
         try:
-            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
+            service.create_staff_account(request.form.get("username", ""), request.form.get("display_name", ""), request.form.get("password", ""),
                                          request.form.get("shop_id", ""))
             flash("Staff account created successfully.", "success")
         except (ValueError, TypeError) as error:
@@ -262,16 +262,18 @@ def shop_login(shop_id):
         flash("That shop does not exist")
         return redirect(url_for("admin.staff_shops"))
     if request.method == "POST":
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        if service.check_shop_login(shop_id, password):
-            was_staff_admin = bool(session.get("staff_admin"))
+        account = service.authenticate_shop_staff(shop_id, username, password)
+        if account:
             session.clear()
-            if was_staff_admin:
-                session["staff_admin"] = True
+            session["staff_account_id"] = account["id"]
+            session["staff_username"] = account["username"]
+            session["staff_display_name"] = account["display_name"]
             session["shop_id"] = shop_id
             session["shop_name"] = shop["name"]
             return redirect(url_for("admin.dashboard"))
-        flash("Incorrect shop password")
+        flash("Incorrect staff username or password, or this account belongs to another shop.")
     return render_template("admin/shop_login.html", shop=shop)
 
 
