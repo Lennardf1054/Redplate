@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Create Staff Account - Redplate{% endblock %}
+{% block nav %}
+  {% include "admin/_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="staff-dashboard-header">
+  <p class="staff-eyebrow">CANTEEN MANAGER</p>
+  <h1>Create Staff Account</h1>
+  <p class="staff-subtitle">Create an individual login and assign the staff member to one of the current shops.</p>
+</div>
+<section class="card staff-create-card">
+  <form method="post" action="{{ url_for('admin.create_staff_account') }}" class="staff-create-form">
+    <div class="staff-create-field">
+      <label for="username">Staff username</label>
+      <input id="username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="off" placeholder="e.g. juan.santos" required>
+    </div>
+    <div class="staff-create-field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+    </div>
+    <div class="staff-create-field">
+      <label for="shop_id">Assign to shop</label>
+      <select id="shop_id" name="shop_id" required>
+        <option value="">Choose a shop</option>
+        {% for shop in shops %}<option value="{{ shop.id }}">{{ shop.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="staff-create-submit">Create Staff Account</button>
+  </form>
+</section>
+<style>
+.staff-create-card { max-width:620px; padding:26px; }
+.staff-create-form { display:flex; flex-direction:column; gap:20px; }
+.staff-create-field { display:flex; flex-direction:column; gap:8px; width:100%; }
+.staff-create-field label { font-weight:650; }
+.staff-create-field input, .staff-create-field select { width:100%; min-height:46px; box-sizing:border-box; }
+.staff-create-submit { align-self:flex-start; margin-top:4px; }
+@media(max-width:640px) { .staff-create-card { padding:18px; } .staff-create-submit { width:100%; } }
+</style>
+{% endblock %}
