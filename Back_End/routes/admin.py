@@ -268,18 +268,25 @@ def logout():
     return redirect(url_for("admin.manager_login" if was_manager else "admin.staff_login"))
 
 
-@admin_bp.route("/admin/shops", methods=["GET", "POST"])
+@admin_bp.route("/admin/shops", methods=["GET"])
 @manager_required
 def shops():
+    # This page is a live database-backed list of shops that currently exist.
+    return render_template("admin/shops.html", shops=service.list_shops())
+
+
+@admin_bp.route("/admin/shops/add", methods=["GET", "POST"])
+@manager_required
+def add_shop():
     if request.method == "POST":
         try:
             image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
             service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
             flash("Shop added. Its login account is ready.", "success")
+            return redirect(url_for("admin.shops"))
         except ValueError as error:
-            flash(str(error))
-        return redirect(url_for("admin.shops"))
-    return render_template("admin/shops.html", shops=service.list_shops())
+            flash(str(error), "error")
+    return render_template("admin/add_shop.html")
 
 
 @admin_bp.route("/admin/shops/<int:shop_id>/rename", methods=["POST"])
