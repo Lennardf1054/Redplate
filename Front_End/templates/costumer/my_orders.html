@@ -33,8 +33,12 @@
                 <input type="hidden" name="return_to" value="my-orders">
                 <button type="submit" class="cancel-order-button" onclick="return confirm('Cancel order #{{ order.order_no }}? Stock will be restored.');">Cancel Order</button>
               </form>
+            {% elif order.status == "Preparing" %}
+              <span class="order-action-note">Cancellation unavailable once preparation has started.</span>
+            {% elif order.status == "Ready" %}
+              <span class="order-action-note">Ready for pickup</span>
             {% else %}
-              —
+              <span class="order-action-note">Cancellation unavailable</span>
             {% endif %}
           </td>
         </tr>
