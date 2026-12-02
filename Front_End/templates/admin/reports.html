@@ -1,37 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Sales Report - QuickServe Admin{% endblock %}
-
-{% block nav %}
-  {% include "admin/_nav.html" %}
-{% endblock %}
-
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
 {% block content %}
-  <h2>Sales Report</h2>
-
-  <form action="/admin/reports" method="get">
-    <label for="sort">Sort by:</label>
-    <select name="sort" id="sort">
-      <option value="order_no" {% if sort_by == "order_no" %}selected{% endif %}>Order #</option>
-      <option value="total" {% if sort_by == "total" %}selected{% endif %}>Total</option>
-    </select>
-    <button type="submit">Apply</button>
-  </form>
-
-  <table class="redplate-table">
-    <tr>
-      <th>Order #</th>
-      <th>Items</th>
-      <th>Total</th>
-    </tr>
-    {% for order in orders %}
-      <tr>
-        <td>{{ order.display_order_id }}</td>
-        <td>{{ order.items_text }}</td>
-        <td>₱{{ order.total }}</td>
-      </tr>
-    {% endfor %}
-  </table>
-
-  <p><strong>Total sales: ₱{{ total_sales }}</strong></p>
-  <p>Served orders: {{ orders|length }}</p>
+  <div class="shop-page-heading"><div><span class="shop-eyebrow">PERFORMANCE SNAPSHOT</span><h2>Sales Report</h2><p>A clearer look at your completed orders and sales.</p></div><div class="shop-heading-mark">↗</div></div>
+  <div class="shop-report-summary">
+    <article class="shop-report-tile report-sales"><span>Total sales</span><strong>₱{{ total_sales }}</strong><small>From served orders</small><i>₱</i></article>
+    <article class="shop-report-tile report-orders"><span>Served orders</span><strong>{{ orders|length }}</strong><small>Completed transactions</small><i>✓</i></article>
+    <article class="shop-report-tile report-average"><span>Average order</span><strong>₱{{ (total_sales / orders|length)|round(2) if orders|length else "0.00" }}</strong><small>Sales per served order</small><i>◎</i></article>
+  </div>
+  <section class="shop-report-panel">
+    <div class="shop-panel-heading"><div><span class="shop-eyebrow">TRANSACTION HISTORY</span><h3>Completed sales</h3></div>
+      <form class="shop-report-filter" action="/admin/reports" method="get"><label for="sort">Sort by</label><select name="sort" id="sort"><option value="order_no" {% if sort_by == "order_no" %}selected{% endif %}>Order #</option><option value="total" {% if sort_by == "total" %}selected{% endif %}>Total</option></select><button type="submit">Apply</button></form>
+    </div>
+    <div class="shop-report-list">
+      {% for order in orders %}
+        <article class="shop-report-row"><span class="shop-report-check">✓</span><div class="shop-report-order"><strong>{{ order.display_order_id }}</strong><small>{{ order.items_text }}</small></div><strong class="shop-report-amount">₱{{ order.total }}</strong></article>
+      {% else %}<div class="shop-stage-empty"><span>▤</span><strong>No completed sales yet</strong><p>Served orders will appear here.</p></div>{% endfor %}
+    </div>
+  </section>
 {% endblock %}
