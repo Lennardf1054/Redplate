@@ -80,7 +80,24 @@ def test_special_accounts():
             assert proof_response.status_code == 200
             assert proof_response.data == proof_bytes
 
-            # Approval activates priority access and updates the customer's status box.
+            # Place both orders before approval. The professor's existing order
+            # must be promoted when the manager approves the application.
+            assert regular.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
+            regular_checkout = regular.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
+            assert "Order #1 placed" in page(regular_checkout)
+
+            assert professor.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
+            professor_checkout = professor.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
+            assert "Order #2 placed" in page(professor_checkout)
+
+            professor_order = next(
+                order for order in service.my_orders(professor_email)
+                if order["order_no"] == 2
+            )
+            assert professor_order["urgent"] is False
+
+            # Approval activates access, updates the status box, and promotes
+            # the professor's already-pending order in persistent storage.
             approved = manager.post(
                 f"/admin/special-accounts/{application['id']}/review",
                 data={"decision": "Approved"},
@@ -90,21 +107,16 @@ def test_special_accounts():
             assert "Approved" in approved_page
             assert "priority queue" in approved_page.lower()
 
-            # An ordinary customer orders first; the approved professor orders second.
-            assert regular.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
-            regular_checkout = regular.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
-            assert "Order #1 placed" in page(regular_checkout)
-
-            assert professor.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
-            professor_checkout = professor.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
-            assert "Order #2 placed" in page(professor_checkout)
-
-            next_order, _ = service.dashboard(shop_id)
-            assert next_order is not None, (
-                "Expected a pending order after checkout; regular customer's orders: "
-                f"{service.my_orders(regular_email)}; professor's orders: "
-                f"{service.my_orders(professor_email)}"
+            stored_professor_order = next(
+                order for order in db.load_orders()
+                if order["order_no"] == 2
             )
+            assert stored_professor_order["priority"] == 2
+
+            # Simulate an application restart: queues are rebuilt from SQLite.
+            service.init()
+            next_order, _ = service.dashboard(shop_id)
+            assert next_order is not None, "Expected a pending order after service reinitialization."
             assert next_order["order_no"] == 2
             assert next_order["urgent"] is True
 
