@@ -4,11 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Redplate{% endblock %}</title>
-<<<<<<< HEAD
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261203-pink-dotted-shop-dashboard') }}">
-=======
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261203-pink-dotted-merge-fix') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261203-pink-dotted-admin-frontend-work') }}">
->>>>>>> origin/frontend-work
 </head>
 <body>
   {% if session.get("student") and not session.get("shop_id") and not session.get("manager") and not session.get("staff_admin") %}
