@@ -214,7 +214,9 @@ def manager_login():
 @admin_bp.route("/admin/accounts")
 @manager_required
 def account_directory():
-    return render_template("admin/account_directory.html", accounts=service.all_account_directory())
+    return render_template("admin/account_directory.html", accounts=service.all_account_directory(),
+                           staff_admin_username=config.STAFF_ADMIN_USERNAME,
+                           manager_username=config.ADMIN_USERNAME, shops=service.list_shops())
 
 
 @admin_bp.route("/admin/accounts/student/<path:email>/password", methods=["POST"])
