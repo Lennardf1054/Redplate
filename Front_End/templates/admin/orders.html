@@ -23,16 +23,18 @@
         <p>{{ description }}</p>
       </div>
       <table class="redplate-table">
-          <thead><tr><th>Queue #</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+          <thead><tr><th>Queue #</th><th>Student Name</th><th>Contact Number</th><th>Items</th><th>Status</th><th>Total</th><th>Receipt</th><th>Action</th></tr></thead>
           <tbody>
             {% for order in status_orders %}
               <tr>
                 <td>{{ order.queue_no }}</td>
+                <td>{{ order.customer_name or "—" }}</td>
+                <td>{{ order.contact_number or "Not provided" }}</td>
                 <td>{{ order.items_text }}</td>
                 <td>{{ order.status }}</td>
                 <td>₱{{ order.total }}</td>
+                <td><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a></td>
                 <td>
-                  <a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a>
                   {% if status == "Pending" %}
                     {% set next_status = "Preparing" %}
                   {% elif status == "Preparing" %}
@@ -52,7 +54,7 @@
               </tr>
             {% endfor %}
             {% if not status_orders %}
-              <tr><td colspan="5" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
+              <tr><td colspan="8" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
             {% endif %}
           </tbody>
         </table>
