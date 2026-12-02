@@ -43,9 +43,9 @@ def _save_special_account_proof(upload):
         raise ValueError("Proof documents must be 5 MB or smaller.")
     signatures = {
         "pdf": data.startswith(b"%PDF-"),
-        "jpg": data.startswith(b"\\xff\\xd8\\xff"),
-        "jpeg": data.startswith(b"\\xff\\xd8\\xff"),
-        "png": data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"),
+        "jpg": data.startswith(b"\xff\xd8\xff"),
+        "jpeg": data.startswith(b"\xff\xd8\xff"),
+        "png": data.startswith(b"\x89PNG\r\n\x1a\n"),
         "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
     }
     if not signatures.get(extension, False):
