@@ -140,8 +140,9 @@ def _add_missing_columns(conn):
     wanted = {
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
-                   ("queue_no", "INTEGER NOT NULL DEFAULT 0"), ("customer_name", "TEXT NOT NULL DEFAULT ''), "
-                   ("contact_number", "TEXT NOT NULL DEFAULT ''), "
+                   ("queue_no", "INTEGER NOT NULL DEFAULT 0"),
+                   ("customer_name", "TEXT NOT NULL DEFAULT ''"),
+                   ("contact_number", "TEXT NOT NULL DEFAULT ''"),
                    ("order_source", "TEXT NOT NULL DEFAULT 'Online'")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''"),
                        ("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
