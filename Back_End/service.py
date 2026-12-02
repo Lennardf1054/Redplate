@@ -18,6 +18,13 @@ STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_QTY_PER_ITEM = 10
 MIN_PASSWORD_LENGTH = 6
 
+
+def _valid_contact_number(value):
+    """Accept common phone formatting while requiring 7–15 actual digits."""
+    value = str(value or "").strip()
+    digits = re.sub(r"\\D", "", value)
+    return bool(re.fullmatch(r"[+()0-9 .-]+", value) and 7 <= len(digits) <= 15)
+
 class Lanes:
     """Each shop has a priority FIFO lane and a regular FIFO lane."""
 
@@ -105,8 +112,8 @@ def register_student(email, password=None, full_name="", contact_number=""):
     if password is not None:
         if not full_name or len(full_name) > 100:
             raise ValueError("Enter your full name (100 characters or fewer).")
-        if not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
-            raise ValueError("Enter a valid contact number using 7 to 15 digits, optionally starting with +.")
+        if not _valid_contact_number(contact_number):
+            raise ValueError("Enter a valid contact number with 7 to 15 digits. Spaces, +, hyphens, and parentheses are allowed.")
     db.register_student(email, password_hash, full_name, contact_number)
     return email
 
@@ -705,7 +712,7 @@ def place_walk_in_order(shop_id, customer_name, contact_number, quantities):
     if not customer_name or len(customer_name) > 100:
         raise ValueError("Enter the walk-in customer's name (100 characters max).")
     if not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
-        raise ValueError("Enter a valid contact number (7 to 15 digits).")
+        raise ValueError("Enter a valid contact number with 7 to 15 digits. Spaces, +, hyphens, and parentheses are allowed.")
     if not isinstance(quantities, dict) or not quantities:
         raise ValueError("Choose at least one menu item.")
     lines, total = [], 0
