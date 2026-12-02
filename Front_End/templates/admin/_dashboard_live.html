@@ -1,6 +1,6 @@
 {% if next_order %}
   <h3>
-    Next to serve: Queue #{{ next_order.queue_no }} (Order ID #{{ next_order.order_no }}, Table {{ next_order.table_no }})
+    Next to serve: Queue #{{ next_order.queue_no }} (Order ID {{ next_order.display_order_id }})
     {% if next_order.urgent %}<strong>(URGENT)</strong>{% endif %}
   </h3>
 {% else %}
@@ -11,7 +11,6 @@
   <tr>
     <th>Queue #</th>
     <th>Order ID</th>
-    <th>Table</th>
     <th>Items</th>
     <th>Waiting</th>
     <th>Status</th>
@@ -20,8 +19,7 @@
   {% for order in orders %}
     <tr>
       <td>{{ order.queue_no }}</td>
-      <td>{{ order.order_no }}</td>
-      <td>{{ order.table_no }}</td>
+      <td>{{ order.display_order_id }}</td>
       <td>{{ order.items_text }}</td>
       <td>
         {{ order.minutes_waiting }} min

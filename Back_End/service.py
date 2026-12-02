@@ -115,6 +115,115 @@ def check_admin(username, password):
     return admin is not None and check_password_hash(admin["password_hash"], password)
 
 
+def register_student(email, password=None):
+    email = check_student_email(email)
+    password_hash = _check_new_password(password) if password is not None else None
+    db.register_student(email, password_hash)
+    return email
+
+
+def authenticate_student(email, password):
+    email = check_student_email(email)
+    account = db.get_student_account(email)
+    if not account or not account["password_hash"] or not check_password_hash(account["password_hash"], password):
+        return None
+    return email
+
+
+def student_profile(email):
+    account = db.get_student_account(email)
+    if account is None:
+        raise ValueError("Student account not found.")
+    return {"email": account["email"], "full_name": account.get("full_name", ""),
+            "contact_info": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
+
+
+def update_student_profile(email, full_name, contact_info, current_password="", new_password=""):
+    account = db.get_student_account(email)
+    if account is None:
+        raise ValueError("Student account not found.")
+    full_name = str(full_name).strip()
+    contact_info = str(contact_info).strip()
+    if len(full_name) > 100:
+        raise ValueError("Name must be 100 characters or fewer.")
+    if len(contact_info) > 250:
+        raise ValueError("Additional information must be 250 characters or fewer.")
+    if new_password:
+        if account["password_hash"] and not check_password_hash(account["password_hash"], current_password):
+            raise ValueError("Your current password is incorrect.")
+        db.set_student_password(email, _check_new_password(new_password))
+    db.update_student_profile(email, full_name, contact_info)
+
+
+def student_accounts():
+    return db.load_student_accounts()
+
+
+def reset_student_password(email, password):
+    email = check_student_email(email)
+    try:
+        db.set_student_password(email, _check_new_password(password))
+    except KeyError:
+        raise ValueError("Student account not found.")
+
+
+def reset_staff_password(staff_id, password):
+    password_hash = _check_new_password(password)
+    try:
+        db.set_staff_password(int(staff_id), password_hash)
+    except (KeyError, ValueError, TypeError):
+        raise ValueError("Staff account not found.")
+
+
+def create_staff_account(username, password, shop_id):
+    username = str(username).strip()
+    if not re.fullmatch(r"[A-Za-z0-9._-]{3,32}", username):
+        raise ValueError("Username must be 3–32 characters (letters, numbers, dots, underscores or hyphens).")
+    password_hash = _check_new_password(password)
+    try:
+        shop_id = int(shop_id)
+        _get_shop(shop_id)
+    except (ValueError, TypeError):
+        raise ValueError("Please select a valid shop.")
+    try:
+        return db.add_staff_account(username, password_hash, shop_id)
+    except sqlite3.IntegrityError:
+        raise ValueError("That staff username is already in use.")
+
+
+def authenticate_staff(username, password):
+    account = db.get_staff_account(str(username).strip())
+    if not account or not account["is_active"] or not check_password_hash(account["password_hash"], password):
+        return None
+    try:
+        _get_shop(account["shop_id"])
+    except ValueError:
+        return None
+    return {"id": account["id"], "username": account["username"], "shop_id": account["shop_id"]}
+
+
+def staff_accounts():
+    return db.load_staff_accounts()
+
+
+def all_account_directory():
+    students = [{"kind": "Student", "username": row["email"], "account_id": row["email"],
+                 "status": "Password set" if row["has_password"] else "Google sign-in only",
+                 "created_at": row["created_at"]} for row in db.load_student_accounts()]
+    staff = [{"kind": "Staff", "username": row["username"], "account_id": row["id"],
+              "status": "Active" if row["is_active"] else "Inactive",
+              "shop_name": row["shop_name"], "created_at": row["created_at"] if "created_at" in row else ""}
+             for row in db.load_staff_accounts()]
+    return sorted(students + staff, key=lambda row: (row["kind"], row["username"].lower()))
+
+
+def set_staff_account_active(staff_id, active):
+    try:
+        db.set_staff_active(int(staff_id), active)
+    except (KeyError, ValueError):
+        raise ValueError("Staff account not found.")
+
+
 _EMAIL_NAME = re.compile(r"^[a-z0-9._%+-]{1,64}$")
 
 
@@ -245,7 +354,7 @@ def delete_shop(shop_id):
     _get_shop(shop_id)
     if len(list_shops()) == 1:
         raise ValueError("You cannot delete the last shop")
-    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served")]
+    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served", "Cancelled")]
     if open_orders:
         raise ValueError(f"Finish or complete its {len(open_orders)} open order(s) first")
     db.delete_shop(shop_id)                            # save first, then clean up memory
@@ -423,6 +532,14 @@ def _get_cart(email, shop_id):
     return _carts.get(key)
 
 
+def add_trending_item_to_cart(email, item_id):
+    if not _menu.contains(item_id):
+        raise ValueError("That food item is no longer available.")
+    item = _menu.get(item_id)
+    cart_add(email, item["shop_id"], item_id)
+    return item["shop_id"]
+
+
 def cart_add(email, shop_id, item_id):
     if not _shop_status(shop_id)["accepting_orders"]:
         raise ValueError("This shop is currently closed and cannot accept new orders.")
@@ -502,13 +619,14 @@ def _check_table_no(table_no):
     return str(int(table_no))
 
 
-def place_order(email, shop_id, table_no, urgent=False):
+def place_order(email, shop_id, table_no=None, urgent=False):
     """Turn this student's cart for this shop into an order. Returns the new order number."""
     global _next_order_no
     _get_shop(shop_id)
     if not _shop_status(shop_id)["accepting_orders"]:
         raise ValueError("This shop is currently closed and cannot accept new orders.")
-    table_no = _check_table_no(table_no)
+    # Table numbers are no longer part of the pickup workflow.
+    table_no = ""
     key = _cart_key(email, shop_id)
     if not _carts.contains(key) or _carts.get(key).is_empty():
         raise ValueError("Your cart is empty")
@@ -530,17 +648,16 @@ def place_order(email, shop_id, table_no, urgent=False):
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
-    order = {"order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
+    order = {"id": db.get_order_id(order_no), "order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
              "priority": priority, "total": total, "created_at": created_at,
              "items": lines, "customer_email": email, "shop_id": shop_id}
     _orders.insert(order_no, order)                    # BST: store the record
     _order_list.append(order)                          # still sorted: new numbers are the biggest
     _enqueue_pending(order)                            # this shop's Queue or Min-Heap
 
-    for line in lines:                                 # take the stock
+    for line in lines:                                 # mirror the committed database stock in memory
         item = _menu.get(line["menu_item_id"])
         item["stock"] -= line["quantity"]
-        db.update_stock(item["id"], item["stock"])
 
     _next_order_no += 1
     _carts.remove(key)
@@ -581,15 +698,49 @@ def _find_record(order_no):
     return _order_list[index]
 
 
+def rate_order_item(email, order_no, item_id, rating):
+    order = _find_record(order_no)
+    if order.get("customer_email") != email:
+        raise ValueError("Order not found")
+    if order["status"] not in ("Completed", "Served"):
+        raise ValueError("You can rate food only after the order is completed.")
+    if not any(line["menu_item_id"] == int(item_id) for line in order["items"]):
+        raise ValueError("That food item is not part of this order.")
+    try:
+        rating = int(rating)
+    except (TypeError, ValueError):
+        raise ValueError("Choose a rating from 1 to 5.")
+    if rating < 1 or rating > 5:
+        raise ValueError("Choose a rating from 1 to 5.")
+    try:
+        db.save_item_rating(order["id"], int(item_id), email, rating)
+    except sqlite3.IntegrityError:
+        raise ValueError("You have already rated this item for this order.")
+
+
 def _order_view(order):
-    """The simple dict the HTML templates use."""
+    """The simple dict the HTML templates use, including a live shop-local queue position."""
     created = datetime.fromisoformat(order["created_at"])
     waiting = int((datetime.now() - created).total_seconds() // 60)
+    weekday_letter = "MTWRFSU"[created.weekday()]
+    display_order_id = weekday_letter + str(db.get_daily_order_sequence(order["order_no"]))
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
+    # Queue positions represent only orders already accepted and being prepared.
+    # Pending orders are not in the active preparation line yet.
+    active = [candidate for candidate in _order_list
+              if candidate["shop_id"] == order["shop_id"]
+              and candidate["status"] == "Preparing"]
+    active.sort(key=lambda candidate: (candidate["priority"], candidate.get("queue_no", candidate["order_no"])))
+    queue_position = None
+    if order["status"] == "Preparing":
+        queue_position = next((index + 1 for index, candidate in enumerate(active)
+                               if candidate["order_no"] == order["order_no"]), None)
     return {
         "order_no": order["order_no"],
+        "display_order_id": display_order_id,
         "queue_no": order.get("queue_no", order["order_no"]),
+        "queue_position": queue_position,
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
@@ -599,6 +750,9 @@ def _order_view(order):
         "customer_email": order.get("customer_email", ""),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
+        "items": [{"menu_item_id": line["menu_item_id"], "name": line["name"], "quantity": line["quantity"],
+                   "rating": db.get_order_item_rating(order["id"], line["menu_item_id"], order.get("customer_email", ""))}
+                  for line in order["items"]],
     }
 
 
@@ -719,26 +873,23 @@ def customer_favorites(email):
     return {"shops": shops, "foods": foods}
 
 def top_best_sellers(limit=3):
-    """Rank menu items by quantity sold in completed orders across all shops."""
-    totals = {}
-    for order in _order_list:
-        if order["status"] not in ("Completed", "Served"):
+    """Rank foods by customer ratings, not by quantity sold."""
+    averages = {row["item_id"]: row for row in db.load_item_rating_averages()}
+    ranked = []
+    for item_id, item in _menu.items():
+        stats = averages.get(item_id)
+        if not stats or not stats["rating_count"]:
             continue
-        for line in order["items"]:
-            item_id = line["menu_item_id"]
-            if not _menu.contains(item_id):
-                continue
-            item = _menu.get(item_id)
-            shop = _shops.get(item["shop_id"])
-            key = (item_id, item["shop_id"])
-            if key not in totals:
-                totals[key] = {"item_id": item_id, "name": item["name"],
-                                "shop_id": item["shop_id"], "shop_name": shop["name"],
-                                "image_path": item.get("image_path", ""),
-                                "quantity_sold": 0}
-            totals[key]["quantity_sold"] += line["quantity"]
-    ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
+        shop = _shops.get(item["shop_id"]) if _shops.contains(item["shop_id"]) else None
+        if shop is None:
+            continue
+        ranked.append({"item_id": item_id, "name": item["name"], "shop_id": item["shop_id"],
+                       "shop_name": shop["name"], "image_path": item.get("image_path", ""),
+                       "average_rating": round(float(stats["average_rating"]), 1),
+                       "rating_count": stats["rating_count"]})
+    ranked.sort(key=lambda item: (-item["average_rating"], -item["rating_count"], item["name"].lower()))
     return ranked[:max(0, int(limit))]
+
 
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""

@@ -76,6 +76,15 @@ def create_tables():
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
                     price REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS item_ratings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+                    menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
+                    customer_email TEXT NOT NULL,
+                    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                    created_at TEXT NOT NULL,
+                    UNIQUE(order_id, menu_item_id, customer_email)
+                );
                 CREATE TABLE IF NOT EXISTS favorites (
                     customer_email TEXT NOT NULL,
                     favorite_type TEXT NOT NULL CHECK (favorite_type IN ('shop', 'item')),
@@ -94,6 +103,19 @@ def create_tables():
                     username TEXT NOT NULL UNIQUE,
                     password_hash TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS student_accounts (
+                    email TEXT PRIMARY KEY COLLATE NOCASE,
+                    password_hash TEXT,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS staff_accounts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    password_hash TEXT NOT NULL,
+                    shop_id INTEGER NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+                    is_active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL
+                );
             """)
             _add_missing_columns(conn)
 
@@ -107,6 +129,7 @@ def _add_missing_columns(conn):
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
         "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
+    wanted["student_accounts"] = [("password_hash", "TEXT"), ("full_name", "TEXT NOT NULL DEFAULT ''"), ("contact_info", "TEXT NOT NULL DEFAULT ''")]
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
         for name, definition in columns:
@@ -286,6 +309,12 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
     created_at = datetime.now().isoformat(timespec="seconds")
     with closing(get_connection()) as conn:
         with conn:                            # both inserts succeed or neither does
+            # Reserve every line atomically so simultaneous checkouts cannot oversell stock.
+            for item in items:
+                reserved = conn.execute("UPDATE menu_items SET stock=stock-? WHERE id=? AND is_available=1 AND stock>=?",
+                                        (item["quantity"], item["menu_item_id"], item["quantity"]))
+                if reserved.rowcount != 1:
+                    raise ValueError("Stock changed while you were checking out. Please review your cart and try again.")
             cur = conn.execute(
                 "INSERT INTO orders (order_no, table_no, status, priority, total, created_at, "
                 "customer_email, shop_id, queue_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -300,6 +329,21 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
                     (order_id, item["menu_item_id"], item["quantity"], item["price"]),
                 )
     return created_at
+
+
+def get_daily_order_sequence(order_no):
+    rows = _query("SELECT created_at FROM orders WHERE order_no=?", (order_no,))
+    if not rows:
+        return 1
+    order_date = rows[0]["created_at"][:10]
+    count = _query("SELECT COUNT(*) AS n FROM orders WHERE substr(created_at, 1, 10)=? AND order_no<=?",
+                   (order_date, order_no))
+    return count[0]["n"]
+
+
+def get_order_id(order_no):
+    rows = _query("SELECT id FROM orders WHERE order_no=?", (order_no,))
+    return rows[0]["id"] if rows else None
 
 
 def update_order_status(order_no, status):
@@ -329,6 +373,22 @@ def cancel_pending_order(shop_id, order_no):
                 if row is not None:
                     restored[item_id] = row["stock"]
             return restored
+
+def save_item_rating(order_id, menu_item_id, customer_email, rating):
+    _execute("INSERT INTO item_ratings (order_id, menu_item_id, customer_email, rating, created_at) VALUES (?, ?, ?, ?, ?)",
+             (order_id, menu_item_id, customer_email, rating, datetime.now().isoformat(timespec="seconds")))
+
+
+def get_order_item_rating(order_id, menu_item_id, customer_email):
+    rows = _query("SELECT rating FROM item_ratings WHERE order_id=? AND menu_item_id=? AND customer_email=?",
+                  (order_id, menu_item_id, customer_email))
+    return rows[0]["rating"] if rows else None
+
+
+def load_item_rating_averages():
+    return _query("SELECT menu_item_id AS item_id, AVG(rating) AS average_rating, COUNT(*) AS rating_count "
+                  "FROM item_ratings GROUP BY menu_item_id")
+
 
 def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
@@ -375,3 +435,63 @@ def get_admin(username):
         "SELECT id, username, password_hash FROM admins WHERE username=?", (username,)
     )
     return rows[0] if rows else None
+
+
+# ---------- STUDENT AND INDIVIDUAL STAFF ACCOUNTS ----------
+
+def register_student(email, password_hash=None):
+    _execute("INSERT INTO student_accounts (email, password_hash, created_at) VALUES (?, ?, ?) "
+             "ON CONFLICT(email) DO UPDATE SET password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash)",
+             (email, password_hash, datetime.now().isoformat(timespec="seconds")))
+
+
+def get_student_account(email):
+    rows = _query("SELECT email, password_hash, full_name, contact_info FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
+    return rows[0] if rows else None
+
+
+def update_student_profile(email, full_name, contact_info):
+    cur = _execute("UPDATE student_accounts SET full_name=?, contact_info=? WHERE email=? COLLATE NOCASE",
+                   (full_name, contact_info, email))
+    if cur.rowcount == 0:
+        raise KeyError(email)
+
+
+def load_student_accounts():
+    return _query("SELECT email, created_at, CASE WHEN password_hash IS NULL THEN 0 ELSE 1 END AS has_password "
+                  "FROM student_accounts ORDER BY email COLLATE NOCASE")
+
+
+def set_student_password(email, password_hash):
+    cur = _execute("UPDATE student_accounts SET password_hash=? WHERE email=? COLLATE NOCASE", (password_hash, email))
+    if cur.rowcount == 0:
+        raise KeyError(email)
+
+
+def set_staff_password(staff_id, password_hash):
+    cur = _execute("UPDATE staff_accounts SET password_hash=? WHERE id=?", (password_hash, staff_id))
+    if cur.rowcount == 0:
+        raise KeyError(staff_id)
+
+
+def add_staff_account(username, password_hash, shop_id):
+    cur = _execute("INSERT INTO staff_accounts (username, password_hash, shop_id, created_at) VALUES (?, ?, ?, ?)",
+                   (username, password_hash, shop_id, datetime.now().isoformat(timespec="seconds")))
+    return cur.lastrowid
+
+
+def get_staff_account(username):
+    rows = _query("SELECT id, username, password_hash, shop_id, is_active FROM staff_accounts WHERE username=? COLLATE NOCASE",
+                  (username,))
+    return rows[0] if rows else None
+
+
+def load_staff_accounts():
+    return _query("SELECT a.id, a.username, a.shop_id, a.is_active, a.created_at, s.name AS shop_name "
+                  "FROM staff_accounts a JOIN shops s ON s.id=a.shop_id ORDER BY a.username COLLATE NOCASE")
+
+
+def set_staff_active(staff_id, is_active):
+    cur = _execute("UPDATE staff_accounts SET is_active=? WHERE id=?", (int(bool(is_active)), staff_id))
+    if cur.rowcount == 0:
+        raise KeyError(staff_id)

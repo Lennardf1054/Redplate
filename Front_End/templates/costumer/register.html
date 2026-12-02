@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create Student Account - Redplate{% endblock %}
+{% block content %}
+<div class="card auth-login-card" style="max-width:420px;margin:60px auto;padding:28px;">
+  <a class="auth-switch-link" href="{{ url_for('auth.login') }}">← Back to login</a>
+  <h2>Create student account</h2>
+  <p>Register with your school email (@{{ domain }}) and create a password.</p>
+  <form method="post" action="{{ url_for('auth.register') }}">
+    <label for="email">School email</label>
+    <input id="email" name="email" type="email" placeholder="name@{{ domain }}" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="6" maxlength="100" autocomplete="new-password" required>
+    <p style="font-size:13px;color:var(--muted);">Use at least 6 characters. Your password is stored securely as a hash.</p>
+    <button type="submit" style="width:100%;">Create account</button>
+  </form>
+  {% if google_ready %}<p style="text-align:center;margin-top:16px;">You can also sign in with your school Google account after registration.</p>{% endif %}
+</div>
+{% endblock %}

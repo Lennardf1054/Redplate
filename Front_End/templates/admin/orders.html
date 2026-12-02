@@ -9,7 +9,7 @@
   <h2>All Orders</h2>
 
   <form action="/admin/orders" method="get">
-    <input type="text" name="order_id" placeholder="Search by order #">
+    <input type="text" name="order_id" placeholder="Search order ID (e.g. M12)">
     <button type="submit">Search</button>
     <a href="/admin/orders">Clear</a>
   </form>
@@ -22,7 +22,6 @@
     <tr>
       <th>Queue #</th>
       <th>Order ID</th>
-      <th>Table</th>
       <th>Items</th>
       <th>Status</th>
       <th>Total</th>
@@ -30,8 +29,7 @@
     {% for order in orders %}
       <tr>
         <td>{{ order.queue_no }}</td>
-        <td>{{ order.order_no }}</td>
-        <td>{{ order.table_no }}</td>
+        <td>{{ order.display_order_id }}</td>
         <td>{{ order.items_text }}</td>
         <td>{{ order.status }}</td>
         <td>₱{{ order.total }}</td>
