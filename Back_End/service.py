@@ -902,6 +902,7 @@ def customer_favorites(email):
                 shop = _shops.get(shop_id)
                 foods.append({"id": target_id, "name": item["name"], "category": item["category"],
                              "price": item["price"], "stock": item["stock"],
+                             "image_path": item.get("image_path", ""),
                              "is_available": bool(item["is_available"]), "shop_id": shop_id,
                              "shop_name": shop["name"], "shop_accepting_orders": _shop_status(shop_id)["accepting_orders"]})
     shops.sort(key=lambda entry: entry["name"].lower())
