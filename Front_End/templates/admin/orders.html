@@ -2,62 +2,27 @@
 {% block title %}All Orders - Redplate{% endblock %}
 {% block nav %}{% include "admin/_nav.html" %}{% endblock %}
 {% block content %}
-  <h2>All Orders</h2>
-  <form action="/admin/orders" method="get">
-    <input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Search queue/order ID">
-    <button type="submit">Search</button>
-    <a href="/admin/orders">Clear</a>
-  </form>
-  {% if message %}<p>{{ message }}</p>{% endif %}
-  {% set status_groups = [
-    ("Pending", "New orders awaiting preparation"),
-    ("Preparing", "Orders currently being prepared"),
-    ("Ready", "Orders ready for customer pickup"),
-    ("Served", "Completed orders")
-  ] %}
-  {% for status, description in status_groups %}
+  <div class="shop-page-heading"><div><span class="shop-eyebrow">ORDER MANAGEMENT</span><h2>All Orders</h2><p>Track every order from preparation to pickup.</p></div><div class="shop-heading-mark">▤</div></div>
+  <form class="shop-search-bar" action="/admin/orders" method="get"><span aria-hidden="true">⌕</span><input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Search queue or order ID"><button type="submit">Search orders</button><a href="/admin/orders">Clear</a></form>
+  {% if message %}<p class="shop-inline-message">{{ message }}</p>{% endif %}
+  {% set status_groups = [("Pending", "New orders awaiting preparation", "✦", "stage-pending", "Start preparing"),("Preparing", "Orders currently being prepared", "◷", "stage-preparing", "Mark ready"),("Ready", "Orders ready for customer pickup", "✓", "stage-ready", "Mark served"),("Served", "Completed orders", "★", "stage-served", "Completed")] %}
+  {% for status, description, symbol, stage_class, action_label in status_groups %}
     {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
-    <section class="order-status-section">
-      <div class="order-status-heading">
-        <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
-        <p>{{ description }}</p>
-      </div>
-      <table class="redplate-table">
-          <thead><tr><th>Queue #</th><th>Student Name</th><th>Contact Number</th><th>Items</th><th>Status</th><th>Total</th><th>Receipt</th><th>Action</th></tr></thead>
-          <tbody>
-            {% for order in status_orders %}
-              <tr>
-                <td>{{ order.queue_no }}</td>
-                <td>{{ order.customer_name or "—" }}</td>
-                <td>{{ order.contact_number or "Not provided" }}</td>
-                <td>{{ order.items_text }}</td>
-                <td>{{ order.status }}</td>
-                <td>₱{{ order.total }}</td>
-                <td><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a></td>
-                <td>
-                  {% if status == "Pending" %}
-                    {% set next_status = "Preparing" %}
-                  {% elif status == "Preparing" %}
-                    {% set next_status = "Ready" %}
-                  {% elif status == "Ready" %}
-                    {% set next_status = "Served" %}
-                  {% endif %}
-                  {% if status != "Served" %}
-                    <form action="/admin/orders/{{ order.order_no }}/status" method="post">
-                      <input type="hidden" name="status" value="{{ next_status }}">
-                      <button type="submit">Mark {{ next_status }}</button>
-                    </form>
-                  {% else %}
-                    <span>Completed</span>
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-            {% if not status_orders %}
-              <tr><td colspan="8" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
-            {% endif %}
-          </tbody>
-        </table>
+    <section class="shop-stage-card shop-orders-stage {{ stage_class }}">
+      <header class="shop-stage-heading"><div class="shop-stage-symbol">{{ symbol }}</div><div><h3>{{ status }}</h3><p>{{ description }}</p></div><span class="shop-stage-count">{{ status_orders|length }}</span></header>
+      {% if status_orders %}<div class="shop-order-card-list shop-order-card-grid">
+        {% for order in status_orders %}
+          <article class="shop-order-card">
+            <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span></div>
+            <h4>{{ order.customer_name or "Customer" }}</h4><p class="shop-order-items">{{ order.items_text }}</p>
+            <div class="shop-order-meta"><span>{{ order.contact_number or "No contact" }}</span><strong>₱{{ order.total }}</strong></div>
+            <div class="shop-order-actions"><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">View receipt</a>
+              {% if status == "Pending" %}{% set next_status = "Preparing" %}{% elif status == "Preparing" %}{% set next_status = "Ready" %}{% elif status == "Ready" %}{% set next_status = "Served" %}{% endif %}
+              {% if status != "Served" %}<form action="/admin/orders/{{ order.order_no }}/status" method="post"><input type="hidden" name="status" value="{{ next_status }}"><button type="submit">{{ action_label }} →</button></form>{% else %}<span class="shop-completed-label">✓ Completed</span>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>{% else %}<div class="shop-stage-empty"><span aria-hidden="true">{{ symbol }}</span><strong>Nothing here yet</strong><p>No {{ status|lower }} orders found.</p></div>{% endif %}
     </section>
   {% endfor %}
 {% endblock %}
