@@ -1738,3 +1738,33 @@ body:has(.shops-page) .shops-page::after {
   display: none !important;
   background: none !important;
 }
+
+
+/* Shared Redplate customer-page wallpaper.
+   Reuse the seamless Shops background across every customer section. */
+.customer-layout > .customer-main {
+  position: relative;
+  isolation: isolate;
+  background-color: #fff8f8 !important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%, rgba(215, 25, 54, .16) 0%, rgba(215, 25, 54, .07) 24%, transparent 48%),
+    radial-gradient(ellipse at 94% 31%, rgba(215, 25, 54, .14) 0%, rgba(215, 25, 54, .06) 26%, transparent 50%),
+    radial-gradient(ellipse at 7% 62%, rgba(215, 25, 54, .13) 0%, rgba(215, 25, 54, .055) 25%, transparent 49%),
+    radial-gradient(ellipse at 93% 91%, rgba(215, 25, 54, .15) 0%, rgba(215, 25, 54, .06) 26%, transparent 51%),
+    radial-gradient(circle, rgba(167, 15, 37, .16) .8px, transparent 1.1px),
+    linear-gradient(135deg, #fff7f7 0%, #fff 46%, #fff8f8 100%) !important;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    22px 22px, 100% 100% !important;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+}
+
+/* Keep the wallpaper continuous on narrow screens too. */
+@media (max-width: 800px) {
+  .customer-layout > .customer-main {
+    background-size:
+      100% 100%, 100% 100%, 100% 100%, 100% 100%,
+      23px 23px, 100% 100% !important;
+  }
+}
