@@ -324,6 +324,7 @@ td input, td select { min-width: 80px; }
 .staff-shop-card { position:relative; display:block; min-height:175px; padding:22px; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); text-decoration:none; color:var(--text); transition:transform .16s,border-color .16s,box-shadow .16s; }
 .staff-shop-card:hover { transform:translateY(-3px); border-color:var(--primary); box-shadow:0 8px 22px rgba(40,25,10,.08); }
 .staff-shop-icon { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:12px; background:#FFF1E8; font-size:1.4rem; margin-bottom:16px; }
+.staff-shop-photo { display:block; width:100%; height:150px; object-fit:cover; border-radius:11px; margin:-2px 0 16px; }
 .staff-shop-card h2 { margin:0 0 5px; font-size:1.15rem; }
 .staff-shop-card p { color:var(--muted); margin:0; font-size:.9rem; }
 .staff-shop-arrow { position:absolute; right:20px; bottom:20px; font-size:1.2rem; color:var(--primary); }
