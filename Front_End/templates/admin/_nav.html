@@ -1,7 +1,7 @@
 <div class="inline-nav">
   {% if session.get("manager") %}
     <a href="/admin/shops">Shops</a>
-    <a href="/admin/shops/add">Add Shop</a>
+    <a href="/admin/accounts/staff/create">Create Staff Account</a>
     <a href="/admin/accounts">Account Directory</a>
     {% if session.get("staff_admin") %}<a href="/admin/staff/return-from-manager">← Back to Staff Admin</a>{% endif %}
   {% elif session.get("shop_id") is not none %}
