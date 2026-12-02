@@ -1,5 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Walk-in Ordering - RedPlate{% endblock %}
+{% block title %}Walk-in Ordering - RedPlate    <style>
+      .walk-in-search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+      .walk-in-search label{font-weight:700}
+      .walk-in-search input{flex:1;min-width:220px;max-width:460px;padding:11px 14px;border:1px solid var(--border-color,#ddd);border-radius:10px}
+      .walk-in-search span{font-size:.9rem;opacity:.75}
+      .walk-in-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+      .walk-in-menu-card{padding:12px!important;gap:10px!important;min-width:0}
+      .walk-in-menu-image{width:100%;height:115px;object-fit:cover;border-radius:9px}
+      .walk-in-menu-card h4{margin:4px 0;font-size:1rem}
+      .walk-in-menu-card p{margin:3px 0;font-size:.88rem}
+      .walk-in-menu-card label{font-size:.9rem}
+      .walk-in-menu-card input[type=number]{max-width:100%;padding:8px}
+      @media(max-width:520px){.walk-in-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.walk-in-menu-card{padding:9px!important}.walk-in-menu-image{height:90px}}
+    </style>
+    <script>
+      (() => {
+        const search = document.getElementById("walk-in-item-search");
+        const grid = document.getElementById("walk-in-menu-grid");
+        if (!search || !grid) return;
+        const cards = Array.from(grid.querySelectorAll(".walk-in-menu-card"));
+        const count = document.getElementById("walk-in-search-count");
+        const empty = document.getElementById("walk-in-no-results");
+        search.addEventListener("input", () => {
+          const term = search.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          cards.forEach(card => {
+            const match = (card.dataset.search || card.textContent).includes(term);
+            card.hidden = !match;
+            if (match) visible++;
+          });
+          count.textContent = visible + (visible === 1 ? " item" : " items");
+          empty.hidden = visible !== 0;
+        });
+      })();
+    </script>
+{% endblock %}
 {% block nav %}{% include "admin/_nav.html" %}{% endblock %}
 {% block content %}
   <div class="shop-page-heading">
@@ -15,9 +50,14 @@
     </div>
     <div class="shop-panel-heading shop-menu-list-heading"><div><span class="shop-eyebrow">{{ shop.name|upper }} MENU</span><h3>Select items</h3></div></div>
     {% if items %}
-      <div class="walk-in-menu-grid">
+      <div class="walk-in-search">
+        <label for="walk-in-item-search">Find a menu item</label>
+        <input id="walk-in-item-search" type="search" placeholder="Search by item name or category..." autocomplete="off">
+        <span id="walk-in-search-count" aria-live="polite">{{ items|length }} items</span>
+      </div>
+      <div class="walk-in-menu-grid" id="walk-in-menu-grid">
         {% for item in items %}
-          <article class="shop-order-card walk-in-menu-card">
+          <article class="shop-order-card walk-in-menu-card" data-search="{{ (item.name ~ ' ' ~ item.category)|lower }}">
             {% if item.image_path %}<img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="walk-in-menu-image">{% endif %}
             <div><h4>{{ item.name }}</h4><p>{{ item.category }}</p><strong>₱{{ item.price }}</strong>
               <p class="shop-order-items">{{ item.stock }} in stock</p></div>
@@ -27,6 +67,7 @@
           </article>
         {% endfor %}
       </div>
+      <p id="walk-in-no-results" class="shop-stage-empty" hidden>No menu items match your search.</p>
       <div class="shop-report-panel walk-in-submit-panel">
         <p>Check the customer's details and selected quantities before submitting.</p>
         <button type="submit">Add walk-in order to queue →</button>
