@@ -1,5 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Staff Accounts - Redplate{% endblock %}
+{% block title %}Staff Accounts - Redplate<div class="card" style="padding:24px;margin-top:24px;">
+<h2 style="margin-top:0;">Existing system and shop logins</h2>
+<p>These are the original Redplate login accounts. Passwords are not displayed here; use the existing password-reset controls where available.</p>
+<table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:12px;">Account type</th><th style="text-align:left;padding:12px;">Login username</th><th style="text-align:left;padding:12px;">Access</th></tr></thead><tbody>
+<tr><td style="padding:12px;">Staff Admin</td><td style="padding:12px;">{{ staff_admin_username }}</td><td style="padding:12px;">Manage staff and shop access</td></tr>
+<tr><td style="padding:12px;">Canteen Manager</td><td style="padding:12px;">{{ manager_username }}</td><td style="padding:12px;">Manage shops and account directory</td></tr>
+{% for shop in shops %}<tr><td style="padding:12px;">Shop owner</td><td style="padding:12px;">{{ shop.name }}</td><td style="padding:12px;">Manage {{ shop.name }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
 {% block content %}
 <div class="staff-dashboard-header"><p class="staff-eyebrow">STAFF ADMIN</p><h1>Staff accounts</h1><p class="staff-subtitle">Create individual logins, assign each staff member to a shop, and reset passwords when needed.</p></div>
 <div class="card" style="max-width:620px;padding:24px;margin-bottom:28px;">
