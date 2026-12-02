@@ -4,7 +4,12 @@
   {% include "costumer/_nav.html" %}
 {% endblock %}
 {% block content %}
-  <h2>My Orders</h2>
+  <h2>My Orders{% if special_request and special_request.status == "Approved" %} <span class="my-orders-special-name">— {{ customer_name }}</span>{% endif %}</h2>
+  {% if special_request and special_request.status == "Approved" %}
+    <style>
+      .my-orders-special-name{color:#b8860b;font-weight:800;text-shadow:0 1px 0 #f8e7ad}
+    </style>
+  {% endif %}
   <div data-refresh-url="/my-orders/live" id="my-orders-live">
     {% include "costumer/_my_orders_table.html" %}
   </div>
