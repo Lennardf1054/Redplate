@@ -32,6 +32,7 @@
       <th>Category</th>
       <th>Price</th>
       <th>Stock</th>
+      <th>Prep Time</th>
       <th>Shown</th>
       <th>Action</th>
     </tr>
@@ -49,8 +50,10 @@
         <td><input form="edit-{{ item.id }}" type="number" name="price" value="{{ item.price }}" min="0.01" step="0.01" required></td>
         <td>
           <input form="edit-{{ item.id }}" type="number" name="stock" value="{{ item.stock }}" min="0" required>
-          <label><input form="edit-{{ item.id }}" type="checkbox" name="prep_time_varies" {% if item.prep_time_varies %}checked{% endif %}> Prep time varies</label>
           {% if item.stock == 0 %}<strong>(Out of stock)</strong>{% endif %}
+        </td>
+        <td>
+          <label><input form="edit-{{ item.id }}" type="checkbox" name="prep_time_varies" {% if item.prep_time_varies %}checked{% endif %}> Prep time varies</label>
         </td>
         <td>
           <input form="edit-{{ item.id }}" type="checkbox" name="available" {% if item.is_available %}checked{% endif %}>
