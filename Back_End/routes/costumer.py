@@ -169,6 +169,18 @@ def checkout(shop_id):
 
 
 
+@customer_bp.route("/trending/<int:item_id>/add")
+@student_required
+def add_trending_item(item_id):
+    try:
+        shop_id = service.add_trending_item_to_cart(_email(), item_id)
+        flash("Added to your cart.")
+        return redirect(url_for("customer.shop", shop_id=shop_id) + "#menu")
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("customer.shops"))
+
+
 @customer_bp.route("/favorites")
 @student_required
 def favorites():
