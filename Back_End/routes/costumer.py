@@ -245,16 +245,14 @@ def favorite_item(item_id, action):
 @student_required
 def my_orders():
     orders = service.my_orders(_email())
-    return render_template("costumer/my_orders.html", orders=orders,
-                           cart_groups=service.customer_cart_view(_email()))
+    return render_template("costumer/my_orders.html", orders=orders)
 
 
 @customer_bp.route("/my-orders/live")
 @student_required
 def my_orders_live():
     orders = service.my_orders(_email())
-    return render_template("costumer/_my_orders_table.html", orders=orders,
-                           cart_groups=service.customer_cart_view(_email()))
+    return render_template("costumer/_my_orders_table.html", orders=orders)
 
 
 @customer_bp.route("/purchase-history")
