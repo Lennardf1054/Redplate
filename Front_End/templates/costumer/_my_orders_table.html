@@ -1,3 +1,17 @@
+{% if special_request and special_request.status == "Approved" %}
+  <style>
+    .customer-priority-banner{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:22px 24px;border:1px solid #d5ad45;border-radius:18px;background:linear-gradient(115deg,#fff0bd 0%,#fffaf0 52%,#f8e7ad 100%);box-shadow:0 8px 24px rgba(156,116,25,.13)}
+    .customer-priority-emblem{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#f7d978,#d7a62c);color:#674600;font-size:27px;box-shadow:inset 0 1px 2px #fff8}
+    .customer-priority-banner strong{display:block;color:#76520b;font-size:1.08rem;letter-spacing:.04em}
+    .customer-priority-banner p{margin:4px 0 0;color:#715b2d}
+    .customer-priority-pill{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;background:#e9c65e;color:#654600;font-size:.75rem;font-weight:800}
+    .customer-priority-order{display:inline-block;margin:0 0 5px;padding:3px 8px;border-radius:999px;background:#fff0bd;border:1px solid #d5ad45;color:#76520b;font-size:.72rem;font-weight:800}
+  </style>
+  <section class="customer-priority-banner">
+    <div class="customer-priority-emblem" aria-hidden="true">★</div>
+    <div><strong>REDPLATE PRIORITY MEMBER</strong><p>Your {{ special_request.account_type }} account is verified and approved. Your eligible orders receive priority queue service.</p><span class="customer-priority-pill">✓ VERIFIED SPECIAL ACCOUNT</span></div>
+  </section>
+{% endif %}
 {% macro order_table(rows, allow_cancel=false) %}
   {% if rows %}
     <div style="overflow-x:auto;">
@@ -8,7 +22,7 @@
           <tr>
             <td>{% if order.prep_time_varies and order.status in ("Pending", "Preparing") %}Prep time varies — please wait{% elif order.status == "Pending" %}Waiting for shop acceptance{% elif order.status == "Preparing" and order.queue_position is not none %}#{{ order.queue_position }}{% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Be ready to pick up your order</small>{% endif %}{% elif order.status == "Ready" %}Ready for pickup{% else %}—{% endif %}</td>
             <td>{% if order.prep_time_varies %}—{% else %}{{ order.queue_no }}{% endif %}</td>
-            <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
+            <td>{{ order.shop_name }}</td><td>{% if order.urgent %}<span class="customer-priority-order">★ PRIORITY ORDER</span><br>{% endif %}{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
             <td>
               <a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
               {% if order.status == "Pending" %}
