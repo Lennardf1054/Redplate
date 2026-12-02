@@ -105,7 +105,7 @@ def register_student(email, password=None, full_name="", contact_number=""):
     if password is not None:
         if not full_name or len(full_name) > 100:
             raise ValueError("Enter your full name (100 characters or fewer).")
-        if not re.fullmatch(r"\\+?[0-9]{7,15}", contact_number):
+        if not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
             raise ValueError("Enter a valid contact number using 7 to 15 digits, optionally starting with +.")
     db.register_student(email, password_hash, full_name, contact_number)
     return email
