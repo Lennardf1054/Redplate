@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Walk-in Ordering - RedPlate{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block content %}
+  <div class="shop-page-heading">
+    <div><span class="shop-eyebrow">IN-PERSON ORDERS</span><h2>Walk-in Ordering</h2>
+      <p>Create an order for a customer at {{ shop.name }}. It will join this shop's regular queue.</p></div>
+    <div class="shop-heading-mark">＋</div>
+  </div>
+  <form method="post" action="{{ url_for('admin.walk_in') }}" class="shop-report-panel">
+    <div class="shop-panel-heading"><div><span class="shop-eyebrow">CUSTOMER DETAILS</span><h3>Who is ordering?</h3></div></div>
+    <div class="walk-in-customer-fields">
+      <label>Customer name<input type="text" name="customer_name" maxlength="100" placeholder="Enter customer's name" required></label>
+      <label>Contact number<input type="tel" name="contact_number" inputmode="tel" pattern="\\+?[0-9]{7,15}" placeholder="e.g. 09171234567" required></label>
+    </div>
+    <div class="shop-panel-heading shop-menu-list-heading"><div><span class="shop-eyebrow">{{ shop.name|upper }} MENU</span><h3>Select items</h3></div></div>
+    {% if items %}
+      <div class="walk-in-menu-grid">
+        {% for item in items %}
+          <article class="shop-order-card walk-in-menu-card">
+            {% if item.image_path %}<img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="walk-in-menu-image">{% endif %}
+            <div><h4>{{ item.name }}</h4><p>{{ item.category }}</p><strong>₱{{ item.price }}</strong>
+              <p class="shop-order-items">{{ item.stock }} in stock</p></div>
+            <label>Quantity
+              <input type="number" name="quantity[{{ item.id }}]" value="0" min="0" max="{{ [item.stock, 10]|min }}" {% if not item.is_available or item.stock < 1 %}disabled{% endif %}>
+            </label>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="shop-report-panel walk-in-submit-panel">
+        <p>Check the customer's details and selected quantities before submitting.</p>
+        <button type="submit">Add walk-in order to queue →</button>
+      </div>
+    {% else %}
+      <div class="shop-stage-empty"><strong>No available menu items</strong><p>Add available items to your menu before creating a walk-in order.</p></div>
+    {% endif %}
+  </form>
+{% endblock %}
