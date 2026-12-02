@@ -1,35 +1,34 @@
-{% if orders %}
-  <table class="customer-orders-table redplate-table">
-    <tr>
-      <th>Queue position</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th>Actions</th>
-    </tr>
-    {% for order in orders %}
-      <tr>
-        <td>
-          {% if order.status == "Pending" %}Awaiting acceptance
-          {% elif order.status == "Ready" %}Ready for pickup
-          {% elif order.queue_position is not none %}
-            #{{ order.queue_position }}
-            {% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Get ready for pickup soon</small>{% endif %}
-          {% else %}—{% endif %}
-        </td>
-        <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
-        <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
-        <td>
-          {% if order.status == "Pending" %}
-            <form method="post" action="/order/{{ order.order_no }}/cancel" class="cancel-order-form">
-              <input type="hidden" name="return_to" value="my-orders">
-              <button type="submit" class="cancel-order-button" onclick="return confirm('Cancel order #{{ order.order_no }}? Stock will be restored.');">Cancel Order</button>
-            </form>
-          {% elif order.status == "Preparing" %}
-            <span class="order-action-note">Cancellation unavailable once preparation has started.</span>
-          {% elif order.status == "Ready" %}
-            <span class="order-action-note">Ready for pickup</span>
-          {% else %}<span class="order-action-note">Cancellation unavailable</span>{% endif %}
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
-{% else %}
-  <p>You have no active orders.</p><a href="/shops" class="btn">Choose a shop</a>
-{% endif %}
+{% macro order_table(rows, allow_cancel=false) %}
+  {% if rows %}
+    <div style="overflow-x:auto;">
+      <table class="customer-orders-table redplate-table">
+        <thead><tr><th>Queue</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for order in rows %}
+          <tr>
+            <td>{% if order.status == "Pending" %}Waiting for shop acceptance{% elif order.status == "Preparing" and order.queue_position is not none %}#{{ order.queue_position }}{% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Be ready to pick up your order</small>{% endif %}{% elif order.status == "Ready" %}Ready for pickup{% else %}—{% endif %}</td>
+            <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
+            <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
+            <td>
+              {% if order.status == "Pending" %}
+                <form method="post" action="/order/{{ order.order_no }}/cancel" class="cancel-order-form"><input type="hidden" name="return_to" value="my-orders"><button type="submit" class="cancel-order-button" onclick="return confirm('Cancel this pending order?');">Cancel order</button></form>
+              {% elif order.status == "Preparing" %}<span class="order-action-note">Preparation in progress — cancellation is closed.</span>
+              {% elif order.status == "Ready" %}<strong>Collect your order now</strong>
+              {% elif order.status in ("Served", "Completed") %}<span class="order-action-note">Order completed</span>
+              {% else %}<span class="order-action-note">{{ order.status }}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p>Nothing here yet.</p>{% endif %}
+{% endmacro %}
+<section class="card" style="margin-bottom:20px;padding:20px;"><h3>My Cart</h3>
+  {% if cart_groups %}
+    {% for group in cart_groups %}<div style="padding:12px 0;border-bottom:1px solid var(--border-color, #ddd);"><strong>{{ group.shop.name }}</strong><ul>{% for item in group.items %}<li>{{ item.qty }} × {{ item.name }} — ₱{{ item.price * item.qty }}</li>{% endfor %}</ul><strong>Total: ₱{{ group.total }}</strong> <a href="/shop/{{ group.shop.id }}">View cart / checkout</a></div>{% endfor %}
+  {% else %}<p>Your cart is empty.</p><a href="/shops">Browse shops</a>{% endif %}
+</section>
+<section class="card" style="margin-bottom:20px;padding:20px;"><h3>To Order</h3><p>Orders waiting for the shop to accept them.</p>{{ order_table(orders|selectattr("status", "equalto", "Pending")|list, true) }}</section>
+<section class="card" style="margin-bottom:20px;padding:20px;"><h3>To Pick Up</h3><p>Accepted orders being prepared or ready for collection.</p>{{ order_table(orders|selectattr("status", "in", ["Preparing", "Ready"])|list) }}</section>
+<section class="card" style="margin-bottom:20px;padding:20px;"><h3>Order History</h3>{{ order_table(orders|rejectattr("status", "in", ["Pending", "Preparing", "Ready"])|list) }}</section>
