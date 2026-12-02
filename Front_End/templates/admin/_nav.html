@@ -12,7 +12,9 @@
     <a href="/admin/reports">Reports</a>
     <a href="/admin/store-settings">Store Settings</a>
   {% endif %}
-  <a href="/admin/logout">Logout</a>
+  <div class="sidebar-logout">
+    <a href="/admin/logout">↪ <span>Log out</span></a>
+  </div>
 </div>
 {% if session.get("shop_name") %}
   <div class="shop-badge">Shop: <strong>{{ session.get("shop_name") }}</strong></div>
