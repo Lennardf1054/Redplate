@@ -38,6 +38,22 @@ def test_special_accounts():
         }
         db.save_shop_settings(shop_id, always_open, False, 15, "")
 
+        # New student registration captures profile details up front and saves them.
+        new_student = flask_app.test_client()
+        registration = new_student.post("/register", data={
+            "full_name": "Alex Student",
+            "contact_number": "09171234567",
+            "email": "alex@" + domain,
+            "password": "student123",
+        })
+        assert registration.status_code == 302
+        profile_page = page(new_student.get("/account-settings"))
+        assert 'value="Alex Student"' in profile_page
+        assert 'value="09171234567"' in profile_page
+        saved_profile = service.student_profile("alex@" + domain)
+        assert saved_profile["full_name"] == "Alex Student"
+        assert saved_profile["contact_number"] == "09171234567"
+
         professor_email = "professor@" + domain
         regular_email = "regular@" + domain
 
