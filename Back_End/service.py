@@ -699,6 +699,26 @@ def _find_record(order_no):
     return _order_list[index]
 
 
+def rate_order_item(email, order_no, item_id, rating):
+    order = _find_record(order_no)
+    if order.get("customer_email") != email:
+        raise ValueError("Order not found")
+    if order["status"] not in ("Completed", "Served"):
+        raise ValueError("You can rate food only after the order is completed.")
+    if not any(line["menu_item_id"] == int(item_id) for line in order["items"]):
+        raise ValueError("That food item is not part of this order.")
+    try:
+        rating = int(rating)
+    except (TypeError, ValueError):
+        raise ValueError("Choose a rating from 1 to 5.")
+    if rating < 1 or rating > 5:
+        raise ValueError("Choose a rating from 1 to 5.")
+    try:
+        db.save_item_rating(order["id"], int(item_id), email, rating)
+    except sqlite3.IntegrityError:
+        raise ValueError("You have already rated this item for this order.")
+
+
 def _order_view(order):
     """The simple dict the HTML templates use, including a live shop-local queue position."""
     created = datetime.fromisoformat(order["created_at"])
@@ -728,6 +748,9 @@ def _order_view(order):
         "customer_email": order.get("customer_email", ""),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
+        "items": [{"menu_item_id": line["menu_item_id"], "name": line["name"], "quantity": line["quantity"],
+                   "rating": db.get_order_item_rating(order["id"], line["menu_item_id"], order.get("customer_email", ""))}
+                  for line in order["items"]],
     }
 
 
@@ -848,26 +871,23 @@ def customer_favorites(email):
     return {"shops": shops, "foods": foods}
 
 def top_best_sellers(limit=3):
-    """Rank menu items by quantity sold in completed orders across all shops."""
-    totals = {}
-    for order in _order_list:
-        if order["status"] not in ("Completed", "Served"):
+    """Rank foods by customer ratings, not by quantity sold."""
+    averages = {row["item_id"]: row for row in db.load_item_rating_averages()}
+    ranked = []
+    for item_id, item in _menu.items():
+        stats = averages.get(item_id)
+        if not stats or not stats["rating_count"]:
             continue
-        for line in order["items"]:
-            item_id = line["menu_item_id"]
-            if not _menu.contains(item_id):
-                continue
-            item = _menu.get(item_id)
-            shop = _shops.get(item["shop_id"])
-            key = (item_id, item["shop_id"])
-            if key not in totals:
-                totals[key] = {"item_id": item_id, "name": item["name"],
-                                "shop_id": item["shop_id"], "shop_name": shop["name"],
-                                "image_path": item.get("image_path", ""),
-                                "quantity_sold": 0}
-            totals[key]["quantity_sold"] += line["quantity"]
-    ranked = sorted(totals.values(), key=lambda item: (-item["quantity_sold"], item["name"].lower(), item["shop_name"].lower()))
+        shop = _shops.get(item["shop_id"]) if _shops.contains(item["shop_id"]) else None
+        if shop is None:
+            continue
+        ranked.append({"item_id": item_id, "name": item["name"], "shop_id": item["shop_id"],
+                       "shop_name": shop["name"], "image_path": item.get("image_path", ""),
+                       "average_rating": round(float(stats["average_rating"]), 1),
+                       "rating_count": stats["rating_count"]})
+    ranked.sort(key=lambda item: (-item["average_rating"], -item["rating_count"], item["name"].lower()))
     return ranked[:max(0, int(limit))]
+
 
 def sales_report(shop_id, sort_by="order_no"):
     """Returns (completed orders, total sales, sort used) for one shop."""
