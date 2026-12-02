@@ -14,6 +14,11 @@ def page(response):
     return response.get_data(as_text=True)
 
 
+def assert_cart_total(response, amount):
+    html = page(response)
+    assert "Shop total:" in html and amount in html
+
+
 def test_app():
     # Pretend Google is set up, and that demo sign-in is on, whatever the real settings are.
     config.GOOGLE_ENABLED = True
@@ -91,10 +96,10 @@ def test_app():
         # with JavaScript: only the cart box comes back, with the new quantity
         box = page(juan.post("/shop/1/cart/add/1", headers=AJAX))
         assert "<html" not in box and "Chicken Adobo" in box and "Shop total:" in box and "₱120" in box
-        assert "Shop total:" in page(juan.post("/shop/1/cart/decrease/1", headers=AJAX)) and "₱60" in page(juan.post("/shop/1/cart/decrease/1", headers=AJAX))
-        assert "Shop total:" in page(juan.post("/shop/1/cart/add/1", headers=AJAX)) and "₱120" in page(juan.post("/shop/1/cart/add/1", headers=AJAX))
+        assert_cart_total(juan.post("/shop/1/cart/decrease/1", headers=AJAX), "₱60")
+        assert_cart_total(juan.post("/shop/1/cart/add/1", headers=AJAX), "₱120")
         assert "Your cart is empty" in page(juan.post("/shop/1/cart/remove/1", headers=AJAX))
-        assert "Shop total:" in page(juan.post("/shop/1/cart/undo", headers=AJAX)) and "₱120" in page(juan.post("/shop/1/cart/undo", headers=AJAX))        # undo the remove
+        assert_cart_total(juan.post("/shop/1/cart/undo", headers=AJAX), "₱120")        # undo the remove
         assert "Nothing to undo" in page(juan.post("/shop/2/cart/undo", headers=AJAX))
         assert "does not exist" in page(juan.post("/shop/1/cart/add/4", headers=AJAX))      # item of shop 2
         assert "out of stock" in page(juan.post("/shop/2/cart/add/4", headers=AJAX))
