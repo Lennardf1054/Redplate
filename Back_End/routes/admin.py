@@ -124,7 +124,8 @@ def staff_accounts():
         except (ValueError, TypeError) as error:
             flash(str(error), "error")
         return redirect(url_for("admin.staff_accounts"))
-    return render_template("admin/staff_accounts.html", shops=service.list_shops(), accounts=service.staff_accounts())
+    return render_template("admin/staff_accounts.html", shops=service.list_shops(), accounts=service.staff_accounts(),
+                           staff_admin_username=config.STAFF_ADMIN_USERNAME, manager_username=config.ADMIN_USERNAME)
 
 
 @admin_bp.route("/admin/staff/accounts/<int:staff_id>/password", methods=["POST"])
