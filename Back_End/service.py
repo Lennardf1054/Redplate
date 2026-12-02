@@ -694,6 +694,53 @@ def place_order(email, shop_id):
     return order_no
 
 
+def place_walk_in_order(shop_id, customer_name, contact_number, quantities):
+    """Create a staff-entered walk-in order using the same stock and queue pipeline."""
+    global _next_order_no
+    _get_shop(shop_id)
+    customer_name = str(customer_name or "").strip()
+    contact_number = str(contact_number or "").strip()
+    if not customer_name or len(customer_name) > 100:
+        raise ValueError("Enter the walk-in customer's name (100 characters max).")
+    if not re.fullmatch(r"\\+?[0-9]{7,15}", contact_number):
+        raise ValueError("Enter a valid contact number (7 to 15 digits).")
+    if not isinstance(quantities, dict) or not quantities:
+        raise ValueError("Choose at least one menu item.")
+    lines, total = [], 0
+    for raw_id, raw_qty in quantities.items():
+        try:
+            item_id, qty = int(raw_id), int(raw_qty)
+        except (TypeError, ValueError):
+            raise ValueError("Invalid item or quantity.")
+        if qty <= 0:
+            continue
+        if qty > MAX_QTY_PER_ITEM:
+            raise ValueError(f"Maximum quantity per item is {MAX_QTY_PER_ITEM}.")
+        item = _get_item(shop_id, item_id)
+        if not item["is_available"] or qty > item["stock"]:
+            raise ValueError(f'Not enough stock for {item["name"]}.')
+        lines.append({"menu_item_id": item_id, "name": item["name"], "quantity": qty,
+                      "price": item["price"], "prep_time_varies": bool(item.get("prep_time_varies", False))})
+        total += item["price"] * qty
+    if not lines:
+        raise ValueError("Choose at least one menu item.")
+    order_no = _next_order_no
+    queue_no = db.get_max_shop_queue_no(shop_id) + 1
+    created_at = db.save_order(order_no, queue_no, "", "Pending", 1, total, lines, "",
+                               shop_id, customer_name, contact_number, "Walk-in")
+    order = {"id": db.get_order_id(order_no), "order_no": order_no, "queue_no": queue_no,
+             "table_no": "", "status": "Pending", "priority": 1, "total": total,
+             "created_at": created_at, "items": lines, "customer_email": "", "shop_id": shop_id,
+             "customer_name": customer_name, "contact_number": contact_number, "order_source": "Walk-in"}
+    _orders.insert(order_no, order)
+    _order_list.append(order)
+    _enqueue_pending(order)
+    for line in lines:
+        _menu.get(line["menu_item_id"])["stock"] -= line["quantity"]
+    _next_order_no += 1
+    return order_no
+
+
 def cancel_order(email, order_no):
     """Cancel a customer's Pending order and restore its stock."""
     order = _find_record(order_no)
@@ -757,7 +804,7 @@ def _order_view(order):
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
     customer = db.get_student_account(order.get("customer_email", "")) or {}
-    customer_name = customer.get("full_name") or order.get("customer_email", "")
+    customer_name = order.get("customer_name") or customer.get("full_name") or order.get("customer_email", "")
     subtotal = sum(float(line["price"]) * int(line["quantity"]) for line in order["items"])
     # Queue positions represent only orders already accepted and being prepared.
     # Pending orders are not in the active preparation line yet.
@@ -781,6 +828,7 @@ def _order_view(order):
         "minutes_waiting": waiting,
         "urgent": int(order.get("priority", 1) or 1) == 2,
         "customer_email": order.get("customer_email", ""),
+        "order_source": order.get("order_source", "Online"),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
         "items": [{"menu_item_id": line["menu_item_id"], "name": line["name"], "quantity": line["quantity"],
@@ -789,7 +837,7 @@ def _order_view(order):
                   for line in order["items"]],
         "prep_time_varies": any(bool(line.get("prep_time_varies", 0)) for line in order["items"]),
         "customer_name": customer_name,
-        "contact_number": customer.get("contact_info", ""),
+        "contact_number": order.get("contact_number") or customer.get("contact_info", ""),
         "created_at": order["created_at"],
         "subtotal": _tidy(subtotal),
         "tax": 0,
