@@ -161,6 +161,17 @@ def staff_return_from_shop():
     return redirect(url_for("admin.staff_login"))
 
 
+@admin_bp.route("/admin/staff/return-from-manager")
+def staff_return_from_manager():
+    if not session.get("staff_admin"):
+        return redirect(url_for("admin.staff_login"))
+    session.pop("manager", None)
+    session.pop("manager_username", None)
+    session.pop("shop_id", None)
+    session.pop("shop_name", None)
+    return redirect(url_for("admin.staff_shops"))
+
+
 @admin_bp.route("/admin/staff/logout")
 def staff_logout():
     session.clear()
@@ -188,7 +199,11 @@ def manager_login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         if service.check_admin(username, password):
+            # Preserve Staff Admin access when opening the manager portal from it.
+            was_staff_admin = bool(session.get("staff_admin"))
             session.clear()
+            if was_staff_admin:
+                session["staff_admin"] = True
             session["manager"] = True
             session["manager_username"] = username
             return redirect(url_for("admin.shops"))
