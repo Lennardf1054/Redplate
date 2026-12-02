@@ -138,6 +138,29 @@ def test_special_accounts():
 
             # A student cannot access the manager-only proof endpoint.
             assert professor.get(f"/admin/special-accounts/{application['id']}/proof").status_code == 302
+
+            # Shop staff can create a walk-in order for this shop only.
+            shop_login = manager.post(f"/admin/shop/{shop_id}/login", data={
+                "account_type": "manager",
+                "password": config.DEFAULT_SHOP_PASSWORD,
+            })
+            assert shop_login.status_code == 302
+            walk_in_page = manager.get("/admin/walk-in")
+            assert walk_in_page.status_code == 200
+            assert "Priority Test Meal" in page(walk_in_page)
+            created_walk_in = manager.post("/admin/walk-in", data={
+                "customer_name": "Walk-in Customer",
+                "contact_number": "09181234567",
+                f"quantity[{menu_item_id}]": "2",
+            })
+            assert created_walk_in.status_code == 302
+            walk_in_order = next(order for order in db.load_orders() if order["order_no"] == 3)
+            assert walk_in_order["order_source"] == "Walk-in"
+            assert walk_in_order["customer_name"] == "Walk-in Customer"
+            assert walk_in_order["contact_number"] == "09181234567"
+            assert walk_in_order["items"][0]["quantity"] == 2
+            assert walk_in_order["priority"] == 1
+            assert service.find_shop_order(shop_id, 3)["customer_name"] == "Walk-in Customer"
         finally:
             try:
                 os.remove(proof_path)
