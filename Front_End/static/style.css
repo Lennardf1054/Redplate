@@ -1503,3 +1503,13 @@ html body table.receipt-table td { padding: 13px 10px; color: #342b29; backgroun
 @media (max-width: 760px) {
   .account-profile-row { grid-template-columns: 1fr; }
 }
+
+
+/* Trending food images: consistent 16:10 landscape crop. */
+.best-seller-photo,
+.best-seller-photo-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+}
