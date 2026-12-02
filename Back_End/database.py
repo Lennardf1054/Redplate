@@ -325,6 +325,11 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
     return created_at
 
 
+def get_order_id(order_no):
+    rows = _query("SELECT id FROM orders WHERE order_no=?", (order_no,))
+    return rows[0]["id"] if rows else None
+
+
 def update_order_status(order_no, status):
     cur = _execute("UPDATE orders SET status=? WHERE order_no=?", (status, order_no))
     if cur.rowcount == 0:
