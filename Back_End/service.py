@@ -115,10 +115,35 @@ def check_admin(username, password):
     return admin is not None and check_password_hash(admin["password_hash"], password)
 
 
-def register_student(email):
+def register_student(email, password=None):
     email = check_student_email(email)
-    db.register_student(email)
+    password_hash = _check_new_password(password) if password else None
+    db.register_student(email, password_hash)
     return email
+
+
+def authenticate_student(email, password):
+    email = check_student_email(email)
+    account = db.get_student_account(email)
+    if not account or not account["password_hash"] or not check_password_hash(account["password_hash"], password):
+        return None
+    return email
+
+
+def student_accounts():
+    return db.load_student_accounts()
+
+
+def reset_student_password(email, password):
+    email = check_student_email(email)
+    db.set_student_password(email, _check_new_password(password))
+
+
+def reset_staff_password(staff_id, password):
+    try:
+        db.set_staff_password(int(staff_id), _check_new_password(password))
+    except (KeyError, ValueError, TypeError):
+        raise ValueError("Staff account not found.")
 
 
 def create_staff_account(username, password, shop_id):
@@ -150,6 +175,17 @@ def authenticate_staff(username, password):
 
 def staff_accounts():
     return db.load_staff_accounts()
+
+
+def all_account_directory():
+    students = [{"kind": "Student", "username": row["email"], "account_id": row["email"],
+                 "status": "Password set" if row["has_password"] else "Google sign-in only",
+                 "created_at": row["created_at"]} for row in db.load_student_accounts()]
+    staff = [{"kind": "Staff", "username": row["username"], "account_id": row["id"],
+              "status": "Active" if row["is_active"] else "Inactive",
+              "shop_name": row["shop_name"], "created_at": row["created_at"] if "created_at" in row else ""}
+             for row in db.load_staff_accounts()]
+    return sorted(students + staff, key=lambda row: (row["kind"], row["username"].lower()))
 
 
 def set_staff_account_active(staff_id, active):
