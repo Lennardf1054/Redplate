@@ -894,7 +894,7 @@ def customer_favorites(email):
         target_id = record["target_id"]
         if record["favorite_type"] == "shop" and _shops.contains(target_id):
             shop = _shops.get(target_id)
-            shops.append({"id": target_id, "name": shop["name"], **_shop_status(target_id)})
+            shops.append({"id": target_id, "name": shop["name"], "image_path": shop.get("image_path", ""), **_shop_status(target_id)})
         elif record["favorite_type"] == "item" and _menu.contains(target_id):
             item = _menu.get(target_id)
             shop_id = item["shop_id"]
@@ -902,6 +902,7 @@ def customer_favorites(email):
                 shop = _shops.get(shop_id)
                 foods.append({"id": target_id, "name": item["name"], "category": item["category"],
                              "price": item["price"], "stock": item["stock"],
+                             "image_path": item.get("image_path", ""),
                              "is_available": bool(item["is_available"]), "shop_id": shop_id,
                              "shop_name": shop["name"], "shop_accepting_orders": _shop_status(shop_id)["accepting_orders"]})
     shops.sort(key=lambda entry: entry["name"].lower())
