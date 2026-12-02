@@ -278,15 +278,40 @@ def shops():
 @admin_bp.route("/admin/shops/add", methods=["GET", "POST"])
 @manager_required
 def add_shop():
+    weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    default_schedule = {
+        day: {"open": day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"),
+              "opening": "07:00", "closing": "16:00"}
+        for day in weekdays
+    }
     if request.method == "POST":
         try:
+            schedule = {}
+            for day in weekdays:
+                is_open = request.form.get(f"{day}_enabled") == "on"
+                opening = request.form.get(f"{day}_opening", "07:00")
+                closing = request.form.get(f"{day}_closing", "16:00")
+                if is_open and (not opening or not closing or opening >= closing):
+                    raise ValueError(f"Please choose valid opening and closing times for {day}.")
+                schedule[day] = {"open": is_open, "opening": opening, "closing": closing}
+            prep_minutes = int(request.form.get("prep_minutes", "15"))
+            if prep_minutes not in (5, 10, 15, 20, 25, 30, 45, 60):
+                raise ValueError("Choose a valid preparation time.")
+            pause_orders = request.form.get("pause_orders") == "on"
+            pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
+
             image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
-            service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
-            flash("Shop added. Its login account is ready.", "success")
+            banner_path = _save_uploaded_image(request.files.get("shop_banner"), "shops") or ""
+            shop_id = service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
+            if banner_path:
+                db.update_shop_banner(shop_id, banner_path)
+                service._get_shop(shop_id)["banner_path"] = banner_path
+            db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
+            flash("Shop created with its login and initial store settings.", "success")
             return redirect(url_for("admin.shops"))
-        except ValueError as error:
+        except (ValueError, TypeError) as error:
             flash(str(error), "error")
-    return render_template("admin/add_shop.html")
+    return render_template("admin/add_shop.html", weekdays=weekdays, default_schedule=default_schedule)
 
 
 @admin_bp.route("/admin/shops/<int:shop_id>/rename", methods=["POST"])
