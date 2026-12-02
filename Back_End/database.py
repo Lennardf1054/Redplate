@@ -74,7 +74,8 @@ def create_tables():
                     order_id INTEGER NOT NULL REFERENCES orders(id),
                     menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
-                    price REAL NOT NULL
+                    price REAL NOT NULL,
+                    prep_time_varies INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS item_ratings (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -127,7 +128,9 @@ def _add_missing_columns(conn):
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
                    ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
-        "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''")],
+        "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''"),
+                       ("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
+        "order_items": [("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
         "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
     wanted["student_accounts"] = [("password_hash", "TEXT"), ("full_name", "TEXT NOT NULL DEFAULT ''"), ("contact_info", "TEXT NOT NULL DEFAULT ''")]
@@ -260,23 +263,24 @@ def assign_unassigned_rows(shop_id):
 
 def load_menu_items():
     return _query(
-        "SELECT id, shop_id, name, category, price, stock, is_available, image_path FROM menu_items"
+        "SELECT id, shop_id, name, category, price, stock, is_available, image_path, prep_time_varies FROM menu_items"
     )
 
 
-def add_menu_item(shop_id, name, category, price, stock, image_path=''):
+def add_menu_item(shop_id, name, category, price, stock, image_path='', prep_time_varies=False):
     cur = _execute(
-        "INSERT INTO menu_items (shop_id, name, category, price, stock, image_path) VALUES (?, ?, ?, ?, ?, ?)",
-        (shop_id, name, category, price, stock, image_path),
+        "INSERT INTO menu_items (shop_id, name, category, price, stock, image_path, prep_time_varies) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (shop_id, name, category, price, stock, image_path, 1 if prep_time_varies else 0),
     )
     return cur.lastrowid                      # the new item's id
 
 
-def update_menu_item(item_id, name, category, price, stock, is_available=1, image_path=None):
+def update_menu_item(item_id, name, category, price, stock, is_available=1, image_path=None, prep_time_varies=False):
     cur = _execute(
         "UPDATE menu_items SET name=?, category=?, price=?, stock=?, is_available=?, "
-        "image_path=COALESCE(?, image_path) WHERE id=?",
-        (name, category, price, stock, is_available, image_path, item_id),
+        "image_path=COALESCE(?, image_path), prep_time_varies=? WHERE id=?",
+        (name, category, price, stock, is_available, image_path, 1 if prep_time_varies else 0, item_id),
     )
     if cur.rowcount == 0:
         raise KeyError(item_id)
@@ -333,9 +337,10 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
             order_id = cur.lastrowid
             for item in items:
                 conn.execute(
-                    "INSERT INTO order_items (order_id, menu_item_id, quantity, price) "
-                    "VALUES (?, ?, ?, ?)",
-                    (order_id, item["menu_item_id"], item["quantity"], item["price"]),
+                    "INSERT INTO order_items (order_id, menu_item_id, quantity, price, prep_time_varies) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (order_id, item["menu_item_id"], item["quantity"], item["price"],
+                     1 if item.get("prep_time_varies") else 0),
                 )
     return created_at
 
@@ -407,7 +412,7 @@ def load_orders():
     )
     for order in orders:
         order["items"] = _query(
-            "SELECT menu_item_id, quantity, price FROM order_items WHERE order_id=?",
+            "SELECT menu_item_id, quantity, price, prep_time_varies FROM order_items WHERE order_id=?",
             (order["id"],),
         )
     return orders
