@@ -47,12 +47,13 @@ def logout():
 
 
 def _finish_login(email):
-    """Shared by Google sign-in and demo sign-in: check the domain, then log in."""
+    """Verify the school domain, save the student account, and sign in."""
     try:
-        email = service.check_student_email(email)
+        email = service.register_student(email)
     except ValueError as error:
         flash(str(error))
         return redirect(url_for("auth.login"))
+    session.pop("student_registration", None)
     session["student"] = email
     return redirect(url_for("customer.shops"))
 
@@ -61,6 +62,20 @@ def _finish_login(email):
 
 def _redirect_uri():
     return config.GOOGLE_REDIRECT_URI or url_for("auth.google_callback", _external=True)
+
+
+@auth_bp.route("/register")
+def register():
+    if session.get("student"):
+        return redirect(url_for("customer.shops"))
+    session["student_registration"] = True
+    if config.GOOGLE_ENABLED:
+        return redirect(url_for("auth.google_start"))
+    if config.DEMO_LOGIN:
+        flash("Create your student account using your school email below.")
+        return redirect(url_for("auth.login"))
+    flash("Student registration is not available right now.")
+    return redirect(url_for("auth.login"))
 
 
 @auth_bp.route("/auth/google")
