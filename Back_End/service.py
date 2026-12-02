@@ -354,7 +354,7 @@ def delete_shop(shop_id):
     _get_shop(shop_id)
     if len(list_shops()) == 1:
         raise ValueError("You cannot delete the last shop")
-    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served")]
+    open_orders = [o for o in _order_list if o["shop_id"] == shop_id and o["status"] not in ("Completed", "Served", "Cancelled")]
     if open_orders:
         raise ValueError(f"Finish or complete its {len(open_orders)} open order(s) first")
     db.delete_shop(shop_id)                            # save first, then clean up memory
