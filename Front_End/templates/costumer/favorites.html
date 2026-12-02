@@ -13,6 +13,9 @@
       <div class="menu-grid">
         {% for shop in favorites.shops %}
           <div class="menu-item favorite-card">
+            {% if shop.image_path %}
+              <img class="menu-item-image" src="{{ url_for('static', filename=shop.image_path) }}" alt="{{ shop.name }}">
+            {% endif %}
             <strong>{{ shop.name }}</strong>
             <span class="pill {{ 'available' if shop.status == 'Open' else 'urgent' }}">{{ shop.status }}</span>
             <span>{{ shop.status_message }}</span>
