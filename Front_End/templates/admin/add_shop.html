@@ -4,18 +4,79 @@
   {% include "admin/_nav.html" %}
 {% endblock %}
 {% block content %}
+<div class="store-settings-wrap add-shop-settings">
   <h2>Add a Shop</h2>
-  <section class="card" style="max-width:680px;padding:24px;">
-    <p>Create a shop and its login account. The new shop will automatically appear under Current Shops.</p>
-    <form action="{{ url_for('admin.add_shop') }}" method="post" enctype="multipart/form-data">
-      <label for="shop-name">Shop name</label>
-      <input id="shop-name" type="text" name="name" placeholder="Shop name" maxlength="40" required>
-      <label for="shop-password">Shop password (6+ characters)</label>
-      <input id="shop-password" type="password" name="password" placeholder="Shop password" minlength="6" required>
-      <label for="shop-image">Shop photo</label>
-      <input id="shop-image" type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-      <button type="submit">Add Shop</button>
-    </form>
-    <p style="margin-top:14px;color:var(--muted);">After adding the shop, give its staff the shop name and password so they can sign in.</p>
-  </section>
+  <p class="store-settings-intro">Create the shop, upload its photos, and configure its operating settings before it goes live.</p>
+  <form action="{{ url_for('admin.add_shop') }}" method="post" enctype="multipart/form-data">
+    <section class="store-settings-card">
+      <h3>Shop Details</h3>
+      <div class="add-shop-field">
+        <label for="shop-name">Shop name</label>
+        <input id="shop-name" type="text" name="name" placeholder="Enter shop name" maxlength="40" required>
+      </div>
+      <div class="add-shop-field">
+        <label for="shop-password">Shop login password</label>
+        <input id="shop-password" type="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+        <small>This password will be used by the shop to sign in.</small>
+      </div>
+    </section>
+
+    <section class="store-settings-card">
+      <h3>Shop Photos</h3>
+      <div class="add-shop-field">
+        <label for="shop-image">Shop display photo</label>
+        <input id="shop-image" type="file" name="shop_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        <small>This is shown on the shop card in the customer and staff shop-selection pages.</small>
+      </div>
+      <div class="add-shop-field">
+        <label for="shop-banner">Shop banner / cover photo</label>
+        <input id="shop-banner" type="file" name="shop_banner" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        <small>This appears at the top of the customer's shop page.</small>
+      </div>
+    </section>
+
+    <section class="store-settings-card">
+      <h3>Operating Hours</h3>
+      <p>Choose the days and times this shop normally accepts orders.</p>
+      {% for day in weekdays %}
+        {% set day_settings = default_schedule.get(day, {}) %}
+        <div class="store-day-row">
+          <div class="store-day-name">{{ day }}</div>
+          <label class="store-day-toggle"><input type="checkbox" name="{{ day }}_enabled" {% if day_settings.get('open') %}checked{% endif %}> Open</label>
+          <div><label for="{{ day }}-opening">Opening</label><input id="{{ day }}-opening" type="time" name="{{ day }}_opening" value="{{ day_settings.get('opening', '07:00') }}"></div>
+          <div><label for="{{ day }}-closing">Closing</label><input id="{{ day }}-closing" type="time" name="{{ day }}_closing" value="{{ day_settings.get('closing', '16:00') }}"></div>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section class="store-settings-card">
+      <h3>Order Handling</h3>
+      <div class="add-shop-field">
+        <label class="store-day-toggle"><input type="checkbox" name="pause_orders"> Temporarily pause new orders</label>
+        <small>Leave this unchecked to allow orders whenever the shop is open.</small>
+      </div>
+      <div class="add-shop-field">
+        <label for="prep_minutes">Typical preparation time</label>
+        <select id="prep_minutes" name="prep_minutes">
+          {% for minutes in [5,10,15,20,25,30,45,60] %}
+            <option value="{{ minutes }}" {% if minutes == 15 %}selected{% endif %}>{{ minutes }} minutes</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="add-shop-field">
+        <label for="pickup_instructions">Pickup instructions for customers</label>
+        <textarea id="pickup_instructions" name="pickup_instructions" maxlength="300" placeholder="Example: Pick up at the left counter and show your order number."></textarea>
+      </div>
+    </section>
+    <button class="store-settings-save" type="submit">Create Shop</button>
+  </form>
+</div>
+<style>
+.add-shop-settings .store-settings-card { margin-bottom:20px; }
+.add-shop-settings .add-shop-field { display:flex; flex-direction:column; align-items:stretch; gap:8px; margin:18px 0; max-width:100%; }
+.add-shop-settings .add-shop-field input:not([type="checkbox"]), .add-shop-settings .add-shop-field select, .add-shop-settings .add-shop-field textarea { width:100%; max-width:100%; box-sizing:border-box; }
+.add-shop-settings .add-shop-field input[type="file"] { display:block; padding:12px; border:1px dashed var(--border-color, #ccc); border-radius:10px; background:var(--card-bg, #fff); }
+.add-shop-settings .add-shop-field small { color:var(--muted); }
+@media(max-width:640px) { .add-shop-settings .store-day-row { grid-template-columns:1fr 1fr; } .add-shop-settings .store-day-name { grid-column:1/-1; } }
+</style>
 {% endblock %}
