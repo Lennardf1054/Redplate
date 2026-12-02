@@ -67,6 +67,7 @@ def init():
     _menu = HashTable()
     for item in db.load_menu_items():
         item["price"] = _tidy(item["price"])
+        item["prep_time_varies"] = bool(item.get("prep_time_varies", 0))
         _menu.put(item["id"], item)
 
     _orders = BST()
@@ -465,23 +466,26 @@ def _clean_menu_input(name, category, price, stock):
     return name, category, _tidy(price), stock
 
 
-def add_menu_item(shop_id, name, category, price, stock, image_path=''):
+def add_menu_item(shop_id, name, category, price, stock, image_path='', prep_time_varies=False):
     _get_shop(shop_id)
     name, category, price, stock = _clean_menu_input(name, category, price, stock)
-    item_id = db.add_menu_item(shop_id, name, category, price, stock, image_path)      # save first
+    prep_time_varies = bool(prep_time_varies)
+    item_id = db.add_menu_item(shop_id, name, category, price, stock, image_path, prep_time_varies)      # save first
     _menu.put(item_id, {"id": item_id, "shop_id": shop_id, "name": name, "category": category,
-                        "price": price, "stock": stock, "is_available": 1, "image_path": image_path})
+                        "price": price, "stock": stock, "is_available": 1, "image_path": image_path,
+                        "prep_time_varies": prep_time_varies})
     return item_id
 
 
-def update_menu_item(shop_id, item_id, name, category, price, stock, available=None, image_path=None):
+def update_menu_item(shop_id, item_id, name, category, price, stock, available=None, image_path=None, prep_time_varies=False):
     """available=None keeps the current setting; True or False shows or hides the item."""
     item = _get_item(shop_id, item_id)
     name, category, price, stock = _clean_menu_input(name, category, price, stock)
     is_available = item["is_available"] if available is None else (1 if available else 0)
-    db.update_menu_item(item_id, name, category, price, stock, is_available, image_path)
+    prep_time_varies = bool(prep_time_varies)
+    db.update_menu_item(item_id, name, category, price, stock, is_available, image_path, prep_time_varies)
     item.update(name=name, category=category, price=price, stock=stock,
-                is_available=is_available)
+                is_available=is_available, prep_time_varies=prep_time_varies)
     if image_path is not None:
         item["image_path"] = image_path
 
@@ -768,6 +772,7 @@ def _order_view(order):
                    "price": _tidy(line["price"]), "line_total": _tidy(float(line["price"]) * int(line["quantity"])),
                    "rating": db.get_order_item_rating(order["id"], line["menu_item_id"], order.get("customer_email", ""))}
                   for line in order["items"]],
+        "prep_time_varies": any(bool(line.get("prep_time_varies", 0)) for line in order["items"]),
         "customer_name": customer_name,
         "contact_number": customer.get("contact_info", ""),
         "created_at": order["created_at"],
