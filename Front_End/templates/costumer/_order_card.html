@@ -13,7 +13,6 @@
   {% endif %}
   <p>Order ID: #{{ order.order_no }}</p>
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
-  <p>Table: <strong>{{ order.table_no }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
   {% if order.status == "Cancelled" %}
