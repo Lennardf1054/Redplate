@@ -7,7 +7,7 @@
         {% for order in rows %}
           <tr>
             <td>{% if order.prep_time_varies and order.status in ("Pending", "Preparing") %}Prep time varies — please wait{% elif order.status == "Pending" %}Waiting for shop acceptance{% elif order.status == "Preparing" and order.queue_position is not none %}#{{ order.queue_position }}{% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Be ready to pick up your order</small>{% endif %}{% elif order.status == "Ready" %}Ready for pickup{% else %}—{% endif %}</td>
-            <td>{% if order.prep_time_varies and order.status in ("Pending", "Preparing") %}—{% else %}{{ order.queue_no }}{% endif %}</td>
+            <td>{% if order.prep_time_varies %}—{% else %}{{ order.queue_no }}{% endif %}</td>
             <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
             <td>
               <a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
