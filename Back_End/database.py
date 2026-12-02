@@ -300,7 +300,14 @@ def get_max_order_no():
 
 
 def get_max_shop_queue_no(shop_id):
-    rows = _query("SELECT COALESCE(MAX(queue_no), 0) AS max_no FROM orders WHERE shop_id=?", (shop_id,))
+    """Return the highest queue number still in the active queue for this shop.
+    Served and cancelled orders no longer reserve a queue number.
+    """
+    rows = _query(
+        "SELECT COALESCE(MAX(queue_no), 0) AS max_no FROM orders "
+        "WHERE shop_id=? AND status IN ('Pending', 'Preparing', 'Ready')",
+        (shop_id,),
+    )
     return rows[0]["max_no"]
 
 
