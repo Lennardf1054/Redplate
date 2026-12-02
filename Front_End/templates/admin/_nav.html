@@ -1,20 +1,17 @@
 <div class="inline-nav">
   {% if session.get("manager") %}
-    {% if session.get("staff_admin") %}<a href="/admin/staff/return-from-manager">← Back to Staff Admin</a>{% endif %}
+    {% if session.get("staff_admin") %}<a href="/admin/staff/return-from-manager"><span class="staff-nav-icon" aria-hidden="true">‹</span><span>Back to Staff Admin</span></a>{% endif %}
     <a href="/admin/shops">Shops</a>
     <a href="/admin/accounts/staff/create">Create Staff Account</a>
     <a href="/admin/accounts">Account Directory</a>
   {% elif session.get("shop_id") is not none %}
-    {% if session.get("staff_admin") %}<a href="/admin/staff/return">← Back to Staff Admin</a>{% endif %}
+    {% if session.get("staff_admin") %}<a href="/admin/staff/return"><span class="staff-nav-icon" aria-hidden="true">‹</span><span>Back to Staff Admin</span></a>{% endif %}
     <a href="/admin/dashboard">Dashboard</a>
     <a href="/admin/orders">All Orders</a>
     <a href="/admin/menu">Menu</a>
     <a href="/admin/reports">Reports</a>
     <a href="/admin/store-settings">Store Settings</a>
   {% endif %}
-  <div class="sidebar-logout">
-    <a href="/admin/logout">↪ <span>Log out</span></a>
-  </div>
 </div>
 {% if session.get("shop_name") %}
   <div class="shop-badge">Shop: <strong>{{ session.get("shop_name") }}</strong></div>
