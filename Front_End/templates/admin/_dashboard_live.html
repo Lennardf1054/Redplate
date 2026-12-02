@@ -1,11 +1,11 @@
 <style>
   .shop-order-card.shop-priority-order{border:2px solid #d4a017;background:linear-gradient(135deg,#fff8dc 0%,#fffdf5 100%);box-shadow:0 4px 14px rgba(180,135,20,.14)}
-  .shop-priority-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#f2cf65;color:#654600;font-size:.72rem;font-weight:800;letter-spacing:.02em}
+  .shop-priority-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#f2cf65;color:#654600;font-size:.72rem;font-weight:800;letter-spacing:.02em}.shop-vip-name-tag{margin-left:6px;vertical-align:middle}.shop-vip-star{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:linear-gradient(145deg,#f8df8a,#d6a62b);color:#674600}
 </style>
 <section class="shop-live-overview">
   {% if next_order %}
     <div class="shop-next-order">
-      <div><span class="shop-eyebrow">UP NEXT</span><h3>Queue #{{ next_order.queue_no }}</h3><p>Order {{ next_order.display_order_id }}{% if next_order.urgent %} · <strong>Priority order</strong>{% endif %}</p></div>
+      <div><span class="shop-eyebrow">UP NEXT</span><h3>{% if next_order.urgent %}★ PRIORITY ORDER{% else %}Queue #{{ next_order.queue_no }}{% endif %}</h3><p>Order {{ next_order.display_order_id }}{% if next_order.urgent %} · <strong>Priority order</strong>{% endif %}</p></div>
       <span class="shop-next-icon" aria-hidden="true">↗</span>
     </div>
   {% else %}
@@ -25,8 +25,8 @@
           <div class="shop-order-card-list">
           {% for order in status_orders %}
             <article class="shop-order-card{% if order.urgent %} shop-priority-order{% endif %}">
-              <div class="shop-order-card-top"><strong class="shop-queue-number">#{{ order.queue_no }}</strong><span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.order_source == "Walk-in" %}<span class="shop-urgent-tag">Walk-in</span>{% endif %}{% if order.urgent %}<span class="shop-priority-tag">★ Priority</span>{% endif %}</div>
-              <h4>{{ order.customer_name or "Customer" }}</h4>
+              <div class="shop-order-card-top">{% if order.urgent %}<span class="shop-priority-tag">★ PRIORITY · NO QUEUE NUMBER</span>{% else %}<strong class="shop-queue-number">#{{ order.queue_no }}</strong>{% endif %}<span class="shop-order-id">{{ order.display_order_id }}</span>{% if order.order_source == "Walk-in" %}<span class="shop-urgent-tag">Walk-in</span>{% endif %}{% if order.urgent %}<span class="shop-priority-tag">★ Priority</span>{% endif %}</div>
+              <h4>{{ order.customer_name or "Customer" }}{% if order.urgent %} <span class="shop-priority-tag shop-vip-name-tag"><span class="shop-vip-star">★</span> VIP</span>{% endif %}</h4>
               <p class="shop-order-items">{{ order.items_text }}</p>
               <div class="shop-order-meta"><span>◷ {{ order.minutes_waiting }} min waiting</span><span>{{ order.contact_number or "No contact" }}</span></div>
               <div class="shop-order-actions"><a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">View receipt</a>
