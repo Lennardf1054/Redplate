@@ -175,10 +175,13 @@ def reset_staff_password(staff_id, password):
         raise ValueError("Staff account not found.")
 
 
-def create_staff_account(username, password, shop_id):
+def create_staff_account(username, display_name, password, shop_id):
     username = str(username).strip()
+    display_name = str(display_name).strip()
     if not re.fullmatch(r"[A-Za-z0-9._-]{3,32}", username):
         raise ValueError("Username must be 3–32 characters (letters, numbers, dots, underscores or hyphens).")
+    if not display_name or len(display_name) > 80:
+        raise ValueError("Enter the staff member's name (up to 80 characters).")
     password_hash = _check_new_password(password)
     try:
         shop_id = int(shop_id)
@@ -186,7 +189,7 @@ def create_staff_account(username, password, shop_id):
     except (ValueError, TypeError):
         raise ValueError("Please select a valid shop.")
     try:
-        return db.add_staff_account(username, password_hash, shop_id)
+        return db.add_staff_account(username, display_name, password_hash, shop_id)
     except sqlite3.IntegrityError:
         raise ValueError("That staff username is already in use.")
 
@@ -199,7 +202,14 @@ def authenticate_staff(username, password):
         _get_shop(account["shop_id"])
     except ValueError:
         return None
-    return {"id": account["id"], "username": account["username"], "shop_id": account["shop_id"]}
+    return {"id": account["id"], "username": account["username"], "display_name": account.get("display_name") or account["username"], "shop_id": account["shop_id"]}
+
+
+def authenticate_shop_staff(shop_id, username, password):
+    account = authenticate_staff(username, password)
+    if not account or account["shop_id"] != int(shop_id):
+        return None
+    return account
 
 
 def staff_accounts():
@@ -210,7 +220,7 @@ def all_account_directory():
     students = [{"kind": "Student", "username": row["email"], "account_id": row["email"],
                  "status": "Password set" if row["has_password"] else "Google sign-in only",
                  "created_at": row["created_at"]} for row in db.load_student_accounts()]
-    staff = [{"kind": "Staff", "username": row["username"], "account_id": row["id"],
+    staff = [{"kind": "Staff", "username": row["username"], "display_name": row.get("display_name", ""), "account_id": row["id"],
               "status": "Active" if row["is_active"] else "Inactive",
               "shop_name": row["shop_name"], "created_at": row["created_at"] if "created_at" in row else ""}
              for row in db.load_staff_accounts()]
