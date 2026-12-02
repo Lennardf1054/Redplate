@@ -309,6 +309,12 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
     created_at = datetime.now().isoformat(timespec="seconds")
     with closing(get_connection()) as conn:
         with conn:                            # both inserts succeed or neither does
+            # Reserve every line atomically so simultaneous checkouts cannot oversell stock.
+            for item in items:
+                reserved = conn.execute("UPDATE menu_items SET stock=stock-? WHERE id=? AND is_available=1 AND stock>=?",
+                                        (item["quantity"], item["menu_item_id"], item["quantity"]))
+                if reserved.rowcount != 1:
+                    raise ValueError("Stock changed while you were checking out. Please review your cart and try again.")
             cur = conn.execute(
                 "INSERT INTO orders (order_no, table_no, status, priority, total, created_at, "
                 "customer_email, shop_id, queue_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
