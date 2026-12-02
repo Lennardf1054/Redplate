@@ -23,6 +23,10 @@
       <p>Sign-in is not available right now. Please ask the canteen staff.</p>
     {% endif %}
 
-    <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);">
+    <div style="text-align:center; margin-top:18px;">
+      <span style="color:var(--muted);">New student?</span>
+      <a href="{{ url_for('auth.register') }}" class="btn" style="display:block;text-align:center;margin-top:10px;">Create student account</a>
+    </div>
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
   </div>
 {% endblock %}
