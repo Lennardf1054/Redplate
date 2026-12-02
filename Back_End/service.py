@@ -166,6 +166,7 @@ def review_special_account_request(request_id, decision, manager_note=""):
         for order in _order_list:
             if order.get("customer_email", "").lower() == email.lower() and order["status"] == "Pending":
                 order["priority"] = 2
+                order["queue_no"] = 0
                 _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"])
 
 
