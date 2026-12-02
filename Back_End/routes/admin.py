@@ -211,6 +211,20 @@ def manager_login():
     return render_template("admin/manager_login.html")
 
 
+@admin_bp.route("/admin/accounts/staff/create", methods=["GET", "POST"])
+@manager_required
+def create_staff_account():
+    if request.method == "POST":
+        try:
+            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
+                                         request.form.get("shop_id", ""))
+            flash("Staff account created successfully.", "success")
+            return redirect(url_for("admin.create_staff_account"))
+        except (ValueError, TypeError) as error:
+            flash(str(error), "error")
+    return render_template("admin/create_staff_account.html", shops=service.list_shops())
+
+
 @admin_bp.route("/admin/accounts")
 @manager_required
 def account_directory():
@@ -276,8 +290,10 @@ def shops():
 
 
 @admin_bp.route("/admin/shops/add", methods=["GET", "POST"])
-@manager_required
 def add_shop():
+    if not (session.get("manager") or session.get("staff_admin")):
+        flash("Please sign in as Staff Admin or Canteen Manager to create a shop.")
+        return redirect(url_for("admin.staff_login"))
     weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     default_schedule = {
         day: {"open": day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"),
