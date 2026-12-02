@@ -76,6 +76,15 @@ def create_tables():
                     quantity INTEGER NOT NULL CHECK (quantity > 0),
                     price REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS item_ratings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+                    menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
+                    customer_email TEXT NOT NULL,
+                    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                    created_at TEXT NOT NULL,
+                    UNIQUE(order_id, menu_item_id, customer_email)
+                );
                 CREATE TABLE IF NOT EXISTS favorites (
                     customer_email TEXT NOT NULL,
                     favorite_type TEXT NOT NULL CHECK (favorite_type IN ('shop', 'item')),
@@ -343,6 +352,22 @@ def cancel_pending_order(shop_id, order_no):
                 if row is not None:
                     restored[item_id] = row["stock"]
             return restored
+
+def save_item_rating(order_id, menu_item_id, customer_email, rating):
+    _execute("INSERT INTO item_ratings (order_id, menu_item_id, customer_email, rating, created_at) VALUES (?, ?, ?, ?, ?)",
+             (order_id, menu_item_id, customer_email, rating, datetime.now().isoformat(timespec="seconds")))
+
+
+def get_order_item_rating(order_id, menu_item_id, customer_email):
+    rows = _query("SELECT rating FROM item_ratings WHERE order_id=? AND menu_item_id=? AND customer_email=?",
+                  (order_id, menu_item_id, customer_email))
+    return rows[0]["rating"] if rows else None
+
+
+def load_item_rating_averages():
+    return _query("SELECT menu_item_id AS item_id, AVG(rating) AS average_rating, COUNT(*) AS rating_count "
+                  "FROM item_ratings GROUP BY menu_item_id")
+
 
 def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
