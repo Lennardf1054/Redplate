@@ -7,6 +7,13 @@
     <h2>Sign in to order</h2>
     <p>Use your school Google account (@{{ domain }}).</p>
 
+    <form action="{{ url_for('auth.password_login') }}" method="post" style="margin:18px 0;">
+      <label for="email">School email</label>
+      <input type="email" id="email" name="email" placeholder="name@{{ domain }}" autocomplete="username" required>
+      <label for="student-password">Password</label>
+      <input type="password" id="student-password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button type="submit" style="width:100%;">Sign in with password</button>
+    </form>
     {% if google_ready %}
       <a href="/auth/google" class="btn" style="display: block; text-align: center;">Sign in with Google</a>
     {% endif %}
