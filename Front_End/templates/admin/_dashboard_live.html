@@ -7,38 +7,58 @@
   <h3>No pending orders.</h3>
 {% endif %}
 
-<table class="redplate-table">
-  <tr>
-    <th>Queue #</th>
-    <th>Order ID</th>
-    <th>Items</th>
-    <th>Waiting</th>
-    <th>Status</th>
-    <th>Action</th>
-  </tr>
-  {% for order in orders %}
-    <tr>
-      <td>{{ order.queue_no }}</td>
-      <td>{{ order.display_order_id }}</td>
-      <td>{{ order.items_text }}</td>
-      <td>
-        {{ order.minutes_waiting }} min
-        {% if order.urgent %}<strong>(URGENT)</strong>{% endif %}
-      </td>
-      <td>{{ order.status }}</td>
-      <td>
-        {% if order.status == "Pending" %}
-          {% set next_status = "Preparing" %}
-        {% elif order.status == "Preparing" %}
-          {% set next_status = "Ready" %}
-        {% else %}
-          {% set next_status = "Served" %}
-        {% endif %}
-        <form action="/admin/orders/{{ order.order_no }}/status" method="post">
-          <input type="hidden" name="status" value="{{ next_status }}">
-          <button type="submit">{% if next_status == "Served" %}Mark Served{% else %}Mark {{ next_status }}{% endif %}</button>
-        </form>
-      </td>
-    </tr>
-  {% endfor %}
-</table>
+{% set status_groups = [
+  ("Pending", "New orders awaiting preparation"),
+  ("Preparing", "Orders currently being prepared"),
+  ("Ready", "Orders ready for customer pickup"),
+  ("Served", "Completed orders")
+] %}
+{% for status, description in status_groups %}
+  {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
+  <section class="order-status-section">
+    <div class="order-status-heading">
+      <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
+      <p>{{ description }}</p>
+    </div>
+    {% if status_orders %}
+      <table class="redplate-table">
+        <thead>
+          <tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Waiting</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for order in status_orders %}
+            <tr>
+              <td>{{ order.queue_no }}</td>
+              <td>{{ order.display_order_id }}</td>
+              <td>{{ order.items_text }}</td>
+              <td>
+                {% if status == "Served" %}Completed{% else %}
+                  {{ order.minutes_waiting }} min
+                  {% if order.urgent %}<strong>(URGENT)</strong>{% endif %}
+                {% endif %}
+              </td>
+              <td>{{ order.status }}</td>
+              <td>
+                {% if status == "Pending" %}
+                  {% set next_status = "Preparing" %}
+                {% elif status == "Preparing" %}
+                  {% set next_status = "Ready" %}
+                {% elif status == "Ready" %}
+                  {% set next_status = "Served" %}
+                {% endif %}
+                {% if status != "Served" %}
+                  <form action="/admin/orders/{{ order.order_no }}/status" method="post">
+                    <input type="hidden" name="status" value="{{ next_status }}">
+                    <button type="submit">Mark {{ next_status }}</button>
+                  </form>
+                {% else %}<span>—</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="order-status-empty">No {{ status|lower }} orders right now.</p>
+    {% endif %}
+  </section>
+{% endfor %}
