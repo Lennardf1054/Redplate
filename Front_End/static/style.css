@@ -1503,3 +1503,31 @@ html body table.receipt-table td { padding: 13px 10px; color: #342b29; backgroun
 @media (max-width: 760px) {
   .account-profile-row { grid-template-columns: 1fr; }
 }
+
+
+/* Staff portal: match the soft pink dotted canvas used on the student homepage.
+   Keep the sidebar and all page content above the decorative background. */
+body:has(.staff-layout) {
+  background: #fff1f2 !important;
+}
+body:has(.staff-layout)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: #fff1f2 !important;
+  background-image: radial-gradient(circle, rgba(190, 105, 115, .16) 1px, transparent 1.25px) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+body:has(.staff-layout) > .staff-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+body:has(.staff-layout) .staff-main {
+  background: transparent !important;
+}
