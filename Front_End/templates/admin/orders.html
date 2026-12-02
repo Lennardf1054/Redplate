@@ -1,39 +1,39 @@
 {% extends "base.html" %}
-{% block title %}All Orders - QuickServe Admin{% endblock %}
-
-{% block nav %}
-  {% include "admin/_nav.html" %}
-{% endblock %}
-
+{% block title %}All Orders - Redplate{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
 {% block content %}
   <h2>All Orders</h2>
-
   <form action="/admin/orders" method="get">
-    <input type="text" name="order_id" placeholder="Search order ID (e.g. M12)">
+    <input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Search order ID (e.g. M12)">
     <button type="submit">Search</button>
     <a href="/admin/orders">Clear</a>
   </form>
-
-  {% if message %}
-    <p>{{ message }}</p>
-  {% endif %}
-
-  <table class="redplate-table">
-    <tr>
-      <th>Queue #</th>
-      <th>Order ID</th>
-      <th>Items</th>
-      <th>Status</th>
-      <th>Total</th>
-    </tr>
-    {% for order in orders %}
-      <tr>
-        <td>{{ order.queue_no }}</td>
-        <td>{{ order.display_order_id }}</td>
-        <td>{{ order.items_text }}</td>
-        <td>{{ order.status }}</td>
-        <td>₱{{ order.total }}</td>
-      </tr>
-    {% endfor %}
-  </table>
+  {% if message %}<p>{{ message }}</p>{% endif %}
+  {% set status_groups = [
+    ("Pending", "New orders awaiting preparation"),
+    ("Preparing", "Orders currently being prepared"),
+    ("Ready", "Orders ready for customer pickup"),
+    ("Served", "Completed orders")
+  ] %}
+  {% for status, description in status_groups %}
+    {% set status_orders = orders|selectattr("status", "equalto", status)|list %}
+    <section class="order-status-section">
+      <div class="order-status-heading">
+        <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
+        <p>{{ description }}</p>
+      </div>
+      {% if status_orders %}
+        <table class="redplate-table">
+          <thead><tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Status</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for order in status_orders %}
+              <tr><td>{{ order.queue_no }}</td><td>{{ order.display_order_id }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="order-status-empty">No {{ status|lower }} orders found.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
 {% endblock %}
