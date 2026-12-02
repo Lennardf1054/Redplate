@@ -15,7 +15,6 @@ from Back_End.Structures.queue import Queue
 from Back_End.Structures.stack import Stack
 
 STATUSES = ["Pending", "Preparing", "Ready", "Served"]
-MAX_TABLE_NO = 50
 MAX_QTY_PER_ITEM = 10
 MIN_PASSWORD_LENGTH = 6
 
