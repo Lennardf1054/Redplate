@@ -29,6 +29,17 @@ def test_app():
         import app as app_module                             # app.py loads the data on import
         from Back_End.routes import auth
         flask_app = app_module.app
+
+        # Keep shop-hour behavior deterministic: cart and checkout tests must not
+        # depend on the real clock or the day the test suite is run.
+        from Back_End import service
+        always_open = {
+            day: {"open": True, "opening": "00:00", "closing": "23:59"}
+            for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        }
+        for shop_id in (1, 2):
+            db.save_shop_settings(shop_id, always_open, False, 15, "")
+
         juan = flask_app.test_client()
 
         # ---- not signed in: everything customer-side sends you to the login page ----
