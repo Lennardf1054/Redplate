@@ -44,6 +44,7 @@
         <a href="/admin/staff/shops" class="staff-brand">Redplate<span>.</span></a>
         <p class="staff-nav-caption">STAFF ADMIN</p>
         <a href="/admin/staff/shops" class="staff-side-link {% if request.path == '/admin/staff/shops' %}active{% endif %}">🏪 <span>Shops</span></a>
+        <a href="/admin/staff/accounts" class="staff-side-link {% if request.path.startswith('/admin/staff/accounts') %}active{% endif %}">👥 <span>Staff Accounts</span></a>
         <a href="/admin/manager/login" class="staff-side-link">👤 <span>Canteen Manager</span></a>
         <div class="staff-side-footer"><a href="/admin/staff/logout" class="staff-side-link">↪ <span>Log out</span></a></div>
       </aside>
