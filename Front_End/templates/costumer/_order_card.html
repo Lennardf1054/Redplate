@@ -3,6 +3,8 @@
   {% if order.status == "Pending" %}
     <h3>Waiting for shop acceptance</h3>
     <p>Your queue position will appear once the shop starts preparing your order.</p>
+  {% elif order.status == "Preparing" and order.prep_time_varies %}
+    <h1 style="font-size: 1.5rem; margin: 10px 0;">Prep time varies — please wait</h1>
   {% elif order.status == "Preparing" and order.queue_position is not none %}
     <h1 style="font-size: 2.5rem; margin: 10px 0;">You are #{{ order.queue_position }} in the queue</h1>
     {% if order.queue_position <= 3 %}
@@ -11,10 +13,13 @@
   {% elif order.status == "Ready" %}
     <h1 style="font-size: 2rem; margin: 10px 0;">Your order is ready for pickup!</h1>
   {% endif %}
-  <p>Order ID: {{ order.display_order_id }}</p>
+  {% if not order.prep_time_varies %}
+    <h3 class="customer-queue-number">Queue Number: #{{ order.queue_no }}</h3>
+  {% endif %}
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
+  <a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
   {% if order.status == "Cancelled" %}
     <p class="pill urgent">Cancelled</p>
     <p>This order was cancelled. Stock was returned.</p>

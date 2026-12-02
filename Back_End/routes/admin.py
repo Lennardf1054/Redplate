@@ -118,7 +118,7 @@ def staff_shops():
 def staff_accounts():
     if request.method == "POST":
         try:
-            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
+            service.create_staff_account(request.form.get("username", ""), request.form.get("display_name", ""), request.form.get("password", ""),
                                          request.form.get("shop_id", ""))
             flash("Staff account created successfully.", "success")
         except (ValueError, TypeError) as error:
@@ -161,6 +161,17 @@ def staff_return_from_shop():
     return redirect(url_for("admin.staff_login"))
 
 
+@admin_bp.route("/admin/staff/return-from-manager")
+def staff_return_from_manager():
+    if not session.get("staff_admin"):
+        return redirect(url_for("admin.staff_login"))
+    session.pop("manager", None)
+    session.pop("manager_username", None)
+    session.pop("shop_id", None)
+    session.pop("shop_name", None)
+    return redirect(url_for("admin.staff_shops"))
+
+
 @admin_bp.route("/admin/staff/logout")
 def staff_logout():
     session.clear()
@@ -188,7 +199,11 @@ def manager_login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         if service.check_admin(username, password):
+            # Preserve Staff Admin access when opening the manager portal from it.
+            was_staff_admin = bool(session.get("staff_admin"))
             session.clear()
+            if was_staff_admin:
+                session["staff_admin"] = True
             session["manager"] = True
             session["manager_username"] = username
             return redirect(url_for("admin.shops"))
@@ -196,10 +211,26 @@ def manager_login():
     return render_template("admin/manager_login.html")
 
 
+@admin_bp.route("/admin/accounts/staff/create", methods=["GET", "POST"])
+@manager_required
+def create_staff_account():
+    if request.method == "POST":
+        try:
+            service.create_staff_account(request.form.get("username", ""), request.form.get("display_name", ""),
+                                         request.form.get("password", ""), request.form.get("shop_id", ""))
+            flash("Staff account created successfully.", "success")
+            return redirect(url_for("admin.create_staff_account"))
+        except (ValueError, TypeError) as error:
+            flash(str(error), "error")
+    return render_template("admin/create_staff_account.html", shops=service.list_shops())
+
+
 @admin_bp.route("/admin/accounts")
 @manager_required
 def account_directory():
-    return render_template("admin/account_directory.html", accounts=service.all_account_directory())
+    return render_template("admin/account_directory.html", accounts=service.all_account_directory(),
+                           staff_admin_username=config.STAFF_ADMIN_USERNAME,
+                           manager_username=config.ADMIN_USERNAME, shops=service.list_shops())
 
 
 @admin_bp.route("/admin/accounts/student/<path:email>/password", methods=["POST"])
@@ -231,16 +262,34 @@ def shop_login(shop_id):
         flash("That shop does not exist")
         return redirect(url_for("admin.staff_shops"))
     if request.method == "POST":
+        account_type = request.form.get("account_type", "employee")
         password = request.form.get("password", "")
-        if service.check_shop_login(shop_id, password):
-            was_staff_admin = bool(session.get("staff_admin"))
-            session.clear()
-            if was_staff_admin:
-                session["staff_admin"] = True
-            session["shop_id"] = shop_id
-            session["shop_name"] = shop["name"]
-            return redirect(url_for("admin.dashboard"))
-        flash("Incorrect shop password")
+        if account_type == "manager":
+            if service.check_shop_login(shop_id, password):
+                was_staff_admin = bool(session.get("staff_admin"))
+                session.clear()
+                if was_staff_admin:
+                    session["staff_admin"] = True
+                session["shop_manager"] = True
+                session["shop_id"] = shop_id
+                session["shop_name"] = shop["name"]
+                return redirect(url_for("admin.dashboard"))
+            flash("Incorrect shop manager password.")
+        else:
+            username = request.form.get("username", "").strip()
+            account = service.authenticate_shop_staff(shop_id, username, password)
+            if account:
+                was_staff_admin = bool(session.get("staff_admin"))
+                session.clear()
+                if was_staff_admin:
+                    session["staff_admin"] = True
+                session["staff_account_id"] = account["id"]
+                session["staff_username"] = account["username"]
+                session["staff_display_name"] = account["display_name"]
+                session["shop_id"] = shop_id
+                session["shop_name"] = shop["name"]
+                return redirect(url_for("admin.dashboard"))
+            flash("Incorrect staff username or password, or this account belongs to another shop.")
     return render_template("admin/shop_login.html", shop=shop)
 
 
@@ -251,18 +300,52 @@ def logout():
     return redirect(url_for("admin.manager_login" if was_manager else "admin.staff_login"))
 
 
-@admin_bp.route("/admin/shops", methods=["GET", "POST"])
+@admin_bp.route("/admin/shops", methods=["GET"])
 @manager_required
 def shops():
+    # This page is a live database-backed list of shops that currently exist.
+    return render_template("admin/shops.html", shops=service.list_shops())
+
+
+@admin_bp.route("/admin/shops/add", methods=["GET", "POST"])
+def add_shop():
+    if not (session.get("manager") or session.get("staff_admin")):
+        flash("Please sign in as Staff Admin or Canteen Manager to create a shop.")
+        return redirect(url_for("admin.staff_login"))
+    weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    default_schedule = {
+        day: {"open": day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"),
+              "opening": "07:00", "closing": "16:00"}
+        for day in weekdays
+    }
     if request.method == "POST":
         try:
+            schedule = {}
+            for day in weekdays:
+                is_open = request.form.get(f"{day}_enabled") == "on"
+                opening = request.form.get(f"{day}_opening", "07:00")
+                closing = request.form.get(f"{day}_closing", "16:00")
+                if is_open and (not opening or not closing or opening >= closing):
+                    raise ValueError(f"Please choose valid opening and closing times for {day}.")
+                schedule[day] = {"open": is_open, "opening": opening, "closing": closing}
+            prep_minutes = int(request.form.get("prep_minutes", "15"))
+            if prep_minutes not in (5, 10, 15, 20, 25, 30, 45, 60):
+                raise ValueError("Choose a valid preparation time.")
+            pause_orders = request.form.get("pause_orders") == "on"
+            pickup_instructions = request.form.get("pickup_instructions", "").strip()[:300]
+
             image_path = _save_uploaded_image(request.files.get("shop_image"), "shops") or ""
-            service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
-            flash("Shop added. Its login account is ready.", "success")
-        except ValueError as error:
-            flash(str(error))
-        return redirect(url_for("admin.shops"))
-    return render_template("admin/shops.html", shops=service.list_shops())
+            banner_path = _save_uploaded_image(request.files.get("shop_banner"), "shops") or ""
+            shop_id = service.add_shop(request.form.get("name", ""), request.form.get("password", ""), image_path)
+            if banner_path:
+                db.update_shop_banner(shop_id, banner_path)
+                service._get_shop(shop_id)["banner_path"] = banner_path
+            db.save_shop_settings(shop_id, schedule, pause_orders, prep_minutes, pickup_instructions)
+            flash("Shop created with its login and initial store settings.", "success")
+            return redirect(url_for("admin.shops"))
+        except (ValueError, TypeError) as error:
+            flash(str(error), "error")
+    return render_template("admin/add_shop.html", weekdays=weekdays, default_schedule=default_schedule)
 
 
 @admin_bp.route("/admin/shops/<int:shop_id>/rename", methods=["POST"])
@@ -304,6 +387,10 @@ def store_settings(shop_id):
     weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     settings = db.get_shop_settings(shop_id)
     shop = service.get_shop(shop_id)
+    can_manage_settings = bool(session.get("shop_manager"))
+    if not can_manage_settings:
+        return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays,
+                               shop=shop, can_manage_settings=False)
     if request.method == "POST":
         schedule = {}
         try:
@@ -343,7 +430,8 @@ def store_settings(shop_id):
                 "prep_minutes": prep_minutes if "prep_minutes" in locals() else settings["prep_minutes"],
                 "pickup_instructions": pickup_instructions if "pickup_instructions" in locals() else settings["pickup_instructions"],
             }
-    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop)
+    return render_template("admin/store_settings.html", settings=settings, weekdays=weekdays, shop=shop,
+                           can_manage_settings=True)
 
 
 @admin_bp.route("/admin/dashboard")
@@ -380,13 +468,23 @@ def orders(shop_id):
     else:
         shop_orders = service.all_orders(shop_id)
         order = next((item for item in shop_orders
-                      if item["display_order_id"].lower() == search.lower()), None)
+                      if item["display_order_id"].lower() == search.lower()
+                      or str(item["queue_no"]) == search), None)
         if order is None and search.isdecimal() and len(search) <= 9:
             order = service.find_shop_order(shop_id, int(search))
         orders_to_show = [order] if order else []
         if not order:
-            message = "No order found. Search using its ID (for example M12)."
+            message = "No order found. Search using its queue number or order ID."
     return render_template("admin/orders.html", orders=orders_to_show, message=message)
+
+
+@admin_bp.route("/admin/orders/<int:order_no>/receipt")
+@shop_required
+def shop_order_receipt(shop_id, order_no):
+    order = service.find_shop_order(shop_id, order_no)
+    if order is None:
+        return "Order not found", 404
+    return render_template("admin/receipt.html", order=order)
 
 
 @admin_bp.route("/admin/menu", methods=["GET", "POST"])
@@ -397,7 +495,8 @@ def menu(shop_id):
             image_path = _save_uploaded_image(request.files.get("item_image"), "menu") or ""
             service.add_menu_item(shop_id, request.form.get("name", ""),
                 request.form.get("category", ""), request.form.get("price", ""),
-                request.form.get("stock", ""), image_path)
+                request.form.get("stock", ""), image_path,
+                prep_time_varies=request.form.get("prep_time_varies") == "on")
             flash("Menu item added and photo uploaded successfully." if image_path else "Menu item added successfully.", "success")
         except ValueError as error:
             flash(str(error), "error")
@@ -414,7 +513,7 @@ def update_item(shop_id, item_id):
         service.update_menu_item(shop_id, item_id, request.form.get("name", ""),
             request.form.get("category", ""), request.form.get("price", ""),
             request.form.get("stock", ""), available="available" in request.form,
-            image_path=image_path)
+            image_path=image_path, prep_time_varies=request.form.get("prep_time_varies") == "on")
         flash("Menu item updated and photo uploaded successfully." if image_path else "Menu item updated successfully.", "success")
     except ValueError as error:
         flash(str(error), "error")

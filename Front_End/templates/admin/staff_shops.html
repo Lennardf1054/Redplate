@@ -2,13 +2,13 @@
 {% block title %}Staff Admin - Shops{% endblock %}
 {% block content %}
 <div class="staff-dashboard-header">
-  <div><p class="staff-eyebrow">STAFF PORTAL</p><h1>Select a shop</h1><p class="staff-subtitle">Choose a shop to open its staff dashboard.</p><a class="btn" href="{{ url_for('admin.staff_accounts') }}">Manage staff accounts</a></div>
+  <div><p class="staff-eyebrow">STAFF PORTAL</p><h1>Select a shop</h1><p class="staff-subtitle">Choose a shop to open its staff dashboard.</p></div>
 </div>
 {% if shops %}
 <div class="staff-shop-grid">
   {% for shop in shops %}
   <a class="staff-shop-card" href="{{ url_for('admin.shop_login', shop_id=shop.id) }}">
-    <div class="staff-shop-icon">🏪</div>
+    {% if shop.image_path %}<img class="staff-shop-photo" src="{{ url_for('static', filename=shop.image_path) }}" alt="{{ shop.name }} photo">{% else %}<div class="staff-shop-icon">🏪</div>{% endif %}
     <h2>{{ shop.name }}</h2>
     <p>Open shop dashboard</p>
     <span class="staff-shop-arrow">→</span>

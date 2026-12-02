@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Redplate{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261130-table-glass-cleanup') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261202-redplate-receipt') }}">
 </head>
 <body>
   {% if session.get("student") and not session.get("shop_id") and not session.get("manager") and not session.get("staff_admin") %}
@@ -26,7 +26,9 @@
         <p class="shop-admin-caption">SHOP DASHBOARD</p>
         {{ self.nav() }}
         <div class="shop-admin-footer">
+          {% if session.get("staff_display_name") %}<div class="shop-admin-name">Staff: <strong>{{ session.get("staff_display_name") }}</strong></div>{% elif session.get("shop_manager") %}<div class="shop-admin-name">Signed in as <strong>Shop Manager</strong></div>{% endif %}
           {% if session.get("shop_name") %}<div class="shop-admin-name">Shop: <strong>{{ session.get("shop_name") }}</strong></div>{% endif %}
+          <a href="/admin/logout" class="staff-side-link"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg><span>Log out</span></a>
         </div>
       </aside>
       <main class="shop-admin-main">
@@ -36,7 +38,7 @@
         <a href="/admin/shops" class="staff-brand">Redplate<span>.</span></a>
         <p class="staff-nav-caption">CANTEEN MANAGER</p>
         {{ self.nav() }}
-        <a href="/admin/accounts" class="staff-side-link {% if request.path.startswith('/admin/accounts') %}active{% endif %}">👥 <span>Accounts</span></a>
+        <div class="staff-side-footer"><a href="/admin/logout" class="staff-side-link"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg><span>Log out</span></a></div>
       </aside>
       <main class="staff-main">
   {% elif session.get("staff_admin") %}
@@ -44,10 +46,10 @@
       <aside class="staff-sidebar">
         <a href="/admin/staff/shops" class="staff-brand">Redplate<span>.</span></a>
         <p class="staff-nav-caption">STAFF ADMIN</p>
-        <a href="/admin/staff/shops" class="staff-side-link {% if request.path == '/admin/staff/shops' %}active{% endif %}">🏪 <span>Shops</span></a>
-        <a href="/admin/staff/accounts" class="staff-side-link {% if request.path.startswith('/admin/staff/accounts') %}active{% endif %}">👥 <span>Staff Accounts</span></a>
-        <a href="/admin/manager/login" class="staff-side-link">👤 <span>Canteen Manager</span></a>
-        <div class="staff-side-footer"><a href="/admin/staff/logout" class="staff-side-link">↪ <span>Log out</span></a></div>
+        <a href="/admin/staff/shops" class="staff-side-link {% if request.path == '/admin/staff/shops' %}active{% endif %}"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10V6l1-2h12l1 2v4M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Shops</span></a>
+        <a href="/admin/shops/add" class="staff-side-link {% if request.path == '/admin/shops/add' %}active{% endif %}"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create Shop</span></a>
+        <a href="/admin/manager/login" class="staff-side-link"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Canteen Manager</span></a>
+        <div class="staff-side-footer"><a href="/admin/staff/logout" class="staff-side-link"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg><span>Log out</span></a></div>
       </aside>
       <main class="staff-main">
   {% else %}
