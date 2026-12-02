@@ -1473,3 +1473,90 @@ html body table td {
     stroke-width: 3;
   }
 }
+
+
+/* Homepage-only refinements requested after visual review. */
+body:has(.shops-page) {
+  background: #fff !important;
+  background-image: none !important;
+}
+body:has(.shops-page)::before {
+  content: none !important;
+  display: none !important;
+  background-image: none !important;
+}
+body:has(.shops-page) .customer-main,
+body:has(.shops-page) .shops-page {
+  background: #fff !important;
+}
+
+/* Keep the scroll stroke visible over the hero background, but behind all shop content. */
+.shops-scroll-line {
+  z-index: 2 !important;
+}
+.shops-hero-copy,
+.shops-hero-art {
+  position: relative;
+  z-index: 3 !important;
+}
+.shops-hero-art {
+  position: absolute;
+}
+.shops-best-sellers,
+.shops-directory {
+  position: relative;
+  z-index: 3 !important;
+}
+
+/* Warm champagne-gold stroke with a restrained halo. */
+.shops-scroll-line-shadow {
+  stroke: rgba(188, 143, 35, .22) !important;
+  stroke-width: 11 !important;
+  filter: blur(5px);
+}
+.shops-scroll-line-path {
+  stroke: #D8B65C !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 5px rgba(220, 183, 91, .48))
+          drop-shadow(0 1px 2px rgba(90, 60, 10, .16)) !important;
+}
+
+/* Subtle breathing zoom and warm glow around the burger illustration. */
+.shops-hero-food {
+  position: relative;
+  isolation: isolate;
+  transform-origin: center;
+  animation: shops-burger-glow 4.8s ease-in-out infinite;
+}
+.shops-hero-food::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 211, 112, .48) 0%, rgba(255, 190, 75, .20) 48%, rgba(255, 190, 75, 0) 74%);
+  filter: blur(13px);
+  opacity: .72;
+  animation: shops-burger-halo 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shops-burger-glow {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1);
+    box-shadow: 0 18px 30px rgba(160,65,25,.15), 0 0 18px rgba(238,190,92,.12);
+  }
+  50% {
+    transform: rotate(-8deg) scale(1.045);
+    box-shadow: 0 20px 34px rgba(160,65,25,.18), 0 0 32px rgba(238,190,92,.34);
+  }
+}
+@keyframes shops-burger-halo {
+  0%, 100% { opacity: .48; transform: scale(.96); }
+  50% { opacity: .92; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shops-hero-food,
+  .shops-hero-food::before {
+    animation: none !important;
+  }
+}
