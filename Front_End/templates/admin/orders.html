@@ -22,18 +22,17 @@
         <h3>{{ status }} Orders <span class="order-status-count">{{ status_orders|length }}</span></h3>
         <p>{{ description }}</p>
       </div>
-      {% if status_orders %}
-        <table class="redplate-table">
+      <table class="redplate-table">
           <thead><tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Status</th><th>Total</th></tr></thead>
           <tbody>
             {% for order in status_orders %}
               <tr><td>{{ order.queue_no }}</td><td>{{ order.display_order_id }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td></tr>
             {% endfor %}
+            {% if not status_orders %}
+              <tr><td colspan="5" class="order-status-empty">No {{ status|lower }} orders found.</td></tr>
+            {% endif %}
           </tbody>
         </table>
-      {% else %}
-        <p class="order-status-empty">No {{ status|lower }} orders found.</p>
-      {% endif %}
     </section>
   {% endfor %}
 {% endblock %}
