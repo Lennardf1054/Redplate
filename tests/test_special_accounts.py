@@ -28,6 +28,18 @@ def test_special_accounts():
         # Reinitialize even if another test imported app.py earlier in this process.
         service.init()
         flask_app = app_module.app
+
+        # The production shop schedule may be closed when this test runs (for
+        # example, overnight or on a weekend). Keep this integration test
+        # deterministic by making the seeded test shop accept orders all day.
+        shop_id = service.list_shops()[0]["id"]
+        menu_item_id = service.get_menu(shop_id)[0]["id"]
+        always_open = {
+            day: {"open": True, "opening": "00:00", "closing": "23:59"}
+            for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        }
+        db.save_shop_settings(shop_id, always_open, False, 15, "")
+
         professor_email = "professor@" + domain
         regular_email = "regular@" + domain
 
@@ -81,13 +93,20 @@ def test_special_accounts():
             assert "priority queue" in approved_page.lower()
 
             # An ordinary customer orders first; the approved professor orders second.
-            assert regular.post("/shop/1/cart/add/1").status_code == 302
-            regular.post("/shop/1/checkout")
-            assert professor.post("/shop/1/cart/add/1").status_code == 302
-            professor.post("/shop/1/checkout")
+            assert regular.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
+            regular_checkout = regular.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
+            assert "Order #1 placed" in page(regular_checkout)
 
-            next_order, _ = service.dashboard(1)
-            assert next_order is not None
+            assert professor.post(f"/shop/{shop_id}/cart/add/{menu_item_id}").status_code == 302
+            professor_checkout = professor.post(f"/shop/{shop_id}/checkout", follow_redirects=True)
+            assert "Order #2 placed" in page(professor_checkout)
+
+            next_order, _ = service.dashboard(shop_id)
+            assert next_order is not None, (
+                "Expected a pending order after checkout; regular customer's orders: "
+                f"{service.my_orders(regular_email)}; professor's orders: "
+                f"{service.my_orders(professor_email)}"
+            )
             assert next_order["order_no"] == 2
             assert next_order["urgent"] is True
 
