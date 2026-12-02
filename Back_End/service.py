@@ -691,14 +691,23 @@ def _find_record(order_no):
 
 
 def _order_view(order):
-    """The simple dict the HTML templates use."""
+    """The simple dict the HTML templates use, including a live shop-local queue position."""
     created = datetime.fromisoformat(order["created_at"])
     waiting = int((datetime.now() - created).total_seconds() // 60)
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
+    active = [candidate for candidate in _order_list
+              if candidate["shop_id"] == order["shop_id"]
+              and candidate["status"] in ("Pending", "Preparing", "Ready")]
+    active.sort(key=lambda candidate: (candidate["priority"], candidate.get("queue_no", candidate["order_no"])))
+    queue_position = None
+    if order["status"] in ("Preparing", "Ready"):
+        queue_position = next((index + 1 for index, candidate in enumerate(active)
+                               if candidate["order_no"] == order["order_no"]), None)
     return {
         "order_no": order["order_no"],
         "queue_no": order.get("queue_no", order["order_no"]),
+        "queue_position": queue_position,
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
