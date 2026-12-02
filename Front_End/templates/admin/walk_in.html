@@ -11,7 +11,7 @@
     <div class="shop-panel-heading"><div><span class="shop-eyebrow">CUSTOMER DETAILS</span><h3>Who is ordering?</h3></div></div>
     <div class="walk-in-customer-fields">
       <label>Customer name<input type="text" name="customer_name" maxlength="100" placeholder="Enter customer's name" required></label>
-      <label>Contact number<input type="tel" name="contact_number" inputmode="tel" pattern="\\+?[0-9]{7,15}" placeholder="e.g. 09171234567" required></label>
+      <label>Contact number<input type="tel" name="contact_number" inputmode="tel" pattern="\+?[0-9]{7,15}" placeholder="e.g. 09171234567" required></label>
     </div>
     <div class="shop-panel-heading shop-menu-list-heading"><div><span class="shop-eyebrow">{{ shop.name|upper }} MENU</span><h3>Select items</h3></div></div>
     {% if items %}
