@@ -4,7 +4,7 @@
 {% block content %}
   <h2>All Orders</h2>
   <form action="/admin/orders" method="get">
-    <input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Search order ID (e.g. M12)">
+    <input type="text" name="order_id" value="{{ request.args.get('order_id', '') }}" placeholder="Search queue/order ID">
     <button type="submit">Search</button>
     <a href="/admin/orders">Clear</a>
   </form>
@@ -23,16 +23,16 @@
         <p>{{ description }}</p>
       </div>
       <table class="redplate-table">
-          <thead><tr><th>Queue #</th><th>Order ID</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+          <thead><tr><th>Queue #</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
           <tbody>
             {% for order in status_orders %}
               <tr>
                 <td>{{ order.queue_no }}</td>
-                <td>{{ order.display_order_id }}</td>
                 <td>{{ order.items_text }}</td>
                 <td>{{ order.status }}</td>
                 <td>₱{{ order.total }}</td>
                 <td>
+                  <a class="btn receipt-button" href="/admin/orders/{{ order.order_no }}/receipt">See E-Receipt</a>
                   {% if status == "Pending" %}
                     {% set next_status = "Preparing" %}
                   {% elif status == "Preparing" %}
