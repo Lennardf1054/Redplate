@@ -1360,3 +1360,54 @@ html body table td {
   opacity: 1 !important;
   border-bottom: 1px solid rgba(120, 80, 70, .14) !important;
 }
+
+
+/* Responsive customer layout and shops homepage safeguards */
+@media (max-width: 1100px) {
+  .customer-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+  .customer-layout > .customer-sidebar,
+  .customer-layout > .customer-main,
+  .customer-layout > .customer-cart-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .customer-main { padding: clamp(16px, 3vw, 28px) !important; }
+}
+@media (max-width: 800px) {
+  .customer-sidebar { padding: 14px !important; }
+  .customer-nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 7px !important; }
+  .customer-nav a { flex: 1 1 130px !important; min-width: 0 !important; }
+  .customer-main { padding: 16px !important; }
+  .customer-cart-sidebar { padding: 14px !important; }
+  .shops-hero {
+    min-height: 0 !important;
+    padding: 26px 22px !important;
+    display: block !important;
+  }
+  .shops-hero-copy { max-width: 100% !important; }
+  .shops-hero-art { display: none !important; }
+  .shops-section-heading { align-items: flex-start !important; flex-direction: column !important; gap: 5px !important; }
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important; }
+  .shops-directory-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)) !important; }
+  .shops-directory-card { min-width: 0 !important; }
+}
+@media (max-width: 520px) {
+  .shops-best-sellers .best-sellers-grid,
+  .best-sellers-grid,
+  .shops-directory-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .shops-hero h1 { font-size: clamp(2rem, 10vw, 2.8rem) !important; }
+  .customer-main { padding: 12px !important; }
+}
