@@ -783,9 +783,10 @@ def dashboard(shop_id):
     """Returns (next order to serve or None, list of active orders) for one shop."""
     next_no = _next_to_serve(shop_id)
     next_view = find_order(next_no) if next_no is not None else None
-    active = [_order_view(order) for _, order in _orders.inorder()
-              if order["shop_id"] == shop_id and order["status"] in ("Pending", "Preparing", "Ready")]
-    return next_view, active
+    shop_orders = [_order_view(order) for _, order in _orders.inorder()
+                   if order["shop_id"] == shop_id
+                   and order["status"] in ("Pending", "Preparing", "Ready", "Served")]
+    return next_view, shop_orders
 
 
 
