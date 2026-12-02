@@ -702,7 +702,7 @@ def place_walk_in_order(shop_id, customer_name, contact_number, quantities):
     contact_number = str(contact_number or "").strip()
     if not customer_name or len(customer_name) > 100:
         raise ValueError("Enter the walk-in customer's name (100 characters max).")
-    if not re.fullmatch(r"\\+?[0-9]{7,15}", contact_number):
+    if not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
         raise ValueError("Enter a valid contact number (7 to 15 digits).")
     if not isinstance(quantities, dict) or not quantities:
         raise ValueError("Choose at least one menu item.")
