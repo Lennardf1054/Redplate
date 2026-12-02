@@ -131,7 +131,7 @@ def _add_missing_columns(conn):
         "shops": [("image_path", "TEXT NOT NULL DEFAULT ''"), ("banner_path", "TEXT NOT NULL DEFAULT ''")],
     }
     wanted["student_accounts"] = [("password_hash", "TEXT"), ("full_name", "TEXT NOT NULL DEFAULT ''"), ("contact_info", "TEXT NOT NULL DEFAULT ''")]
-    wanted["staff_accounts"] = [("display_name", "TEXT NOT NULL DEFAULT '')]
+    wanted["staff_accounts"] = [("display_name", "TEXT NOT NULL DEFAULT ''")]
     for table, columns in wanted.items():
         existing = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})")]
         for name, definition in columns:
@@ -483,20 +483,20 @@ def set_staff_password(staff_id, password_hash):
         raise KeyError(staff_id)
 
 
-def add_staff_account(username, password_hash, shop_id):
-    cur = _execute("INSERT INTO staff_accounts (username, password_hash, shop_id, created_at) VALUES (?, ?, ?, ?)",
-                   (username, password_hash, shop_id, datetime.now().isoformat(timespec="seconds")))
+def add_staff_account(username, display_name, password_hash, shop_id):
+    cur = _execute("INSERT INTO staff_accounts (username, display_name, password_hash, shop_id, created_at) VALUES (?, ?, ?, ?, ?)",
+                   (username, display_name, password_hash, shop_id, datetime.now().isoformat(timespec="seconds")))
     return cur.lastrowid
 
 
 def get_staff_account(username):
-    rows = _query("SELECT id, username, password_hash, shop_id, is_active FROM staff_accounts WHERE username=? COLLATE NOCASE",
+    rows = _query("SELECT id, username, display_name, password_hash, shop_id, is_active FROM staff_accounts WHERE username=? COLLATE NOCASE",
                   (username,))
     return rows[0] if rows else None
 
 
 def load_staff_accounts():
-    return _query("SELECT a.id, a.username, a.shop_id, a.is_active, a.created_at, s.name AS shop_name "
+    return _query("SELECT a.id, a.username, a.display_name, a.shop_id, a.is_active, a.created_at, s.name AS shop_name "
                   "FROM staff_accounts a JOIN shops s ON s.id=a.shop_id ORDER BY a.username COLLATE NOCASE")
 
 
