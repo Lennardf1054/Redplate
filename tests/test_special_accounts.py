@@ -128,6 +128,9 @@ def test_special_accounts():
                 if order["order_no"] == 2
             )
             assert stored_professor_order["priority"] == 2
+            assert stored_professor_order["queue_no"] == 0
+            assert service.find_shop_order(shop_id, 2)["queue_no"] is None
+            assert service.find_shop_order(shop_id, 1)["queue_no"] == 1
 
             # Simulate an application restart: queues are rebuilt from SQLite.
             service.init()
@@ -160,6 +163,7 @@ def test_special_accounts():
             assert walk_in_order["contact_number"] == "09181234567"
             assert walk_in_order["items"][0]["quantity"] == 2
             assert walk_in_order["priority"] == 1
+            assert walk_in_order["queue_no"] == 2, "VIP orders must not consume a regular queue number"
             assert service.find_shop_order(shop_id, 3)["customer_name"] == "Walk-in Customer"
         finally:
             try:
