@@ -36,6 +36,7 @@
         <a href="/admin/shops" class="staff-brand">Redplate<span>.</span></a>
         <p class="staff-nav-caption">CANTEEN MANAGER</p>
         {{ self.nav() }}
+        <a href="/admin/accounts" class="staff-side-link {% if request.path.startswith('/admin/accounts') %}active{% endif %}">👥 <span>Accounts</span></a>
       </aside>
       <main class="staff-main">
   {% elif session.get("staff_admin") %}
