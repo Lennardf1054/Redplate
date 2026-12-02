@@ -772,6 +772,7 @@ def find_order(order_no):
 
 def find_shop_order(shop_id, order_no):
     """Like find_order, but only for an order that belongs to this shop."""
+    _sync_orders_from_database()
     order = find_order(order_no)
     return order if order and order["shop_id"] == shop_id else None
 
