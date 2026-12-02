@@ -29,11 +29,9 @@ def test_special_accounts():
         service.init()
         flask_app = app_module.app
 
-        # The production shop schedule may be closed when this test runs (for
-        # example, overnight or on a weekend). Keep this integration test
-        # deterministic by making the seeded test shop accept orders all day.
-        shop_id = service.list_shops()[0]["id"]
-        menu_item_id = service.get_menu(shop_id)[0]["id"]
+        # Create an isolated shop/menu fixture; production no longer seeds demo shops.
+        shop_id = service.add_shop("Priority Test Shop", config.DEFAULT_SHOP_PASSWORD)
+        menu_item_id = service.add_menu_item(shop_id, "Priority Test Meal", "Meals", 60, 10)
         always_open = {
             day: {"open": True, "opening": "00:00", "closing": "23:59"}
             for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
