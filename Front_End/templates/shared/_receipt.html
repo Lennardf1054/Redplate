@@ -8,6 +8,7 @@
 
   <div class="receipt-meta">
     <div><span>NAME</span><strong>{{ order.customer_name }}</strong></div>
+    <div><span>CONTACT NUMBER</span><strong>{{ order.contact_number or "Not provided" }}</strong></div>
     <div><span>DATE</span><strong>{{ order.created_at|replace("T", " ") }}</strong></div>
     <div><span>STATUS</span><strong>{{ order.status }}</strong></div>
   </div>
