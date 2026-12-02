@@ -64,17 +64,32 @@ def _redirect_uri():
     return config.GOOGLE_REDIRECT_URI or url_for("auth.google_callback", _external=True)
 
 
-@auth_bp.route("/register")
+@auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if session.get("student"):
         return redirect(url_for("customer.shops"))
-    session["student_registration"] = True
-    if config.GOOGLE_ENABLED:
-        return redirect(url_for("auth.google_start"))
-    if config.DEMO_LOGIN:
-        flash("Create your student account using your school email below.")
-        return redirect(url_for("auth.login"))
-    flash("Student registration is not available right now.")
+    if request.method == "POST":
+        try:
+            email = service.register_student(request.form.get("email", ""), request.form.get("password", ""))
+            session["student"] = email
+            return redirect(url_for("customer.shops"))
+        except ValueError as error:
+            flash(str(error), "error")
+    return render_template("costumer/register.html", domain=config.ALLOWED_EMAIL_DOMAIN)
+
+
+@auth_bp.route("/auth/password", methods=["POST"])
+def password_login():
+    try:
+        email = service.authenticate_student(request.form.get("email", ""), request.form.get("password", ""))
+    except ValueError as error:
+        email = None
+        flash(str(error), "error")
+    if email:
+        session.clear()
+        session["student"] = email
+        return redirect(url_for("customer.shops"))
+    flash("Email or password is incorrect, or this account has no password set.", "error")
     return redirect(url_for("auth.login"))
 
 
