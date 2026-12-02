@@ -1,0 +1,34 @@
+{% if orders %}
+  <table class="customer-orders-table redplate-table">
+    <tr>
+      <th>Queue position</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th>Actions</th>
+    </tr>
+    {% for order in orders %}
+      <tr>
+        <td>
+          {% if order.status == "Pending" %}Awaiting acceptance
+          {% elif order.queue_position is not none %}
+            #{{ order.queue_position }}
+            {% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Get ready for pickup soon</small>{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
+        <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
+        <td>
+          {% if order.status == "Pending" %}
+            <form method="post" action="/order/{{ order.order_no }}/cancel" class="cancel-order-form">
+              <input type="hidden" name="return_to" value="my-orders">
+              <button type="submit" class="cancel-order-button" onclick="return confirm('Cancel order #{{ order.order_no }}? Stock will be restored.');">Cancel Order</button>
+            </form>
+          {% elif order.status == "Preparing" %}
+            <span class="order-action-note">Cancellation unavailable once preparation has started.</span>
+          {% elif order.status == "Ready" %}
+            <span class="order-action-note">Ready for pickup</span>
+          {% else %}<span class="order-action-note">Cancellation unavailable</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>You have no active orders.</p><a href="/shops" class="btn">Choose a shop</a>
+{% endif %}
