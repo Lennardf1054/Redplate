@@ -285,7 +285,8 @@ def get_shop(shop_id):
 
 
 def list_shops():
-    shops = [{"id": shop["id"], "name": shop["name"]} for _, shop in _shops.items()]
+    shops = [{"id": shop["id"], "name": shop["name"],
+              "image_path": shop.get("image_path", "")} for _, shop in _shops.items()]
     return merge_sort(shops, "name")
 
 
