@@ -27,6 +27,7 @@
         {{ self.nav() }}
         <div class="shop-admin-footer">
           {% if session.get("shop_name") %}<div class="shop-admin-name">Shop: <strong>{{ session.get("shop_name") }}</strong></div>{% endif %}
+          <a href="/admin/logout" class="staff-side-link"><svg class="staff-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg><span>Log out</span></a>
         </div>
       </aside>
       <main class="shop-admin-main">
