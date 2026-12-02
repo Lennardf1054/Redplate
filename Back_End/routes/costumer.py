@@ -158,10 +158,9 @@ def checkout(shop_id):
     shop = _shop_or_404(shop_id)
     if shop is None:
         return "Shop not found", 404
-    table_no = request.form.get("table_no", "")
     urgent = "urgent" in request.form
     try:
-        order_no = service.place_order(_email(), shop_id, table_no, urgent)
+        order_no = service.place_order(_email(), shop_id, None, urgent)
         flash(f"Order #{order_no} placed!")
     except ValueError as error:
         flash(str(error))
