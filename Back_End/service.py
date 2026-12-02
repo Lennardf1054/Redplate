@@ -766,6 +766,7 @@ def _order_view(order):
 
 
 def find_order(order_no):
+    _sync_orders_from_database()
     index = binary_search(_order_list, order_no)
     return _order_view(_order_list[index]) if index != -1 else None
 
