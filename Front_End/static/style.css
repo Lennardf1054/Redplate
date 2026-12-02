@@ -2091,3 +2091,22 @@ html body:has(.staff-login-card) > .container {
   z-index: 1 !important;
   background: transparent !important;
 }
+
+/* Canteen Manager login lives inside the staff portal shell.
+   Give this login route the original campus image while keeping the
+   staff sidebar and login card above it. */
+html body:has(.staff-layout .staff-login-wrap) {
+  background: url("https://raw.githubusercontent.com/Lennardf1054/Redplate/feature/cancel-pending-orders/website_test_image.png") center top / cover no-repeat fixed !important;
+  background-color: #ffb9b8 !important;
+}
+html body:has(.staff-layout .staff-login-wrap)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+html body:has(.staff-layout .staff-login-wrap) .staff-layout,
+html body:has(.staff-layout .staff-login-wrap) .staff-main {
+  background: transparent !important;
+  background-image: none !important;
+}
