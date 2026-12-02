@@ -171,8 +171,6 @@ def review_special_account_request(request_id, decision, manager_note=""):
                 _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"])
 
 
-def
-
 def update_student_profile(email, full_name, contact_number, current_password="", new_password=""):
     account = db.get_student_account(email)
     if account is None:
