@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Staff Member Login - Redplate{% endblock %}
+{% block content %}<div class="staff-login-wrap"><div class="staff-login-card">
+<a class="auth-switch-link auth-switch-link-corner" href="{{ url_for('admin.staff_login') }}">← Staff Admin</a><a href="/" class="staff-brand login-brand">Redplate<span>.</span></a>
+<div class="staff-login-icon">👤</div><h1>Staff Member Login</h1><p>Use the account provided by your Staff Admin.</p>
+<form action="{{ url_for('admin.staff_member_login') }}" method="post"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit" class="staff-login-button">Sign in</button></form>
+<a href="{{ url_for('admin.staff_login') }}" class="staff-back-link">← Back to Staff Admin</a></div></div>{% endblock %}

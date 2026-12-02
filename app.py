@@ -19,6 +19,16 @@ app.config.update(
 )
 
 service.init()                      # load the database into the data structures
+
+
+@app.context_processor
+def inject_customer_cart():
+    """Render the customer's cart immediately instead of waiting for the first AJAX poll."""
+    if session.get("student") and not session.get("shop_id") and not session.get("manager") and not session.get("staff_admin"):
+        return {"cart_groups": service.customer_cart_view(session["student"])}
+    return {"cart_groups": []}
+
+
 app.register_blueprint(auth_bp)
 app.register_blueprint(customer_bp)
 app.register_blueprint(admin_bp)

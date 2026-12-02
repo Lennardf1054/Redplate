@@ -1,9 +1,18 @@
-<div class="card">
+<div class="card" data-queue-position="{{ order.queue_position if order.queue_position is not none else '' }}">
   <h2>Order Placed!</h2>
-  <h1 style="font-size: 2.5rem; margin: 10px 0;">Queue #{{ order.queue_no }}</h1>
-  <p>Order ID: #{{ order.order_no }}</p>
+  {% if order.status == "Pending" %}
+    <h3>Waiting for shop acceptance</h3>
+    <p>Your queue position will appear once the shop starts preparing your order.</p>
+  {% elif order.status == "Preparing" and order.queue_position is not none %}
+    <h1 style="font-size: 2.5rem; margin: 10px 0;">You are #{{ order.queue_position }} in the queue</h1>
+    {% if order.queue_position <= 3 %}
+      <p class="queue-near-turn-notice" role="status">You're almost next! Please get ready to pick up your order.</p>
+    {% endif %}
+  {% elif order.status == "Ready" %}
+    <h1 style="font-size: 2rem; margin: 10px 0;">Your order is ready for pickup!</h1>
+  {% endif %}
+  <p>Order ID: {{ order.display_order_id }}</p>
   <p>Shop: <strong>{{ order.shop_name }}</strong></p>
-  <p>Table: <strong>{{ order.table_no }}</strong></p>
   <p>Total: <strong>₱{{ order.total }}</strong></p>
 
   {% if order.status == "Cancelled" %}

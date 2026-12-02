@@ -8,8 +8,8 @@
   <a href="/my-orders" class="{% if request.path == '/my-orders' or request.path.startswith('/order/') %}active{% endif %}">
     <span class="customer-nav-icon" aria-hidden="true">≡</span><span>My Orders</span>
   </a>
-  <a href="/payment-details" class="{% if request.path == '/payment-details' %}active{% endif %}">
-    <span class="customer-nav-icon" aria-hidden="true">₱</span><span>Payment Details</span>
+  <a href="/account-settings" class="{% if request.path == '/account-settings' %}active{% endif %}">
+    <span class="customer-nav-icon" aria-hidden="true">⚙</span><span>Account Settings</span>
   </a>
   <a href="/purchase-history" class="{% if request.path == '/purchase-history' %}active{% endif %}">
     <span class="customer-nav-icon" aria-hidden="true">↻</span><span>Purchase History</span>

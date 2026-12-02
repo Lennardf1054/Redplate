@@ -1,47 +1,11 @@
 {% extends "base.html" %}
-{% block title %}My Orders - QuickServe{% endblock %}
-
+{% block title %}My Orders - Redplate{% endblock %}
 {% block nav %}
   {% include "costumer/_nav.html" %}
 {% endblock %}
-
 {% block content %}
   <h2>My Orders</h2>
-
-  {% if orders %}
-    <table class="customer-orders-table redplate-table">
-      <tr>
-        <th>Queue #</th>
-        <th>Order ID</th>
-        <th>Shop</th>
-        <th>Items</th>
-        <th>Status</th>
-        <th>Total</th>
-        <th>Actions</th>
-      </tr>
-      {% for order in orders %}
-        <tr>
-          <td>#{{ order.queue_no }}</td>
-          <td><a href="/order/{{ order.order_no }}">#{{ order.order_no }}</a></td>
-          <td>{{ order.shop_name }}</td>
-          <td>{{ order.items_text }}</td>
-          <td>{{ order.status }}</td>
-          <td>₱{{ order.total }}</td>
-          <td>
-            {% if order.status == "Pending" %}
-              <form method="post" action="/order/{{ order.order_no }}/cancel" class="cancel-order-form">
-                <input type="hidden" name="return_to" value="my-orders">
-                <button type="submit" class="cancel-order-button" onclick="return confirm('Cancel order #{{ order.order_no }}? Stock will be restored.');">Cancel Order</button>
-              </form>
-            {% else %}
-              —
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
-  {% else %}
-    <p>You have no active orders.</p>
-    <a href="/shops" class="btn">Choose a shop</a>
-  {% endif %}
+  <div data-refresh-url="/my-orders/live" id="my-orders-live">
+    {% include "costumer/_my_orders_table.html" %}
+  </div>
 {% endblock %}

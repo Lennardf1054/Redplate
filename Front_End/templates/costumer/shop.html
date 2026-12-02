@@ -1,5 +1,34 @@
 {% extends "base.html" %}
-{% block title %}{{ shop.name }} - QuickServe{% endblock %}
+{% block title %}{{ shop.name }} - QuickServe
+<script>
+(function () {
+  const endpoint = {{ url_for("customer.shop_stock", shop_id=shop.id)|tojson }};
+  async function refreshStock() {
+    try {
+      const response = await fetch(endpoint, {headers: {"X-Requested-With": "fetch"}});
+      if (!response.ok) return;
+      const data = await response.json();
+      (data.items || []).forEach(function (item) {
+        const label = document.querySelector('[data-stock-for="' + item.id + '"]');
+        const form = document.querySelector('[data-stock-form="' + item.id + '"]');
+        const soldOut = document.querySelector('[data-out-of-stock="' + item.id + '"]');
+        if (label) label.textContent = item.stock + (item.stock === 1 ? " available" : " available");
+        if (!item.available || item.stock <= 0) {
+          if (form) { form.remove(); }
+          if (!soldOut && label) { const badge = document.createElement("span"); badge.className = "pill urgent"; badge.dataset.outOfStock = item.id; badge.textContent = "Out of stock"; label.insertAdjacentElement("afterend", badge); }
+        } else if (!form && soldOut) {
+          soldOut.remove();
+          const card = document.querySelector('.menu-item[data-item-id="' + item.id + '"]');
+          if (card) { const newForm = document.createElement("form"); newForm.method = "post"; newForm.action = "/shop/{{ shop.id }}/cart/add/" + item.id; newForm.dataset.ajax = ""; newForm.dataset.stockForm = item.id; const button = document.createElement("button"); button.type = "submit"; button.textContent = "Add to Cart"; newForm.appendChild(button); card.appendChild(newForm); }
+        }
+      });
+    } catch (_) { /* Keep the last displayed stock if the network is temporarily unavailable. */ }
+  }
+  refreshStock();
+  window.setInterval(refreshStock, 3000);
+})();
+</script>
+{% endblock %}
 
 {% block nav %}
   {% include "costumer/_nav.html" %}
@@ -30,10 +59,11 @@
 
       <div class="menu-grid" id="menu">
         {% for item in items %}
-          <div class="menu-item">
+          <div class="menu-item" data-item-id="{{ item.id }}">
             {% if item.image_path %}<img class="menu-item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}">{% endif %}
             <strong>{{ item.name }}</strong>
             <span class="price">₱{{ item.price }}</span>
+            <small class="menu-stock" data-stock-for="{{ item.id }}">{{ item.stock }} available</small>
             {% if item.id in favorite_item_ids %}
               <form action="/favorite/item/{{ item.id }}/remove" method="post" class="favorite-form">
                 <button type="submit" class="favorite-toggle is-favorite" aria-label="Remove {{ item.name }} from favorites">♥ Saved</button>
@@ -46,11 +76,11 @@
             {% if not shop.accepting_orders %}
               <span class="pill urgent">Shop closed</span>
             {% elif item.stock > 0 %}
-              <form action="/shop/{{ shop.id }}/cart/add/{{ item.id }}" method="post" data-ajax>
+              <form action="/shop/{{ shop.id }}/cart/add/{{ item.id }}" method="post" data-ajax data-stock-form="{{ item.id }}">
                 <button type="submit">Add to Cart</button>
               </form>
             {% else %}
-              <span class="pill urgent">Out of stock</span>
+              <span class="pill urgent" data-out-of-stock="{{ item.id }}">Out of stock</span>
             {% endif %}
           </div>
         {% endfor %}

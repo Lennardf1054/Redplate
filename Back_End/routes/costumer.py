@@ -71,6 +71,25 @@ def menu():
     return redirect(url_for("customer.shops"))
 
 
+@customer_bp.route("/account-settings", methods=["GET", "POST"])
+@student_required
+def account_settings():
+    if request.method == "POST":
+        try:
+            service.update_student_profile(
+                _email(),
+                request.form.get("full_name", ""),
+                request.form.get("contact_info", ""),
+                request.form.get("current_password", ""),
+                request.form.get("new_password", ""),
+            )
+            flash("Account settings saved successfully.", "success")
+        except ValueError as error:
+            flash(str(error), "error")
+        return redirect(url_for("customer.account_settings"))
+    return render_template("costumer/account_settings.html", profile=service.student_profile(_email()))
+
+
 @customer_bp.route("/shops")
 @student_required
 def shops():
@@ -98,6 +117,15 @@ def shop(shop_id):
     favorites = service.customer_favorites(_email())
     return render_template("costumer/shop.html", shop=the_shop, items=items, q=q, sort_by=sort_by,
                            my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
+
+
+@customer_bp.route("/shop/<int:shop_id>/stock")
+@student_required
+def shop_stock(shop_id):
+    if _shop_or_404(shop_id) is None:
+        return jsonify(ok=False, message="Shop not found"), 404
+    items = service.get_menu(shop_id, include_hidden=True)
+    return jsonify(ok=True, items=[{"id": item["id"], "stock": item["stock"], "available": bool(item["is_available"])} for item in items])
 
 
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
@@ -139,15 +167,26 @@ def checkout(shop_id):
     shop = _shop_or_404(shop_id)
     if shop is None:
         return "Shop not found", 404
-    table_no = request.form.get("table_no", "")
     urgent = "urgent" in request.form
     try:
-        order_no = service.place_order(_email(), shop_id, table_no, urgent)
+        order_no = service.place_order(_email(), shop_id, None, urgent)
         flash(f"Order #{order_no} placed!")
     except ValueError as error:
         flash(str(error))
     return _after_cart_change(shop)
 
+
+
+@customer_bp.route("/trending/<int:item_id>/add")
+@student_required
+def add_trending_item(item_id):
+    try:
+        shop_id = service.add_trending_item_to_cart(_email(), item_id)
+        flash("Added to your cart.")
+        return redirect(url_for("customer.shop", shop_id=shop_id) + "#menu")
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("customer.shops"))
 
 
 @customer_bp.route("/favorites")
@@ -205,8 +244,17 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
-    return render_template("costumer/my_orders.html", orders=active_orders)
+    orders = service.my_orders(_email())
+    return render_template("costumer/my_orders.html", orders=orders,
+                           cart_groups=service.customer_cart_view(_email()))
+
+
+@customer_bp.route("/my-orders/live")
+@student_required
+def my_orders_live():
+    orders = service.my_orders(_email())
+    return render_template("costumer/_my_orders_table.html", orders=orders,
+                           cart_groups=service.customer_cart_view(_email()))
 
 
 @customer_bp.route("/purchase-history")
@@ -230,6 +278,17 @@ def cancel_order(order_no):
     if request.form.get("return_to") == "my-orders":
         return redirect(url_for("customer.my_orders"))
     return redirect(url_for("customer.order_status", order_no=order_no))
+
+
+@customer_bp.route("/order/<int:order_no>/rate/<int:item_id>", methods=["POST"])
+@student_required
+def rate_order_item(order_no, item_id):
+    try:
+        service.rate_order_item(_email(), order_no, item_id, request.form.get("rating", ""))
+        flash("Thank you for rating this food!", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("customer.my_orders"))
 
 
 @customer_bp.route("/orders/<int:order_no>/again", methods=["POST"])
@@ -260,7 +319,7 @@ def order_again(order_no):
 @customer_bp.route("/payment-details")
 @student_required
 def payment_details():
-    return render_template("costumer/payment_details.html")
+    return redirect(url_for("customer.shops"))
 
 
 @customer_bp.route("/order/<int:order_no>")

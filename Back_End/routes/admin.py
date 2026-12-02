@@ -97,12 +97,13 @@ def staff_login():
     if session.get("staff_admin"):
         return redirect(url_for("admin.staff_shops"))
     if request.method == "POST":
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        if hmac.compare_digest(password, str(config.STAFF_ADMIN_PASSWORD)):
+        if hmac.compare_digest(username, str(config.STAFF_ADMIN_USERNAME)) and hmac.compare_digest(password, str(config.STAFF_ADMIN_PASSWORD)):
             session.clear()
             session["staff_admin"] = True
             return redirect(url_for("admin.staff_shops"))
-        flash("Incorrect Staff Admin password")
+        flash("Incorrect Staff Admin username or password")
     return render_template("admin/staff_login.html")
 
 
@@ -110,6 +111,43 @@ def staff_login():
 @staff_admin_required
 def staff_shops():
     return render_template("admin/staff_shops.html", shops=service.list_shops())
+
+
+@admin_bp.route("/admin/staff/accounts", methods=["GET", "POST"])
+@staff_admin_required
+def staff_accounts():
+    if request.method == "POST":
+        try:
+            service.create_staff_account(request.form.get("username", ""), request.form.get("password", ""),
+                                         request.form.get("shop_id", ""))
+            flash("Staff account created successfully.", "success")
+        except (ValueError, TypeError) as error:
+            flash(str(error), "error")
+        return redirect(url_for("admin.staff_accounts"))
+    return render_template("admin/staff_accounts.html", shops=service.list_shops(), accounts=service.staff_accounts(),
+                           staff_admin_username=config.STAFF_ADMIN_USERNAME, manager_username=config.ADMIN_USERNAME)
+
+
+@admin_bp.route("/admin/staff/accounts/<int:staff_id>/password", methods=["POST"])
+@staff_admin_required
+def reset_staff_account_password(staff_id):
+    try:
+        service.reset_staff_password(staff_id, request.form.get("password", ""))
+        flash("Staff password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.staff_accounts"))
+
+
+@admin_bp.route("/admin/staff/accounts/<int:staff_id>/toggle", methods=["POST"])
+@staff_admin_required
+def toggle_staff_account(staff_id):
+    try:
+        service.set_staff_account_active(staff_id, request.form.get("active") == "1")
+        flash("Staff account status updated.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.staff_accounts"))
 
 
 @admin_bp.route("/admin/staff/return")
@@ -129,16 +167,60 @@ def staff_logout():
     return redirect(url_for("admin.staff_login"))
 
 
+@admin_bp.route("/admin/staff/member/login", methods=["GET", "POST"])
+def staff_member_login():
+    if request.method == "POST":
+        account = service.authenticate_staff(request.form.get("username", ""), request.form.get("password", ""))
+        if account:
+            session.clear()
+            session["staff_account_id"] = account["id"]
+            session["staff_username"] = account["username"]
+            session["shop_id"] = account["shop_id"]
+            session["shop_name"] = service.get_shop(account["shop_id"])["name"]
+            return redirect(url_for("admin.dashboard"))
+        flash("Incorrect username or password, or this account is inactive.")
+    return render_template("admin/staff_member_login.html")
+
+
 @admin_bp.route("/admin/manager/login", methods=["GET", "POST"])
 def manager_login():
     if request.method == "POST":
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        if service.check_admin(config.ADMIN_USERNAME, password):
+        if service.check_admin(username, password):
             session.clear()
             session["manager"] = True
+            session["manager_username"] = username
             return redirect(url_for("admin.shops"))
-        flash("Incorrect canteen manager password")
+        flash("Incorrect canteen manager username or password")
     return render_template("admin/manager_login.html")
+
+
+@admin_bp.route("/admin/accounts")
+@manager_required
+def account_directory():
+    return render_template("admin/account_directory.html", accounts=service.all_account_directory())
+
+
+@admin_bp.route("/admin/accounts/student/<path:email>/password", methods=["POST"])
+@manager_required
+def reset_student_account_password(email):
+    try:
+        service.reset_student_password(email, request.form.get("password", ""))
+        flash("Student password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.account_directory"))
+
+@admin_bp.route("/admin/accounts/staff/<int:staff_id>/password", methods=["POST"])
+@manager_required
+def manager_reset_staff_account_password(staff_id):
+    try:
+        service.reset_staff_password(staff_id, request.form.get("password", ""))
+        flash("Staff password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.account_directory"))
 
 
 @admin_bp.route("/admin/shop/<int:shop_id>/login", methods=["GET", "POST"])
@@ -295,14 +377,15 @@ def orders(shop_id):
     message = ""
     if not search:
         orders_to_show = service.all_orders(shop_id)
-    elif not search.isdecimal() or len(search) > 9:
-        orders_to_show = []
-        message = "Please enter a valid order number."
     else:
-        order = service.find_shop_order(shop_id, int(search))
+        shop_orders = service.all_orders(shop_id)
+        order = next((item for item in shop_orders
+                      if item["display_order_id"].lower() == search.lower()), None)
+        if order is None and search.isdecimal() and len(search) <= 9:
+            order = service.find_shop_order(shop_id, int(search))
         orders_to_show = [order] if order else []
         if not order:
-            message = "No order found with that number."
+            message = "No order found. Search using its ID (for example M12)."
     return render_template("admin/orders.html", orders=orders_to_show, message=message)
 
 
