@@ -1560,3 +1560,52 @@ body:has(.shops-page) .shops-page {
     animation: none !important;
   }
 }
+
+
+/* Scroll-line and burger motion refinements (frontend-work). */
+.shops-page {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.shops-scroll-line {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+  pointer-events: none;
+  z-index: 2 !important;
+}
+.shops-scroll-line-shadow,
+.shops-scroll-line-path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.shops-scroll-line-shadow {
+  stroke-width: 10 !important;
+  filter: blur(4px);
+}
+.shops-scroll-line-path {
+  stroke-width: 3.2 !important;
+}
+.shops-hero-food {
+  animation: none !important;
+  transition: transform 90ms linear, box-shadow 90ms linear;
+  will-change: transform, box-shadow;
+}
+.shops-hero-food::before {
+  animation: none !important;
+  opacity: var(--burger-halo-opacity, .48);
+  transform: scale(var(--burger-halo-scale, .96));
+  transition: opacity 90ms linear, transform 90ms linear;
+  will-change: opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shops-hero-food,
+  .shops-hero-food::before {
+    transition: none !important;
+  }
+}
