@@ -1590,3 +1590,24 @@ body:has(.shop-admin-sidebar) .shop-admin-main {
   z-index: 1 !important;
   background: transparent !important;
 }
+
+
+/* Trending food images: consistent 16:10 landscape crop. */
+.best-seller-photo,
+.best-seller-photo-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Show the selected shop's uploaded photo on its staff sign-in screen. */
+.staff-shop-login-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0 auto 18px;
+}
