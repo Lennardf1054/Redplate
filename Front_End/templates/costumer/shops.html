@@ -5,6 +5,10 @@
 {% endblock %}
 {% block content %}
   <div class="shops-page">
+    <svg class="shops-scroll-line" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path class="shops-scroll-line-shadow" d="M 950,195 C 950,285 900,345 770,390 S 260,475 115,585 S 320,700 690,755 S 980,830 895,900 S 440,965 80,1000" />
+      <path class="shops-scroll-line-path" d="M 950,195 C 950,285 900,345 770,390 S 260,475 115,585 S 320,700 690,755 S 980,830 895,900 S 440,965 80,1000" />
+    </svg>
     <section class="shops-hero">
       <div class="shops-hero-copy">
         <span class="shops-eyebrow">CAMPUS FOOD, MADE EASY</span>
@@ -86,6 +90,144 @@
   </div>
 
 
+
+
+<script>
+/* Scroll-linked line + early burger response. */
+document.addEventListener('DOMContentLoaded', function () {
+  const page = document.querySelector('.shops-page');
+  const svg = page && page.querySelector('.shops-scroll-line');
+  const line = page && page.querySelector('.shops-scroll-line-path');
+  const shadow = page && page.querySelector('.shops-scroll-line-shadow');
+  const orbit = page && page.querySelector('.shops-orbit-one');
+  const burger = page && page.querySelector('.shops-hero-food');
+  const halo = burger && burger.querySelector('::before');
+  if (!page || !svg || !line || !orbit) return;
+
+  let totalLength = 0;
+  let rimLength = 0;
+  let targetLength = 0;
+  let currentLength = 0;
+  let framePending = false;
+  let pageTop = 0;
+  let pageHeight = 0;
+
+  function setStrokeLength(value) {
+    const offset = Math.max(0, totalLength - value);
+    line.style.strokeDashoffset = offset;
+    if (shadow) shadow.style.strokeDashoffset = offset;
+  }
+
+  function updateBurger(progress) {
+    if (!burger) return;
+    /* A short 150px scroll is enough to make the zoom and halo clearly respond. */
+    const p = Math.max(0, Math.min(1, progress));
+    const scale = 1 + p * 0.075;
+    burger.style.transform = 'rotate(-8deg) scale(' + scale.toFixed(4) + ')';
+    burger.style.boxShadow =
+      '0 20px 34px rgba(160,65,25,' + (0.15 + p * 0.10).toFixed(3) + '), ' +
+      '0 0 ' + (18 + p * 30).toFixed(1) + 'px rgba(238,190,92,' + (0.12 + p * 0.34).toFixed(3) + ')';
+    burger.style.setProperty('--burger-halo-opacity', (0.48 + p * 0.44).toFixed(3));
+    burger.style.setProperty('--burger-halo-scale', (0.96 + p * 0.16).toFixed(3));
+  }
+
+  function buildLine() {
+    const pageRect = page.getBoundingClientRect();
+    const rimRect = orbit.getBoundingClientRect();
+    const width = Math.max(1, page.clientWidth);
+    pageHeight = Math.max(1, page.scrollHeight);
+    pageTop = pageRect.top + window.scrollY;
+
+    /* Stay inside the content column: the page width excludes both sidebars. */
+    const left = width * 0.035;
+    const rightEdge = width * 0.965;
+    const cx = rimRect.left - pageRect.left + rimRect.width / 2;
+    const cy = rimRect.top - pageRect.top + rimRect.height / 2;
+    const rx = Math.min(rimRect.width, rimRect.height) / 2 + 12;
+    const ry = rx;
+    const k = 0.5522848;
+    const rimRight = cx + rx;
+    const lower = pageHeight * 0.995;
+
+    /* A continuous ellipse around the orbit, flowing into one smooth S-curve. */
+    const d = [
+      'M', rimRight, cy,
+      'C', rimRight, cy + ry*k, cx + rx*k, cy + ry, cx, cy + ry,
+      'C', cx - rx*k, cy + ry, cx - rx, cy + ry*k, cx - rx, cy,
+      'C', cx - rx, cy - ry*k, cx - rx*k, cy - ry, cx, cy - ry,
+      'C', cx + rx*k, cy - ry, rimRight, cy - ry*k, rimRight, cy,
+      /* Leave the circle at its rightmost point with the same downward tangent.
+         The slight inward pull also continues the circle's curvature, avoiding a kink. */
+      'C', rimRight - rx*.10, cy + ry*.62,
+            rightEdge, pageHeight*.22, width*.66, pageHeight*.30,
+      'C', width*.48, pageHeight*.38, left, pageHeight*.43, left, pageHeight*.52,
+      'C', left, pageHeight*.61, width*.30, pageHeight*.66, width*.58, pageHeight*.71,
+      'C', rightEdge, pageHeight*.76, rightEdge, pageHeight*.82, width*.82, pageHeight*.87,
+      'C', width*.66, pageHeight*.93, width*.34, pageHeight*.97, width*.50, lower
+    ].join(' ');
+
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + pageHeight);
+    line.setAttribute('d', d);
+    if (shadow) shadow.setAttribute('d', d);
+
+    totalLength = line.getTotalLength();
+    /* Ramanujan approximation for the complete outer-rim loop. */
+    rimLength = Math.PI * (3*(rx+ry) - Math.sqrt((3*rx+ry)*(rx+3*ry)));
+    rimLength = Math.min(rimLength, totalLength);
+
+    [line, shadow].filter(Boolean).forEach(function (path) {
+      path.style.strokeDasharray = totalLength;
+      path.style.strokeDashoffset = totalLength;
+    });
+    updateTarget();
+    currentLength = targetLength;
+    setStrokeLength(currentLength);
+  }
+
+  function updateTarget() {
+    pageHeight = Math.max(pageHeight, page.scrollHeight);
+    const scrollRange = Math.max(1, pageHeight - window.innerHeight);
+    const progress = Math.max(0, Math.min(1, (window.scrollY - pageTop) / scrollRange));
+    /* Complete the rim early, then draw the entire tail all the way to page bottom. */
+    const rimProgress = Math.min(1, progress / 0.035);
+    const tailProgress = Math.max(0, (progress - 0.035) / 0.965);
+    targetLength = rimLength * rimProgress + (totalLength - rimLength) * tailProgress;
+    targetLength = Math.max(0, Math.min(totalLength, targetLength));
+    updateBurger(Math.min(1, Math.max(0, (window.scrollY - pageTop) / 150)));
+  }
+
+  function animateStroke() {
+    const difference = targetLength - currentLength;
+    if (Math.abs(difference) < 0.12) {
+      currentLength = targetLength;
+      setStrokeLength(currentLength);
+      framePending = false;
+      return;
+    }
+    /* Frame-rate independent easing prevents visible stepping and bottom jitter. */
+    currentLength += difference * 0.13;
+    setStrokeLength(currentLength);
+    window.requestAnimationFrame(animateStroke);
+  }
+
+  function requestUpdate() {
+    updateTarget();
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(animateStroke);
+  }
+
+  buildLine();
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', buildLine);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      buildLine();
+      requestUpdate();
+    }).observe(page);
+  }
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
