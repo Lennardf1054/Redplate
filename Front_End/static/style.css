@@ -1486,3 +1486,20 @@ html body table.receipt-table td { padding: 13px 10px; color: #342b29; backgroun
   }
   .redplate-receipt { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; }
 }
+
+
+/* Customer account settings: keep profile inputs aligned in one row on wide screens. */
+.account-profile-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin: 18px 0 22px;
+}
+.account-profile-field { min-width: 0; }
+.account-profile-field label { display: block; margin-bottom: 7px; }
+.account-profile-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+.account-profile-field small { display: block; margin-top: 5px; color: #76645e; }
+@media (max-width: 760px) {
+  .account-profile-row { grid-template-columns: 1fr; }
+}
