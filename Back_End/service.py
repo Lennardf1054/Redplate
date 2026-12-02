@@ -783,7 +783,7 @@ def _sync_orders_from_database():
             else:
                 line["name"] = "Unavailable item"
         if _orders.contains(order["order_no"]):
-            current = _orders.get(order["order_no"])
+            current = _orders.search(order["order_no"])
             current["status"] = order["status"]
             continue
         _orders.insert(order["order_no"], order)
