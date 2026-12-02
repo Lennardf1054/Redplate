@@ -8,17 +8,4 @@
   <div data-refresh-url="/my-orders/live" id="my-orders-live">
     {% include "costumer/_my_orders_table.html" %}
   </div>
-  <script>
-  (function () {
-    const container = document.getElementById("my-orders-live");
-    if (!container) return;
-    async function refreshOrders() {
-      try {
-        const response = await fetch(container.dataset.refreshUrl, {headers: {"X-Requested-With": "fetch"}});
-        if (response.ok) container.innerHTML = await response.text();
-      } catch (_) { /* Keep the last successful order view on temporary network errors. */ }
-    }
-    window.setInterval(refreshOrders, 3000);
-  })();
-  </script>
-{% endblock %}
+% endblock %}
