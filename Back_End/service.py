@@ -648,7 +648,7 @@ def place_order(email, shop_id, table_no=None, urgent=False):
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
-    order = {"order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
+    order = {"id": db.get_order_id(order_no), "order_no": order_no, "queue_no": queue_no, "table_no": table_no, "status": "Pending",
              "priority": priority, "total": total, "created_at": created_at,
              "items": lines, "customer_email": email, "shop_id": shop_id}
     _orders.insert(order_no, order)                    # BST: store the record
