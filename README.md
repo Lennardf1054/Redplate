@@ -49,7 +49,7 @@ The database stores the admission decision and the order's lane assignment so th
 
 ### Not currently used by the application
 
-A Min-Heap implementation and its standalone test file remain in the repository, but the ordering workflow no longer imports or uses the heap. It was previously used for the customer-controlled urgent-order lane, which has now been removed.
+A Min-Heap implementation and its standalone test file remain in the repository, but the current ordering workflow does not use the heap. Special-account priority is handled by a dedicated FIFO Queue, not by a Min-Heap.
 
 ## Tests and benchmark
 
