@@ -115,6 +115,50 @@ def check_admin(username, password):
     return admin is not None and check_password_hash(admin["password_hash"], password)
 
 
+def register_student(email):
+    email = check_student_email(email)
+    db.register_student(email)
+    return email
+
+
+def create_staff_account(username, password, shop_id):
+    username = str(username).strip()
+    if not re.fullmatch(r"[A-Za-z0-9._-]{3,32}", username):
+        raise ValueError("Username must be 3–32 characters (letters, numbers, dots, underscores or hyphens).")
+    password_hash = _check_new_password(password)
+    try:
+        shop_id = int(shop_id)
+        _get_shop(shop_id)
+    except (ValueError, TypeError):
+        raise ValueError("Please select a valid shop.")
+    try:
+        return db.add_staff_account(username, password_hash, shop_id)
+    except sqlite3.IntegrityError:
+        raise ValueError("That staff username is already in use.")
+
+
+def authenticate_staff(username, password):
+    account = db.get_staff_account(str(username).strip())
+    if not account or not account["is_active"] or not check_password_hash(account["password_hash"], password):
+        return None
+    try:
+        _get_shop(account["shop_id"])
+    except ValueError:
+        return None
+    return {"id": account["id"], "username": account["username"], "shop_id": account["shop_id"]}
+
+
+def staff_accounts():
+    return db.load_staff_accounts()
+
+
+def set_staff_account_active(staff_id, active):
+    try:
+        db.set_staff_active(int(staff_id), active)
+    except (KeyError, ValueError):
+        raise ValueError("Staff account not found.")
+
+
 _EMAIL_NAME = re.compile(r"^[a-z0-9._%+-]{1,64}$")
 
 
