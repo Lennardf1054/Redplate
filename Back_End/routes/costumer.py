@@ -240,6 +240,13 @@ def my_orders():
     return render_template("costumer/my_orders.html", orders=active_orders)
 
 
+@customer_bp.route("/my-orders/live")
+@student_required
+def my_orders_live():
+    active_orders = [order for order in service.my_orders(_email()) if order["status"] not in ("Completed", "Served")]
+    return render_template("costumer/_my_orders_table.html", orders=active_orders)
+
+
 @customer_bp.route("/purchase-history")
 @student_required
 def purchase_history():
