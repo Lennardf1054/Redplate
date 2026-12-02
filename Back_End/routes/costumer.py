@@ -119,6 +119,15 @@ def shop(shop_id):
                            my_orders=[order for order in service.my_orders(_email()) if order["shop_id"] == shop_id and order["status"] not in ("Completed", "Served")][:8], favorite_item_ids=[item["id"] for item in favorites["foods"]])
 
 
+@customer_bp.route("/shop/<int:shop_id>/stock")
+@student_required
+def shop_stock(shop_id):
+    if _shop_or_404(shop_id) is None:
+        return jsonify(ok=False, message="Shop not found"), 404
+    items = service.get_menu(shop_id, include_hidden=True)
+    return jsonify(ok=True, items=[{"id": item["id"], "stock": item["stock"], "available": bool(item["is_available"])} for item in items])
+
+
 @customer_bp.route("/shop/<int:shop_id>/orders-box")
 @student_required
 def orders_box(shop_id):
