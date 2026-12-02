@@ -494,6 +494,24 @@ def update_status(shop_id, order_no):
     return redirect(url_for("admin.dashboard"))
 
 
+@admin_bp.route("/admin/walk-in", methods=["GET", "POST"])
+@shop_required
+def walk_in(shop_id):
+    if request.method == "POST":
+        try:
+            quantities = {key[9:-1]: value for key, value in request.form.items()
+                          if key.startswith("quantity[") and key.endswith("]")}
+            order_no = service.place_walk_in_order(
+                shop_id, request.form.get("customer_name", ""),
+                request.form.get("contact_number", ""), quantities)
+            flash(f"Walk-in order #{order_no} added to your queue.", "success")
+            return redirect(url_for("admin.walk_in"))
+        except ValueError as error:
+            flash(str(error), "error")
+    items = service.get_menu(shop_id)
+    return render_template("admin/walk_in.html", items=items, shop=service.get_shop(shop_id))
+
+
 @admin_bp.route("/admin/orders")
 @shop_required
 def orders(shop_id):
