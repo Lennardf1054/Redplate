@@ -2,14 +2,15 @@
   {% if rows %}
     <div style="overflow-x:auto;">
       <table class="customer-orders-table redplate-table">
-        <thead><tr><th>Queue</th><th>Order ID</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+        <thead><tr><th>Queue Position</th><th>Queue Number</th><th>Shop</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
         <tbody>
         {% for order in rows %}
           <tr>
             <td>{% if order.status == "Pending" %}Waiting for shop acceptance{% elif order.status == "Preparing" and order.queue_position is not none %}#{{ order.queue_position }}{% if order.queue_position <= 3 %}<small class="queue-near-turn-notice">Be ready to pick up your order</small>{% endif %}{% elif order.status == "Ready" %}Ready for pickup{% else %}—{% endif %}</td>
-            <td><a href="/order/{{ order.order_no }}">{{ order.display_order_id }}</a></td>
+            <td>{{ order.queue_no }}</td>
             <td>{{ order.shop_name }}</td><td>{{ order.items_text }}</td><td>{{ order.status }}</td><td>₱{{ order.total }}</td>
             <td>
+              <a class="btn receipt-button" href="/order/{{ order.order_no }}/receipt">See E-Receipt</a>
               {% if order.status == "Pending" %}
                 <form method="post" action="/order/{{ order.order_no }}/cancel" class="cancel-order-form"><input type="hidden" name="return_to" value="my-orders"><button type="submit" class="cancel-order-button" onclick="return confirm('Cancel this pending order?');">Cancel order</button></form>
               {% elif order.status == "Preparing" %}<span class="order-action-note">Preparation in progress — cancellation is closed.</span>
