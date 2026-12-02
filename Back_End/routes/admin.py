@@ -97,12 +97,13 @@ def staff_login():
     if session.get("staff_admin"):
         return redirect(url_for("admin.staff_shops"))
     if request.method == "POST":
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        if hmac.compare_digest(password, str(config.STAFF_ADMIN_PASSWORD)):
+        if hmac.compare_digest(username, str(config.STAFF_ADMIN_USERNAME)) and hmac.compare_digest(password, str(config.STAFF_ADMIN_PASSWORD)):
             session.clear()
             session["staff_admin"] = True
             return redirect(url_for("admin.staff_shops"))
-        flash("Incorrect Staff Admin password")
+        flash("Incorrect Staff Admin username or password")
     return render_template("admin/staff_login.html")
 
 
@@ -124,6 +125,17 @@ def staff_accounts():
             flash(str(error), "error")
         return redirect(url_for("admin.staff_accounts"))
     return render_template("admin/staff_accounts.html", shops=service.list_shops(), accounts=service.staff_accounts())
+
+
+@admin_bp.route("/admin/staff/accounts/<int:staff_id>/password", methods=["POST"])
+@staff_admin_required
+def reset_staff_account_password(staff_id):
+    try:
+        service.reset_staff_password(staff_id, request.form.get("password", ""))
+        flash("Staff password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.staff_accounts"))
 
 
 @admin_bp.route("/admin/staff/accounts/<int:staff_id>/toggle", methods=["POST"])
@@ -172,13 +184,32 @@ def staff_member_login():
 @admin_bp.route("/admin/manager/login", methods=["GET", "POST"])
 def manager_login():
     if request.method == "POST":
+        username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        if service.check_admin(config.ADMIN_USERNAME, password):
+        if service.check_admin(username, password):
             session.clear()
             session["manager"] = True
+            session["manager_username"] = username
             return redirect(url_for("admin.shops"))
-        flash("Incorrect canteen manager password")
+        flash("Incorrect canteen manager username or password")
     return render_template("admin/manager_login.html")
+
+
+@admin_bp.route("/admin/accounts")
+@manager_required
+def account_directory():
+    return render_template("admin/account_directory.html", accounts=service.all_account_directory())
+
+
+@admin_bp.route("/admin/accounts/student/<path:email>/password", methods=["POST"])
+@manager_required
+def reset_student_account_password(email):
+    try:
+        service.reset_student_password(email, request.form.get("password", ""))
+        flash("Student password reset successfully.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("admin.account_directory"))
 
 
 @admin_bp.route("/admin/shop/<int:shop_id>/login", methods=["GET", "POST"])
