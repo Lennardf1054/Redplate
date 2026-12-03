@@ -4,10 +4,15 @@
 <div class="card auth-login-card" style="max-width:420px;margin:60px auto;padding:28px;">
   <a class="auth-switch-link" href="{{ url_for('auth.login') }}">← Back to login</a>
   <h2>Create student account</h2>
-  <p>Register with your school email (@{{ domain }}) and create a password.</p>
+  <p>Enter your details once. They’ll be saved to your profile for future orders.</p>
   <form method="post" action="{{ url_for('auth.register') }}">
+    <label for="full-name">Full name</label>
+    <input id="full-name" name="full_name" type="text" maxlength="100" autocomplete="name" value="{{ form_data.get('full_name', '') }}" placeholder="Your first and last name" required>
+    <label for="contact-number">Contact number</label>
+    <input id="contact-number" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[+()0-9 .-]{7,20}" value="{{ form_data.get('contact_number', '') }}" placeholder="e.g. 09XXXXXXXXX" required>
+    <small>Use 7–15 digits. Spaces, +, hyphens, and parentheses are allowed.</small>
     <label for="email">School email</label>
-    <input id="email" name="email" type="email" placeholder="name@{{ domain }}" autocomplete="username" required>
+    <input id="email" name="email" type="email" placeholder="name@{{ domain }}" autocomplete="username" value="{{ form_data.get('email', '') }}" required>
     <label for="password">Password</label>
     <input id="password" name="password" type="password" minlength="6" maxlength="100" autocomplete="new-password" required>
     <p style="font-size:13px;color:var(--muted);">Use at least 6 characters. Your password is stored securely as a hash.</p>

@@ -1,6 +1,9 @@
 from functools import wraps
+import os
+import uuid
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
+from werkzeug.utils import secure_filename
 
 from Back_End import service
 
@@ -20,6 +23,41 @@ def student_required(view):
 
 def _email():
     return session["student"]
+
+
+SPECIAL_PROOF_EXTENSIONS = {"pdf", "jpg", "jpeg", "png", "webp"}
+MAX_SPECIAL_PROOF_BYTES = 5 * 1024 * 1024
+
+
+def _save_special_account_proof(upload):
+    if not upload or not upload.filename:
+        raise ValueError("Please upload proof of your eligibility.")
+    safe_name = secure_filename(upload.filename)
+    extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
+    if extension not in SPECIAL_PROOF_EXTENSIONS:
+        raise ValueError("Upload a PDF, JPG, PNG, or WEBP document.")
+    data = upload.read(MAX_SPECIAL_PROOF_BYTES + 1)
+    if not data:
+        raise ValueError("The selected proof file is empty.")
+    if len(data) > MAX_SPECIAL_PROOF_BYTES:
+        raise ValueError("Proof documents must be 5 MB or smaller.")
+    signatures = {
+        "pdf": data.startswith(b"%PDF-"),
+        "jpg": data.startswith(b"\xff\xd8\xff"),
+        "jpeg": data.startswith(b"\xff\xd8\xff"),
+        "png": data.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
+    }
+    if not signatures.get(extension, False):
+        raise ValueError("The file content does not match its extension.")
+    filename = f"{uuid.uuid4().hex}.{extension}"
+    relative_path = os.path.join("special_account_proofs", filename)
+    upload_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                              "instance", "special_account_proofs")
+    os.makedirs(upload_dir, exist_ok=True)
+    with open(os.path.join(upload_dir, filename), "wb") as proof_file:
+        proof_file.write(data)
+    return relative_path
 
 
 def _shop_or_404(shop_id):
@@ -88,6 +126,26 @@ def account_settings():
             flash(str(error), "error")
         return redirect(url_for("customer.account_settings"))
     return render_template("costumer/account_settings.html", profile=service.student_profile(_email()))
+
+
+@customer_bp.route("/account-settings/special-account", methods=["POST"])
+@student_required
+def apply_special_account():
+    proof_path = None
+    try:
+        proof_path = _save_special_account_proof(request.files.get("proof"))
+        service.submit_special_account_request(_email(), request.form.get("account_type", ""), proof_path)
+        flash("Your special account application has been submitted for manager review.", "success")
+    except ValueError as error:
+        if proof_path:
+            upload_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                                      "instance", "special_account_proofs")
+            try:
+                os.remove(os.path.join(upload_dir, os.path.basename(proof_path)))
+            except OSError:
+                pass
+        flash(str(error), "error")
+    return redirect(url_for("customer.account_settings"))
 
 
 @customer_bp.route("/shops")
@@ -244,15 +302,21 @@ def favorite_item(item_id, action):
 @customer_bp.route("/my-orders")
 @student_required
 def my_orders():
-    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
-    return render_template("costumer/my_orders.html", orders=orders)
+    email = _email()
+    orders = [order for order in service.my_orders(email) if order["status"] != "Cancelled"]
+    profile = service.student_profile(email)
+    special_request = profile.get("special_request")
+    return render_template("costumer/my_orders.html", orders=orders, special_request=special_request,
+                           customer_name=profile.get("full_name") or email)
 
 
 @customer_bp.route("/my-orders/live")
 @student_required
 def my_orders_live():
-    orders = [order for order in service.my_orders(_email()) if order["status"] != "Cancelled"]
-    return render_template("costumer/_my_orders_table.html", orders=orders)
+    email = _email()
+    orders = [order for order in service.my_orders(email) if order["status"] != "Cancelled"]
+    special_request = service.student_profile(email).get("special_request")
+    return render_template("costumer/_my_orders_table.html", orders=orders, special_request=special_request)
 
 
 @customer_bp.route("/purchase-history")

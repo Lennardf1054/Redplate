@@ -18,21 +18,18 @@ STATUSES = ["Pending", "Preparing", "Ready", "Served"]
 MAX_QTY_PER_ITEM = 10
 MIN_PASSWORD_LENGTH = 6
 
-# Shops created the very first time the app runs on an empty database.
-SAMPLE_SHOPS = [
-    ("Julies", [("Chicken Adobo", "Meals", 60, 10),
-                            ("Pancit Canton", "Meals", 35, 5),
-                            ("Plain Rice", "Meals", 10, 30)]),
-    ("Potato Corner", [("Iced Tea", "Drinks", 20, 0),
-                       ("Fried Banana", "Snacks", 15, 20),
-                       ("Halo-Halo", "Snacks", 45, 8)]),
-]
 
+def _valid_contact_number(value):
+    """Accept common phone formatting while requiring 7–15 actual digits."""
+    value = str(value or "").strip()
+    digits = re.sub(r"\\D", "", value)
+    return bool(re.fullmatch(r"[+()0-9 .-]+", value) and 7 <= len(digits) <= 15)
 
 class Lanes:
-    """One shop's first-in, first-out waiting line."""
+    """Each shop has a priority FIFO lane and a regular FIFO lane."""
 
     def __init__(self):
+        self.priority = Queue()
         self.normal = Queue()
 
 
@@ -83,18 +80,13 @@ def init():
 
 
 def _prepare_shops():
-    """Make sure at least one shop exists before the structures are loaded."""
+    """Migrate data from the old one-shop database; never seed demo shops."""
     if db.load_shops():
         return
-    password_hash = generate_password_hash(config.DEFAULT_SHOP_PASSWORD, method="pbkdf2:sha256")
     if db.has_unassigned_rows():                       # data from the old one-shop version
+        password_hash = generate_password_hash(config.DEFAULT_SHOP_PASSWORD, method="pbkdf2:sha256")
         shop_id = db.add_shop("Main Canteen", password_hash)
         db.assign_unassigned_rows(shop_id)
-        return
-    for name, items in SAMPLE_SHOPS:                   # brand new database: sample shops
-        shop_id = db.add_shop(name, password_hash)
-        for item in items:
-            db.add_menu_item(shop_id, *item)
 
 
 def ensure_admin():
@@ -112,10 +104,17 @@ def check_admin(username, password):
     return admin is not None and check_password_hash(admin["password_hash"], password)
 
 
-def register_student(email, password=None):
+def register_student(email, password=None, full_name="", contact_number=""):
     email = check_student_email(email)
     password_hash = _check_new_password(password) if password is not None else None
-    db.register_student(email, password_hash)
+    full_name = " ".join(str(full_name).split())
+    contact_number = str(contact_number).strip()
+    if password is not None:
+        if not full_name or len(full_name) > 100:
+            raise ValueError("Enter your full name (100 characters or fewer).")
+        if not _valid_contact_number(contact_number):
+            raise ValueError("Enter a valid contact number with 7 to 15 digits. Spaces, +, hyphens, and parentheses are allowed.")
+    db.register_student(email, password_hash, full_name, contact_number)
     return email
 
 
@@ -131,8 +130,44 @@ def student_profile(email):
     account = db.get_student_account(email)
     if account is None:
         raise ValueError("Student account not found.")
+    special_request = db.get_special_account_request(email)
     return {"email": account["email"], "full_name": account.get("full_name", ""),
-            "contact_number": account.get("contact_info", ""), "has_password": bool(account.get("password_hash"))}
+            "contact_number": account.get("contact_info", ""), "has_password": bool(account.get("password_hash")),
+            "special_request": special_request}
+
+
+def submit_special_account_request(email, account_type, proof_path):
+    email = check_student_email(email)
+    allowed_types = ("Professor", "PWD", "Special Guest")
+    if account_type not in allowed_types:
+        raise ValueError("Choose Professor, PWD, or Special Guest.")
+    if not db.get_student_account(email):
+        raise ValueError("Student account not found.")
+    db.submit_special_account_request(email, account_type, proof_path)
+
+
+def special_account_requests():
+    return db.list_special_account_requests()
+
+
+def review_special_account_request(request_id, decision, manager_note=""):
+    try:
+        request_id = int(request_id)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid application.")
+    decision = str(decision).strip().title()
+    manager_note = str(manager_note).strip()[:500]
+    if decision == "Rejected" and not manager_note:
+        raise ValueError("Please provide a reason when rejecting an application.")
+    email = db.review_special_account_request(request_id, decision, manager_note)
+    if decision == "Approved":
+        # Promote already-pending orders as well as future orders. Any old entry
+        # left in the regular lane becomes harmless once the order is no longer Pending.
+        for order in _order_list:
+            if order.get("customer_email", "").lower() == email.lower() and order["status"] == "Pending":
+                order["priority"] = 2
+                order["queue_no"] = 0
+                _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"])
 
 
 def update_student_profile(email, full_name, contact_number, current_password="", new_password=""):
@@ -384,10 +419,14 @@ def check_shop_login(shop_id, password):
         return False
     return check_password_hash(_shops.get(shop_id)["password_hash"], password)
    
-# ---------- SCHEDULING (one FIFO Queue per shop) ----------
+# ---------- SCHEDULING (priority FIFO + regular FIFO per shop) ----------
 
 def _enqueue_pending(order):
-    _lanes.get(order["shop_id"]).normal.enqueue(order["order_no"])
+    lanes = _lanes.get(order["shop_id"])
+    if int(order.get("priority", 1) or 1) == 2:
+        lanes.priority.enqueue(order["order_no"])
+    else:
+        lanes.normal.enqueue(order["order_no"])
 
 
 def _is_pending(order_no):
@@ -395,15 +434,19 @@ def _is_pending(order_no):
     return index != -1 and _order_list[index]["status"] == "Pending"
 
 
-def _next_to_serve(shop_id):
-    """Return the oldest Pending order, discarding inactive entries at the front."""
-    queue = _lanes.get(shop_id).normal
+def _next_pending_from_queue(queue):
     while not queue.is_empty():
         order_no = queue.peek()
         if _is_pending(order_no):
             return order_no
         queue.dequeue()
     return None
+
+
+def _next_to_serve(shop_id):
+    """Serve approved priority accounts first, preserving FIFO within each lane."""
+    lanes = _lanes.get(shop_id)
+    return _next_pending_from_queue(lanes.priority) or _next_pending_from_queue(lanes.normal)
 
 
 # ---------- MENU (Hash Table) ----------
@@ -638,8 +681,9 @@ def place_order(email, shop_id):
         total += item["price"] * qty
 
     order_no = _next_order_no
-    queue_no = db.get_max_shop_queue_no(shop_id) + 1
-    priority = 1  # legacy database field; all new orders use normal FIFO
+    priority = 2 if db.is_special_account_approved(email) else 1
+    # VIP orders use the separate priority lane and do not consume a regular queue number.
+    queue_no = 0 if priority == 2 else db.get_max_shop_queue_no(shop_id) + 1
     created_at = db.save_order(order_no, queue_no, table_no, "Pending", priority, total, lines,
                                email, shop_id)
 
@@ -656,6 +700,55 @@ def place_order(email, shop_id):
 
     _next_order_no += 1
     _carts.remove(key)
+    return order_no
+
+
+def place_walk_in_order(shop_id, customer_name, contact_number, quantities):
+    """Create a staff-entered walk-in order using the same stock and queue pipeline."""
+    global _next_order_no
+    _get_shop(shop_id)
+    if not _shop_status(shop_id)["accepting_orders"]:
+        raise ValueError("This shop is currently closed and cannot accept new orders.")
+    customer_name = str(customer_name or "").strip()
+    contact_number = str(contact_number or "").strip()
+    if not customer_name or len(customer_name) > 100:
+        raise ValueError("Enter the walk-in customer's name (100 characters max).")
+    if not re.fullmatch(r"\+?[0-9]{7,15}", contact_number):
+        raise ValueError("Enter a valid contact number with 7 to 15 digits. Spaces, +, hyphens, and parentheses are allowed.")
+    if not isinstance(quantities, dict) or not quantities:
+        raise ValueError("Choose at least one menu item.")
+    lines, total = [], 0
+    for raw_id, raw_qty in quantities.items():
+        try:
+            item_id, qty = int(raw_id), int(raw_qty)
+        except (TypeError, ValueError):
+            raise ValueError("Invalid item or quantity.")
+        if qty <= 0:
+            continue
+        if qty > MAX_QTY_PER_ITEM:
+            raise ValueError(f"Maximum quantity per item is {MAX_QTY_PER_ITEM}.")
+        item = _get_item(shop_id, item_id)
+        if not item["is_available"] or qty > item["stock"]:
+            raise ValueError(f'Not enough stock for {item["name"]}.')
+        lines.append({"menu_item_id": item_id, "name": item["name"], "quantity": qty,
+                      "price": item["price"], "prep_time_varies": bool(item.get("prep_time_varies", False))})
+        total += item["price"] * qty
+    if not lines:
+        raise ValueError("Choose at least one menu item.")
+    order_no = _next_order_no
+    queue_no = db.get_max_shop_queue_no(shop_id) + 1
+    created_at = db.save_order(order_no, queue_no, "", "Pending", 1, total, lines, "",
+                               shop_id, customer_name, contact_number, "Walk-in")
+    order = {"id": db.get_order_id(order_no), "order_no": order_no, "queue_no": queue_no,
+             "table_no": "", "status": "Pending", "priority": 1, "total": total,
+             "created_at": created_at, "items": lines, "customer_email": "", "shop_id": shop_id,
+             "customer_name": customer_name, "contact_number": contact_number, "order_source": "Walk-in"}
+    _orders.insert(order_no, order)
+    _order_list.append(order)
+    _enqueue_pending(order)
+    for line in lines:
+        _menu.get(line["menu_item_id"])["stock"] -= line["quantity"]
+    _next_order_no += 1
     return order_no
 
 
@@ -722,30 +815,33 @@ def _order_view(order):
     parts = [f'{line["quantity"]}x {line["name"]}' for line in order["items"]]
     shop = _shops.get(order["shop_id"]) if _shops.contains(order["shop_id"]) else None
     customer = db.get_student_account(order.get("customer_email", "")) or {}
-    customer_name = customer.get("full_name") or order.get("customer_email", "")
+    customer_name = order.get("customer_name") or customer.get("full_name") or order.get("customer_email", "")
     subtotal = sum(float(line["price"]) * int(line["quantity"]) for line in order["items"])
     # Queue positions represent only orders already accepted and being prepared.
     # Pending orders are not in the active preparation line yet.
+    urgent = int(order.get("priority", 1) or 1) == 2
     active = [candidate for candidate in _order_list
               if candidate["shop_id"] == order["shop_id"]
-              and candidate["status"] == "Preparing"]
+              and candidate["status"] == "Preparing"
+              and int(candidate.get("priority", 1) or 1) != 2]
     active.sort(key=lambda candidate: candidate.get("queue_no", candidate["order_no"]))
     queue_position = None
-    if order["status"] == "Preparing":
+    if order["status"] == "Preparing" and not urgent:
         queue_position = next((index + 1 for index, candidate in enumerate(active)
                                if candidate["order_no"] == order["order_no"]), None)
     return {
         "order_no": order["order_no"],
         "display_order_id": display_order_id,
-        "queue_no": order.get("queue_no", order["order_no"]),
+        "queue_no": None if urgent else order.get("queue_no", order["order_no"]),
         "queue_position": queue_position,
         "table_no": order["table_no"],
         "items_text": ", ".join(parts),
         "status": order["status"],
         "total": order["total"],
         "minutes_waiting": waiting,
-        "urgent": False,
+        "urgent": urgent,
         "customer_email": order.get("customer_email", ""),
+        "order_source": order.get("order_source", "Online"),
         "shop_id": order["shop_id"],
         "shop_name": shop["name"] if shop else "",
         "items": [{"menu_item_id": line["menu_item_id"], "name": line["name"], "quantity": line["quantity"],
@@ -754,7 +850,7 @@ def _order_view(order):
                   for line in order["items"]],
         "prep_time_varies": any(bool(line.get("prep_time_varies", 0)) for line in order["items"]),
         "customer_name": customer_name,
-        "contact_number": customer.get("contact_info", ""),
+        "contact_number": order.get("contact_number") or customer.get("contact_info", ""),
         "created_at": order["created_at"],
         "subtotal": _tidy(subtotal),
         "tax": 0,
@@ -791,6 +887,11 @@ def _sync_orders_from_database():
         if _orders.contains(order["order_no"]):
             current = _orders.search(order["order_no"])
             current["status"] = order["status"]
+            if current.get("priority", 1) != order.get("priority", 1):
+                current["priority"] = order.get("priority", 1)
+                current["queue_no"] = order.get("queue_no", current.get("queue_no", 0))
+                if current["status"] == "Pending" and int(current["priority"] or 1) == 2:
+                    _lanes.get(current["shop_id"]).priority.enqueue(current["order_no"])
             continue
         _orders.insert(order["order_no"], order)
         _order_list.append(order)

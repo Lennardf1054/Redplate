@@ -4,7 +4,7 @@
   {% include "costumer/_nav.html" %}
 {% endblock %}
 {% block content %}
-  <section class="card" style="max-width:680px;margin:0 auto;">
+  <section class="card" style="max-width:760px;margin:0 auto;">
     <h2>Account Settings</h2>
     <p>Update your profile information and password.</p>
     <form method="post" action="{{ url_for('customer.account_settings') }}">
@@ -40,6 +40,64 @@
       <button type="submit" style="margin-top:16px;">Save profile changes</button>
     </form>
   </section>
+
+  <section class="card special-application" style="max-width:760px;margin:24px auto 0;">
+    <p class="special-eyebrow">PRIORITY QUEUE ACCESS</p>
+    <h2>Apply for a special account</h2>
+    <p>Professors, persons with disabilities (PWD), and authorized special guests may request priority queue access. The Canteen Manager must review your proof before priority access is activated.</p>
+
+    {% set special_request = profile.special_request %}
+    {% if special_request %}
+      <div class="special-status-box status-{{ special_request.status|lower }}">
+        <div class="special-status-heading">
+          <strong>Application status</strong>
+          {% if special_request.status == "Pending" %}
+            <span class="special-status-pill pending">Pending review</span>
+          {% elif special_request.status == "Approved" %}
+            <span class="special-status-pill approved">Approved</span>
+          {% else %}
+            <span class="special-status-pill rejected">Not approved</span>
+          {% endif %}
+        </div>
+        <p><strong>Requested category:</strong> {{ special_request.account_type }}</p>
+        {% if special_request.status == "Pending" %}
+          <p>Your proof has been submitted. The Canteen Manager will review it. Priority queue access is not active yet.</p>
+        {% elif special_request.status == "Approved" %}
+          <p>Your special account has been approved. You are now eligible for the priority queue when placing orders.</p>
+          {% if special_request.reviewed_at %}<small>Approved on {{ special_request.reviewed_at }}</small>{% endif %}
+        {% else %}
+          <p>Your application was not approved. You may submit a new application with updated proof.</p>
+          {% if special_request.manager_note %}<p class="special-manager-note"><strong>Manager's reason:</strong> {{ special_request.manager_note }}</p>{% endif %}
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="special-status-box">
+        <div class="special-status-heading">
+          <strong>Application status</strong>
+          <span class="special-status-pill not-submitted">Not submitted</span>
+        </div>
+        <p>No special-account application has been submitted for this account.</p>
+      </div>
+    {% endif %}
+
+    {% if not special_request or special_request.status == "Rejected" %}
+      <form method="post" action="{{ url_for('customer.apply_special_account') }}" enctype="multipart/form-data" class="special-application-form">
+        <label for="special-account-type">Special account category</label>
+        <select id="special-account-type" name="account_type" required>
+          <option value="">Choose your category</option>
+          <option value="Professor" {% if special_request and special_request.account_type == "Professor" %}selected{% endif %}>Professor</option>
+          <option value="PWD" {% if special_request and special_request.account_type == "PWD" %}selected{% endif %}>Person with Disability (PWD)</option>
+          <option value="Special Guest" {% if special_request and special_request.account_type == "Special Guest" %}selected{% endif %}>Special Guest</option>
+        </select>
+
+        <label for="special-proof">Supporting proof document</label>
+        <input id="special-proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+        <small>Accepted formats: PDF, JPG, PNG, or WEBP. Maximum file size: 5 MB. Upload a document that supports your selected category.</small>
+        <button type="submit" style="margin-top:16px;">Submit for manager approval</button>
+      </form>
+    {% endif %}
+  </section>
+
   <script>
   (function () {
     const button = document.getElementById("toggle-password-fields");

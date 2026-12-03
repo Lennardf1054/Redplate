@@ -17,7 +17,7 @@ The SQLite database is created automatically. Existing database records are reta
 
 Students sign in, browse canteen shops, add menu items to their carts, and place orders. Each shop has its own menu, stock, staff accounts, and order queue. Shop staff update orders through Pending, Preparing, Ready, and Served. The customer portal refreshes order and stock information without requiring a full page reload.
 
-Orders use **First In, First Out (FIFO)**. The customer-controlled priority option has been removed, so customers cannot jump ahead by marking an order urgent. Menu items marked **Prep Time Varies** only change the queue message shown to the customer; they do not change the order's FIFO position or the shop's processing sequence.
+Orders use two **First In, First Out (FIFO)** lanes per shop: an approved priority lane and a regular lane. Customers cannot grant themselves priority at checkout. Professors, persons with disabilities (PWD), and authorized special guests may apply from Account Settings by selecting a category and uploading supporting proof. The Canteen Manager reviews each application on the **Admit Special Accounts** page; only approved accounts enter the priority lane. Priority orders are processed before regular pending orders, while FIFO is preserved within each lane. Menu items marked **Prep Time Varies** only change the queue message shown to the customer; they do not change queue order.
 
 ## Data structures and algorithms implemented
 
@@ -26,21 +26,22 @@ The following are the DSA implementations used by the application code (primaril
 | DSA implementation | Where it is used | Purpose |
 |---|---|---|
 | **Hash Table** | Shops, shop queues, menu items, carts, and each cart's item quantities | Fast key-based lookup and updates using shop IDs, item IDs, or a student-and-shop cart key |
-| **Queue (FIFO)** | One pending-order queue per shop | Preserves arrival order; the oldest pending order is selected first |
+| **Queues (FIFO)** | Priority and regular pending-order queues per shop | Approved special accounts are served first; FIFO is preserved within each lane |
 | **Stack (LIFO)** | Cart change history | Supports the cart's Undo action by restoring the most recent previous quantity |
 | **Binary Search Tree (BST)** | Order records | Stores orders by order number and provides ordered traversal for order listings |
 | **Binary Search** | Sorted in-memory order list | Finds an order by order number without scanning the whole list |
 | **Merge Sort** | Shop lists, menu results, cart display lines, and sales/report data | Sorts displayed data by the selected field |
 
-### How FIFO order processing works
+### How priority FIFO order processing works
 
-1. When checkout succeeds, the order receives a shop-specific queue number.
-2. Its order number is added to that shop's Queue.
-3. The shop dashboard asks for the next pending order at the front of the Queue.
-4. If an order at the front has already been cancelled or moved out of Pending, it is discarded when encountered. This is lazy deletion; it avoids removing an item from the middle of the Queue.
-5. The next valid pending order is therefore the earliest still-pending order in that shop.
+1. A student requests Professor, PWD, or Special Guest status from Account Settings and uploads a supporting PDF or image.
+2. The request remains Pending until the Canteen Manager verifies the document and approves or rejects it.
+3. Approval activates priority eligibility and promotes that student's already-pending orders into the priority lane.
+4. At checkout, the application assigns approved accounts to the priority lane; all other accounts enter the regular lane. The checkout form cannot set this value.
+5. The shop dashboard selects the oldest valid Pending order from the priority lane first. When that lane is empty, it selects from the regular lane.
+6. Cancelled or progressed orders are discarded when encountered at the front of a lane (lazy deletion).
 
-The database keeps a legacy priority column for compatibility with existing records, but the application no longer uses a priority queue or lets customers set priority. Existing pending orders are loaded into the FIFO queue in their original order.
+The database stores the admission decision and the order's lane assignment so the same ordering is restored when the application restarts.
 
 ### Algorithms used only for benchmarking
 
@@ -48,7 +49,7 @@ The database keeps a legacy priority column for compatibility with existing reco
 
 ### Not currently used by the application
 
-A Min-Heap implementation and its standalone test file remain in the repository, but the ordering workflow no longer imports or uses the heap. It was previously used for the customer-controlled urgent-order lane, which has now been removed.
+A Min-Heap implementation and its standalone test file remain in the repository, but the current ordering workflow does not use the heap. Special-account priority is handled by a dedicated FIFO Queue, not by a Min-Heap.
 
 ## Tests and benchmark
 
@@ -63,6 +64,7 @@ python -m tests.test_algorithms
 python -m tests.test_database
 python -m tests.test_service
 python -m tests.test_app
+python -m tests.test_special_accounts
 python benchmark.py
 ```
 

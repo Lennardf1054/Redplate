@@ -18,6 +18,12 @@
       <a href="/auth/google" class="btn" style="display: block; text-align: center;">Sign in with Google</a>
     {% endif %}
 
+    {% if demo_mode %}
+      <p style="font-size:13px; color:var(--muted); text-align:center;">
+        Demo mode is enabled.
+      </p>
+    {% endif %}
+
     {% if not google_ready %}
       <p style="font-size:13px;color:var(--muted);">You can sign in with your email and password. New students can create an account below.</p>
     {% endif %}

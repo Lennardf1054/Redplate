@@ -67,7 +67,10 @@ def create_tables():
                     total REAL NOT NULL,
                     created_at TEXT NOT NULL,
                     customer_email TEXT NOT NULL DEFAULT '',
-                    shop_id INTEGER NOT NULL DEFAULT 0
+                    shop_id INTEGER NOT NULL DEFAULT 0,
+                    customer_name TEXT NOT NULL DEFAULT '',
+                    contact_number TEXT NOT NULL DEFAULT '',
+                    order_source TEXT NOT NULL DEFAULT 'Online'
                 );
                 CREATE TABLE IF NOT EXISTS order_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,6 +121,16 @@ def create_tables():
                     is_active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS special_account_requests (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL UNIQUE COLLATE NOCASE REFERENCES student_accounts(email) ON DELETE CASCADE,
+                    account_type TEXT NOT NULL CHECK (account_type IN ('Professor', 'PWD', 'Special Guest')),
+                    proof_path TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+                    manager_note TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    reviewed_at TEXT
+                );
             """)
             _add_missing_columns(conn)
 
@@ -127,7 +140,10 @@ def _add_missing_columns(conn):
     wanted = {
         "orders": [("customer_email", "TEXT NOT NULL DEFAULT ''"),
                    ("shop_id", "INTEGER NOT NULL DEFAULT 0"),
-                   ("queue_no", "INTEGER NOT NULL DEFAULT 0")],
+                   ("queue_no", "INTEGER NOT NULL DEFAULT 0"),
+                   ("customer_name", "TEXT NOT NULL DEFAULT ''"),
+                   ("contact_number", "TEXT NOT NULL DEFAULT ''"),
+                   ("order_source", "TEXT NOT NULL DEFAULT 'Online'")],
         "menu_items": [("shop_id", "INTEGER NOT NULL DEFAULT 0"), ("image_path", "TEXT NOT NULL DEFAULT ''"),
                        ("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
         "order_items": [("prep_time_varies", "INTEGER NOT NULL DEFAULT 0")],
@@ -311,13 +327,13 @@ def get_max_shop_queue_no(shop_id):
     """
     rows = _query(
         "SELECT COALESCE(MAX(queue_no), 0) AS max_no FROM orders "
-        "WHERE shop_id=? AND status IN ('Pending', 'Preparing', 'Ready')",
+        "WHERE shop_id=? AND priority != 2 AND status IN ('Pending', 'Preparing', 'Ready')",
         (shop_id,),
     )
     return rows[0]["max_no"]
 
 
-def save_order(order_no, queue_no, table_no, status, priority, total, items, customer_email="", shop_id=0):
+def save_order(order_no, queue_no, table_no, status, priority, total, items, customer_email="", shop_id=0, customer_name="", contact_number="", order_source="Online"):
     """items = list of {"menu_item_id", "quantity", "price"}. Returns created_at."""
     created_at = datetime.now().isoformat(timespec="seconds")
     with closing(get_connection()) as conn:
@@ -330,9 +346,10 @@ def save_order(order_no, queue_no, table_no, status, priority, total, items, cus
                     raise ValueError("Stock changed while you were checking out. Please review your cart and try again.")
             cur = conn.execute(
                 "INSERT INTO orders (order_no, table_no, status, priority, total, created_at, "
-                "customer_email, shop_id, queue_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "customer_email, shop_id, queue_no, customer_name, contact_number, order_source) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (order_no, str(table_no), status, priority, total, created_at,
-                 customer_email, shop_id, queue_no),
+                 customer_email, shop_id, queue_no, customer_name, contact_number, order_source),
             )
             order_id = cur.lastrowid
             for item in items:
@@ -408,7 +425,7 @@ def load_orders():
     """Every order, each with its 'items' list. Used once at startup."""
     orders = _query(
         "SELECT id, order_no, table_no, status, priority, total, created_at, customer_email, "
-        "shop_id, queue_no FROM orders"
+        "shop_id, queue_no, customer_name, contact_number, order_source FROM orders"
     )
     for order in orders:
         order["items"] = _query(
@@ -453,15 +470,99 @@ def get_admin(username):
 
 # ---------- STUDENT AND INDIVIDUAL STAFF ACCOUNTS ----------
 
-def register_student(email, password_hash=None):
-    _execute("INSERT INTO student_accounts (email, password_hash, created_at) VALUES (?, ?, ?) "
-             "ON CONFLICT(email) DO UPDATE SET password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash)",
-             (email, password_hash, datetime.now().isoformat(timespec="seconds")))
+def register_student(email, password_hash=None, full_name="", contact_info=""):
+    _execute("INSERT INTO student_accounts (email, password_hash, created_at, full_name, contact_info) "
+             "VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET "
+             "password_hash=COALESCE(excluded.password_hash, student_accounts.password_hash), "
+             "full_name=CASE WHEN excluded.full_name!='' THEN excluded.full_name ELSE student_accounts.full_name END, "
+             "contact_info=CASE WHEN excluded.contact_info!='' THEN excluded.contact_info ELSE student_accounts.contact_info END",
+             (email, password_hash, datetime.now().isoformat(timespec="seconds"), full_name, contact_info))
 
 
 def get_student_account(email):
     rows = _query("SELECT email, password_hash, full_name, contact_info FROM student_accounts WHERE email=? COLLATE NOCASE", (email,))
     return rows[0] if rows else None
+
+
+def get_special_account_request(email):
+    rows = _query(
+        "SELECT id, email, account_type, proof_path, status, manager_note, created_at, reviewed_at "
+        "FROM special_account_requests WHERE email=? COLLATE NOCASE", (email,)
+    )
+    return rows[0] if rows else None
+
+
+def get_special_account_request_by_id(request_id):
+    rows = _query(
+        "SELECT r.id, r.email, r.account_type, r.proof_path, r.status, r.manager_note, "
+        "r.created_at, r.reviewed_at, COALESCE(s.full_name, '') AS full_name, "
+        "COALESCE(s.contact_info, '') AS contact_info "
+        "FROM special_account_requests r LEFT JOIN student_accounts s ON s.email=r.email "
+        "WHERE r.id=?", (request_id,)
+    )
+    return rows[0] if rows else None
+
+
+def list_special_account_requests():
+    return _query(
+        "SELECT r.id, r.email, r.account_type, r.proof_path, r.status, r.manager_note, "
+        "r.created_at, r.reviewed_at, COALESCE(s.full_name, '') AS full_name, "
+        "COALESCE(s.contact_info, '') AS contact_info "
+        "FROM special_account_requests r LEFT JOIN student_accounts s ON s.email=r.email "
+        "ORDER BY CASE r.status WHEN 'Pending' THEN 0 ELSE 1 END, r.created_at DESC"
+    )
+
+
+def submit_special_account_request(email, account_type, proof_path):
+    current = get_special_account_request(email)
+    if current and current["status"] in ("Pending", "Approved"):
+        raise ValueError("You already have a pending application or approved priority access.")
+    now = datetime.now().isoformat(timespec="seconds")
+    if current:
+        _execute(
+            "UPDATE special_account_requests SET account_type=?, proof_path=?, status='Pending', "
+            "manager_note='', created_at=?, reviewed_at=NULL WHERE email=? COLLATE NOCASE",
+            (account_type, proof_path, now, email),
+        )
+    else:
+        _execute(
+            "INSERT INTO special_account_requests "
+            "(email, account_type, proof_path, status, manager_note, created_at) "
+            "VALUES (?, ?, ?, 'Pending', '', ?)",
+            (email, account_type, proof_path, now),
+        )
+
+
+def review_special_account_request(request_id, status, manager_note=""):
+    if status not in ("Approved", "Rejected"):
+        raise ValueError("Choose approve or reject.")
+    with closing(get_connection()) as conn:
+        with conn:
+            row = conn.execute(
+                "SELECT email FROM special_account_requests WHERE id=? AND status='Pending'",
+                (request_id,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("This application has already been reviewed or no longer exists.")
+            conn.execute(
+                "UPDATE special_account_requests SET status=?, manager_note=?, reviewed_at=? "
+                "WHERE id=? AND status='Pending'",
+                (status, manager_note, datetime.now().isoformat(timespec="seconds"), request_id),
+            )
+            if status == "Approved":
+                conn.execute(
+                    "UPDATE orders SET priority=2, queue_no=0 WHERE customer_email=? COLLATE NOCASE AND status='Pending'",
+                    (row["email"],),
+                )
+            return row["email"]
+
+
+def is_special_account_approved(email):
+    rows = _query(
+        "SELECT 1 FROM special_account_requests WHERE email=? COLLATE NOCASE AND status='Approved'",
+        (email,),
+    )
+    return bool(rows)
 
 
 def update_student_profile(email, full_name, contact_info):
