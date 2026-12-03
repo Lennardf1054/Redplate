@@ -75,3 +75,36 @@ class TestMinHeap(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestPriorityHeap(unittest.TestCase):
+
+    def test_higher_priority_is_served_first(self):
+        from Back_End.Structures.heap import PriorityHeap
+        h = PriorityHeap()
+        h.enqueue(101, priority=2)
+        h.enqueue(102, priority=5)
+        h.enqueue(103, priority=1)
+        self.assertEqual([h.dequeue(), h.dequeue(), h.dequeue()], [102, 101, 103])
+
+    def test_equal_priority_preserves_arrival_order(self):
+        from Back_End.Structures.heap import PriorityHeap
+        h = PriorityHeap()
+        h.enqueue(12, priority=2)
+        h.enqueue(10, priority=2)
+        h.enqueue(11, priority=2)
+        self.assertEqual([h.dequeue(), h.dequeue(), h.dequeue()], [12, 10, 11])
+
+    def test_peek_does_not_remove_priority_order(self):
+        from Back_End.Structures.heap import PriorityHeap
+        h = PriorityHeap()
+        h.enqueue(21, priority=2)
+        self.assertEqual(h.peek(), 21)
+        self.assertEqual(h.size(), 1)
+
+    def test_empty_priority_heap_raises(self):
+        from Back_End.Structures.heap import PriorityHeap
+        h = PriorityHeap()
+        with self.assertRaises(IndexError):
+            h.dequeue()
+        with self.assertRaises(IndexError):
+            h.peek()

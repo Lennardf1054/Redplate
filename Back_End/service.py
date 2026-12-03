@@ -11,6 +11,7 @@ from Back_End import database as db
 from Back_End.algorithm import binary_search, merge_sort
 from Back_End.Structures.bst import BST
 from Back_End.Structures.hash_table import HashTable
+from Back_End.Structures.heap import PriorityHeap
 from Back_End.Structures.queue import Queue
 from Back_End.Structures.stack import Stack
 
@@ -26,10 +27,10 @@ def _valid_contact_number(value):
     return bool(re.fullmatch(r"[+()0-9 .-]+", value) and 7 <= len(digits) <= 15)
 
 class Lanes:
-    """Each shop has a priority FIFO lane and a regular FIFO lane."""
+    """Each shop has a priority max-heap and a regular FIFO lane."""
 
     def __init__(self):
-        self.priority = Queue()
+        self.priority = PriorityHeap()
         self.normal = Queue()
 
 
@@ -167,7 +168,7 @@ def review_special_account_request(request_id, decision, manager_note=""):
             if order.get("customer_email", "").lower() == email.lower() and order["status"] == "Pending":
                 order["priority"] = 2
                 order["queue_no"] = 0
-                _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"])
+                _lanes.get(order["shop_id"]).priority.enqueue(order["order_no"], priority=2)
 
 
 def update_student_profile(email, full_name, contact_number, current_password="", new_password=""):
@@ -423,30 +424,39 @@ def check_shop_login(shop_id, password):
 
 def _enqueue_pending(order):
     lanes = _lanes.get(order["shop_id"])
-    if int(order.get("priority", 1) or 1) == 2:
-        lanes.priority.enqueue(order["order_no"])
+    priority = int(order.get("priority", 1) or 1)
+    if priority == 2:
+        lanes.priority.enqueue(order["order_no"], priority=priority)
     else:
         lanes.normal.enqueue(order["order_no"])
 
 
-def _is_pending(order_no):
+def _is_pending(order_no, expected_priority=None):
     index = binary_search(_order_list, order_no)
-    return index != -1 and _order_list[index]["status"] == "Pending"
+    if index == -1:
+        return False
+    order = _order_list[index]
+    if order["status"] != "Pending":
+        return False
+    return expected_priority is None or int(order.get("priority", 1) or 1) == expected_priority
 
 
-def _next_pending_from_queue(queue):
+def _next_pending_from_queue(queue, expected_priority=None):
     while not queue.is_empty():
         order_no = queue.peek()
-        if _is_pending(order_no):
+        if _is_pending(order_no, expected_priority):
             return order_no
         queue.dequeue()
     return None
 
 
 def _next_to_serve(shop_id):
-    """Serve approved priority accounts first, preserving FIFO within each lane."""
+    """Serve approved priority accounts by heap rank, then regular FIFO orders."""
     lanes = _lanes.get(shop_id)
-    return _next_pending_from_queue(lanes.priority) or _next_pending_from_queue(lanes.normal)
+    return (
+        _next_pending_from_queue(lanes.priority, expected_priority=2)
+        or _next_pending_from_queue(lanes.normal, expected_priority=1)
+    )
 
 
 # ---------- MENU (Hash Table) ----------
@@ -890,8 +900,11 @@ def _sync_orders_from_database():
             if current.get("priority", 1) != order.get("priority", 1):
                 current["priority"] = order.get("priority", 1)
                 current["queue_no"] = order.get("queue_no", current.get("queue_no", 0))
-                if current["status"] == "Pending" and int(current["priority"] or 1) == 2:
-                    _lanes.get(current["shop_id"]).priority.enqueue(current["order_no"])
+                if current["status"] == "Pending":
+                    if int(current["priority"] or 1) == 2:
+                        _lanes.get(current["shop_id"]).priority.enqueue(current["order_no"], priority=2)
+                    else:
+                        _lanes.get(current["shop_id"]).normal.enqueue(current["order_no"])
             continue
         _orders.insert(order["order_no"], order)
         _order_list.append(order)
